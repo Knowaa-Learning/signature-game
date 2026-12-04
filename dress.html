@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signature Aviation – gear up (placeholder layout)</title>
+<link rel="stylesheet" href="rig.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2a44; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { position: fixed; inset: 0; overflow: hidden; direction: ltr; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; overflow: hidden;
+    /* PLACEHOLDER room: wall, skirting, floor */
+    background: linear-gradient(#dfe6ec 0, #d3dce4 742px, #8f98a3 742px, #8f98a3 754px, #b9bfc6 754px, #a7adb5 100%); }
+  .ph { position: absolute; font: 600 15px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #1d2a44; opacity: .35; }
+
+  /* locker */
+  #locker { position: absolute; left: 130px; top: 150px; width: 700px; height: 690px; background: #2f3d55; border-radius: 14px; box-shadow: 0 18px 30px rgba(20,30,50,.25); cursor: pointer; }
+  #locker .inside { position: absolute; inset: 18px; background: #55647d; border-radius: 6px; overflow: hidden; }
+  #locker .shelf { position: absolute; left: 0; right: 0; height: 14px; background: #2f3d55; }
+  #locker .door { position: absolute; top: 18px; bottom: 18px; width: 332px; background: linear-gradient(90deg, #5d7396, #6f86aa); border-radius: 6px; transition: transform .55s cubic-bezier(.5,0,.2,1); z-index: 5; }
+  #locker .door:before { content: ""; position: absolute; left: 60px; right: 60px; top: 50px; height: 70px; background: repeating-linear-gradient(#4a5d7c 0 8px, transparent 8px 18px); border-radius: 4px; }
+  #locker .door:after { content: ""; position: absolute; top: 50%; width: 14px; height: 70px; margin-top: -35px; background: #dfe6ec; border-radius: 7px; }
+  #locker .dl { left: 18px; transform-origin: 0 50%; } #locker .dl:after { right: 22px; }
+  #locker .dr { right: 18px; transform-origin: 100% 50%; } #locker .dr:after { left: 22px; }
+  #locker.open { cursor: default; }
+  #locker.open .dl { transform: scaleX(.09) skewY(4deg); } #locker.open .dr { transform: scaleX(.09) skewY(-4deg); }
+  #locker.calling { animation: wob 1.6s ease-in-out infinite; }
+  @keyframes wob { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-1.2deg); } 80% { transform: rotate(1.2deg); } 90% { transform: rotate(-.6deg); } }
+
+  /* items */
+  .item { position: absolute; width: 132px; height: 158px; margin: -66px 0 0 -66px; display: none; cursor: grab; z-index: 8; }
+  .item .tile { width: 132px; height: 132px; border-radius: 22px; background: #f3f6f9; box-shadow: 0 6px 0 rgba(20,30,50,.25); font-size: 78px; line-height: 132px; text-align: center; }
+  .item .name { margin-top: 8px; font: 700 15px/1.2 system-ui, sans-serif; color: #fff; text-align: center; white-space: nowrap; }
+  .item.held { cursor: grabbing; z-index: 30; } .item.held .tile { box-shadow: 0 16px 18px rgba(20,30,50,.3); transform: scale(1.08) rotate(-4deg); } .item.held .name { opacity: 0; }
+
+  /* interface */
+  #clock { position: absolute; left: 36px; top: 30px; padding: 12px 22px; border-radius: 30px; background: #172b4d; color: #fff; font: 700 30px/1 system-ui, sans-serif; }
+  #check { position: absolute; right: 36px; top: 30px; padding: 16px 22px 18px; border-radius: 22px; background: rgba(255,255,255,.92); box-shadow: 0 6px 16px rgba(20,30,50,.15); }
+  #check h3 { margin: 0 0 12px; font: 700 18px/1 system-ui, sans-serif; color: #172b4d; }
+  #check .slots { display: flex; gap: 14px; }
+  .slot { position: relative; width: 84px; height: 84px; border-radius: 50%; background: #e3e9ef; font-size: 46px; line-height: 84px; text-align: center; }
+  .slot span { filter: grayscale(1); opacity: .35; }
+  .slot.on { background: #d9f2df; } .slot.on span { filter: none; opacity: 1; }
+  .slot.on:after { content: "✓"; position: absolute; right: -6px; bottom: -6px; width: 34px; height: 34px; border-radius: 50%; background: #1f9d55; color: #fff; font: 800 22px/34px system-ui, sans-serif; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; pointer-events: none; }
+  #hint span { display: inline-block; padding: 12px 26px; border-radius: 30px; background: rgba(23,43,77,.85); color: #fff; font: 600 22px/1.2 system-ui, sans-serif; }
+  #bubble { position: absolute; transform: translate(-50%, -100%); padding: 14px 22px; border-radius: 20px; background: #fff; color: #172b4d; font: 700 24px/1.2 system-ui, sans-serif; box-shadow: 0 6px 16px rgba(20,30,50,.2); white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  #bubble.no { background: #ffe9e6; } #bubble.yes { background: #e2f6e7; }
+  #dim { position: absolute; inset: 0; background: rgba(15,25,45,.5); display: none; z-index: 40; }
+  .card { position: absolute; left: 50%; top: 50%; width: 620px; transform: translate(-50%, -50%); padding: 40px 44px 36px; border-radius: 28px; background: #fff; text-align: center; box-shadow: 0 24px 50px rgba(0,0,0,.3); }
+  .card h2 { margin: 0 0 14px; font: 800 38px/1.15 system-ui, sans-serif; color: #172b4d; }
+  .card p { margin: 0 0 28px; font: 500 24px/1.4 system-ui, sans-serif; color: #3c4a63; }
+  .card button { padding: 16px 40px; border: 0; border-radius: 40px; background: #ffd21f; color: #172b4d; font: 800 24px/1 system-ui, sans-serif; cursor: pointer; }
+
+  /* PLACEHOLDER gear drawn on the character until the real art arrives */
+  .phShirt { position: absolute; left: 0; width: 100%; background: linear-gradient(#a9c8ea, #9dbfe4); }
+  .phHelmet { position: absolute; display: none; background: #f4f5f7; border-radius: 50% 50% 12% 12% / 78% 78% 22% 22%; box-shadow: inset 0 -7px 0 #c9ced6, inset 0 0 0 2px #b9bfc8; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="ph" style="left:36px; bottom:70px">Placeholder room · real locker room art goes here</div>
+  <div id="locker" class="calling">
+    <div class="inside"><div class="shelf" style="top:316px"></div></div>
+    <div class="door dl"></div><div class="door dr"></div>
+  </div>
+  <div id="clock">06:50</div>
+  <div id="check"><h3>Ready for the ramp</h3><div class="slots"></div></div>
+  <div id="bubble"></div>
+  <div id="hint"><span></span></div>
+  <div id="dim"><div class="card"><h2></h2><p></p><button></button></div></div>
+</div></div>
+<script src="rig.js"></script>
+<script>
+(function () {
+  var W = 1536, H = 1024, stage = document.getElementById('stage'), scale = 1, offX = 0, offY = 0;
+  function fit() {
+    scale = Math.min(innerWidth / W, innerHeight / H); offX = (innerWidth - W * scale) / 2; offY = (innerHeight - H * scale) / 2;
+    stage.style.transform = 'translate(' + offX + 'px,' + offY + 'px) scale(' + scale + ')';
+  }
+  addEventListener('resize', fit); fit();
+  function $(id) { return document.getElementById(id); }
+  var qs = new URLSearchParams(location.search);
+
+  // ---------- words (one table, so a second language is a second table) ----------
+  var T = {
+    introTitle: 'Your shift starts in 10 minutes', introText: 'Gear up before you step onto the ramp. Take only what the job requires.', introBtn: 'Open the locker',
+    hintCall: 'Tap the locker to open it', hintPlay: 'Drag an item onto yourself, or tap it',
+    no: 'Not for this job', doneTitle: 'Ready for the ramp', doneText: 'High-visibility vest, safety boots and helmet. Every shift, before you step out.', doneBtn: 'Play again'
+  };
+  // The cast of items. need: 1 = required. PLACEHOLDER icons until the item art arrives.
+  var ITEMS = [
+    { id: 'vest', icon: '🦺', name: 'Hi-vis vest', need: 1, yes: 'Vest on' },
+    { id: 'cap', icon: '🧢', name: 'Cap' },
+    { id: 'boots', icon: '🥾', name: 'Safety boots', need: 1, yes: 'Boots on' },
+    { id: 'glasses', icon: '🥽', name: 'Safety glasses' },
+    { id: 'torch', icon: '🔦', name: 'Flashlight' },
+    { id: 'helmet', icon: '⛑️', name: 'Helmet', need: 1, yes: 'Helmet on' },
+    { id: 'gloves', icon: '🧤', name: 'Gloves' },
+    { id: 'sneakers', icon: '👟', name: 'Sneakers' }
+  ];
+
+  // ---------- the player's character, on the right ----------
+  var who = qs.get('who') === 'eva' ? 'eva' : 'bob', def = Rig.CHARS[who], CX = 1160, CY = 955, CHh = 700;
+  var me = Rig.makeChar(def, CX, CY, def.h * 0.5 * (CHh / 1482 / 0.5), stage);
+  // placeholder "no gear yet" look: a plain shirt over the vest, pale shoes, and a helmet shape kept hidden
+  var PH = { bob: { shirt: [335, 772, 245], helmet: [168, 30, 168, 108] }, eva: { shirt: [335, 768, 234], helmet: [176, 40, 170, 112] } }[who];
+  var q = me.q, torsoTop = parseFloat(me.el.torso.style.top) / q, torsoLeft = parseFloat(me.el.torso.style.left) / q, headTop = parseFloat(me.el.head.style.top) / q, headLeft = parseFloat(me.el.head.style.left) / q;
+  var shirt = document.createElement('div'); shirt.className = 'phShirt';
+  shirt.style.top = (PH.shirt[0] - torsoTop) * q + 'px'; shirt.style.height = (PH.shirt[1] - PH.shirt[0]) * q + 'px';
+  var vx = (PH.shirt[2] - torsoLeft) * q;   // leave the collar's V open
+  shirt.style.clipPath = 'polygon(0 0,' + (vx - 20) + 'px 0,' + vx + 'px 46px,' + (vx + 20) + 'px 0,100% 0,100% 100%,0 100%)';
+  me.el.torso.insertBefore(shirt, me.el.torso.firstChild);
+  var helmet = document.createElement('div'); helmet.className = 'phHelmet';
+  helmet.style.left = (PH.helmet[0] - headLeft) * q + 'px'; helmet.style.top = (PH.helmet[1] - headTop) * q + 'px'; helmet.style.width = PH.helmet[2] * q + 'px'; helmet.style.height = PH.helmet[3] * q + 'px';
+  me.el.head.appendChild(helmet);
+  function shoes(on) { me.el.footL.style.filter = me.el.footR.style.filter = on ? '' : 'invert(.88) sepia(.3)'; }
+  shoes(false);
+  var WEAR = { vest: function () { shirt.style.display = 'none'; }, boots: function () { shoes(true); }, helmet: function () { helmet.style.display = 'block'; } };
+
+  // ---------- items on the shelves, checklist ----------
+  var worn = {}, wornCount = 0, items = [], slots = {}, held = null, busy = false, phase = 'intro', idle = 0;
+  ITEMS.forEach(function (it, i) {
+    var el = document.createElement('div'), col = i % 4, row = Math.floor(i / 4);
+    el.className = 'item'; el.innerHTML = '<div class="tile">' + it.icon + '</div><div class="name">' + it.name + '</div>';
+    it.el = el; it.home = [130 + 18 + 83 + col * 166, 150 + 18 + 150 + row * 330]; it.x = it.home[0]; it.y = it.home[1];
+    place(it); stage.appendChild(el); items.push(it);
+    el.addEventListener('pointerdown', function (e) { grab(it, e); });
+    if (it.need) { var s = document.createElement('div'); s.className = 'slot'; s.innerHTML = '<span>' + it.icon + '</span>'; $('check').querySelector('.slots').appendChild(s); slots[it.id] = s; }
+  });
+  function place(it) { it.el.style.left = it.x + 'px'; it.el.style.top = it.y + 'px'; }
+
+  // ---------- small timeline helpers driven by the frame loop, so step() can run them exactly ----------
+  var tweens = [], later = [];
+  function fly(it, x, y, dur, done) { tweens.push({ it: it, x0: it.x, y0: it.y, x1: x, y1: y, t: 0, dur: dur, done: done }); }
+  function after(sec, fn) { later.push({ t: sec, fn: fn }); }
+  var bubbleT = 0;
+  function say(text, kind) { var b = $('bubble'); b.textContent = text; b.className = kind; b.style.left = CX + 'px'; b.style.top = (CY - CHh - 18) + 'px'; b.style.opacity = 1; bubbleT = 1.6; }
+
+  // ---------- phases ----------
+  function setPhase(p) {
+    phase = p; idle = 0;
+    var open = p === 'play' || p === 'done';
+    $('locker').classList.toggle('open', open); $('locker').classList.toggle('calling', p === 'call');
+    items.forEach(function (it) { it.el.style.display = open && !worn[it.id] ? 'block' : 'none'; });
+    $('hint').firstElementChild.textContent = p === 'call' ? T.hintCall : p === 'play' ? T.hintPlay : ''; $('hint').style.display = p === 'call' || p === 'play' ? 'block' : 'none';
+    var card = p === 'intro' || p === 'done'; $('dim').style.display = card ? 'block' : 'none';
+    if (card) { var c = $('dim'); c.querySelector('h2').textContent = p === 'intro' ? T.introTitle : T.doneTitle; c.querySelector('p').textContent = p === 'intro' ? T.introText : T.doneText; c.querySelector('button').textContent = p === 'intro' ? T.introBtn : T.doneBtn; }
+  }
+  $('dim').querySelector('button').addEventListener('click', function () { if (phase === 'intro') setPhase('play'); else location.href = location.pathname + (who === 'eva' ? '?who=eva' : ''); });
+  $('locker').addEventListener('click', function () { if (phase === 'call') setPhase('play'); });
+
+  // ---------- drag or tap an item ----------
+  function pt(e) { return [(e.clientX - offX) / scale, (e.clientY - offY) / scale]; }
+  function grab(it, e) {
+    if (phase !== 'play' || busy || held) return;
+    var p = pt(e); held = { it: it, dx: it.x - p[0], dy: it.y - p[1], sx: p[0], sy: p[1], moved: 0 };
+    it.el.classList.add('held'); it.el.setPointerCapture(e.pointerId); idle = 0; e.preventDefault();
+  }
+  addEventListener('pointermove', function (e) {
+    var p = pt(e); me.lookTo = Math.max(-1, Math.min(1, (p[0] - CX) / 500));
+    if (!held) return;
+    held.it.x = p[0] + held.dx; held.it.y = p[1] + held.dy; held.moved = Math.max(held.moved, Math.hypot(p[0] - held.sx, p[1] - held.sy)); place(held.it);
+  });
+  addEventListener('pointerup', function (e) {
+    if (!held) return;
+    var it = held.it, tapped = held.moved < 12, p = pt(e); held = null; it.el.classList.remove('held');
+    var onMe = Math.abs(p[0] - CX) < 190 && p[1] > CY - CHh - 30 && p[1] < CY + 40;
+    if (tapped) { busy = true; fly(it, CX, CY - CHh * 0.55, 0.35, function () { give(it); }); }
+    else if (onMe) { busy = true; give(it); }
+    else { busy = true; fly(it, it.home[0], it.home[1], 0.25, function () { busy = false; }); }
+  });
+  function give(it) {
+    idle = 0;
+    if (it.need && !worn[it.id]) {
+      worn[it.id] = 1; wornCount++; it.el.style.display = 'none'; WEAR[it.id](); slots[it.id].classList.add('on'); say(it.yes, 'yes'); me.hop = 0; busy = false;
+      if (wornCount === 3) { busy = true; after(1.5, function () { busy = false; setPhase('done'); }); }
+    } else {
+      me.shake = 0.9; say(T.no, 'no'); fly(it, it.home[0], it.home[1], 0.4, function () { busy = false; });
+    }
+  }
+
+  // ---------- frame loop ----------
+  function update(dt) {
+    Rig.tick(me, dt);
+    for (var i = tweens.length - 1; i >= 0; i--) {
+      var w = tweens[i]; w.t += dt; var p = Math.min(1, w.t / w.dur), e = p * p * (3 - 2 * p);
+      w.it.x = w.x0 + (w.x1 - w.x0) * e; w.it.y = w.y0 + (w.y1 - w.y0) * e - Math.sin(Math.PI * p) * 40; place(w.it);
+      if (p >= 1) { tweens.splice(i, 1); if (w.done) w.done(); }
+    }
+    for (i = later.length - 1; i >= 0; i--) { later[i].t -= dt; if (later[i].t <= 0) { var f = later[i].fn; later.splice(i, 1); f(); } }
+    if (bubbleT > 0) { bubbleT -= dt; if (bubbleT <= 0) $('bubble').style.opacity = 0; }
+  }
+  var frozen = qs.has('freeze'), last = performance.now();
+  function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
+  function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
+
+  // jump to a moment: ?phase=call|play|done  ?worn=vest,boots  ?who=eva  ?freeze
+  setPhase(qs.get('phase') || 'intro');
+  (qs.get('worn') || '').split(',').forEach(function (id) { var it = items.filter(function (x) { return x.id === id; })[0]; if (it && it.need) { worn[id] = 1; wornCount++; WEAR[id](); slots[id].classList.add('on'); it.el.style.display = 'none'; } });
+  step(0.02); requestAnimationFrame(frame);
+  window.__game = { step: step, me: me, items: items, give: function (id) { give(items.filter(function (x) { return x.id === id; })[0]); }, phase: function () { return phase; }, setPhase: setPhase };
+})();
+</script>
+</body>
+</html>
