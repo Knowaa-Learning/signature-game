@@ -99,20 +99,22 @@
       t: Math.random() * 10, look: 0, lookTo: 0, blinkIn: 1.5 + Math.random() * 2, blink: 0, hop: -1, fid: null, fidIn: 1.2 };
   }
 
-  // Fold the legs: "bend" shortens hip-to-ankle by that many image pixels, knees going outward.
-  // air = 0: feet stay planted and the upper body drops. air = 1: the body holds and the feet tuck up.
+  // Fold the legs. Seen from the front a bending knee comes toward the camera, so the leg mostly
+  // gets shorter and the knee moves out only a little. "bend" is how many image pixels the
+  // hip-to-ankle distance shrinks. air = 0: feet planted, upper body drops. air = 1: feet tuck up.
   function legs(c, bend, air) {
-    var q = c.q, uo = bend * (1 - air), fo = -bend * air, D2R = 180 / Math.PI;
+    var q = c.q, uo = bend * (1 - air), fo = -bend * air, D2R = 180 / Math.PI, splay = 5 / D2R * Math.min(1, bend / 30);
     c.upper.style.transform = 'translateY(' + uo * q + 'px)';
     c.def.legs.forEach(function (L) {
       var H0 = L.hip, K0 = L.knee, A0 = L.ankle, hx = H0[0], hy = H0[1] + uo, ax = A0[0], ay = A0[1] + fo;
       var l1 = Math.hypot(K0[0] - H0[0], K0[1] - H0[1]), l2 = Math.hypot(A0[0] - K0[0], A0[1] - K0[1]);
-      var D = Math.min(l1 + l2 - 0.01, Math.hypot(ax - hx, ay - hy)), phi = Math.atan2(ax - hx, ay - hy);
-      var al = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D))));
+      var D = Math.hypot(ax - hx, ay - hy), sc = Math.min(1, D / ((l1 + l2) * Math.cos(splay)));
+      l1 *= sc; l2 *= sc; D = Math.min(l1 + l2 - 0.001, D);
+      var phi = Math.atan2(ax - hx, ay - hy), al = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D))));
       var p1 = phi + L.out * al, kx = hx + l1 * Math.sin(p1), ky = hy + l1 * Math.cos(p1), p2 = Math.atan2(ax - kx, ay - ky);
       var r1 = -(p1 - Math.atan2(K0[0] - H0[0], K0[1] - H0[1])) * D2R, r2 = -(p2 - Math.atan2(A0[0] - K0[0], A0[1] - K0[1])) * D2R;
-      c.el['thigh' + L.s].style.transform = 'translateY(' + uo * q + 'px) rotate(' + r1 + 'deg)';
-      c.el['shin' + L.s].style.transform = 'translate(' + (kx - K0[0]) * q + 'px,' + (ky - K0[1]) * q + 'px) rotate(' + r2 + 'deg)';
+      c.el['thigh' + L.s].style.transform = 'translateY(' + uo * q + 'px) rotate(' + r1 + 'deg) scaleY(' + sc + ')';
+      c.el['shin' + L.s].style.transform = 'translate(' + (kx - K0[0]) * q + 'px,' + (ky - K0[1]) * q + 'px) rotate(' + r2 + 'deg) scaleY(' + sc + ')';
       c.el['foot' + L.s].style.transform = 'translateY(' + fo * q + 'px)';
     });
   }
@@ -134,14 +136,14 @@
       else bounce = Math.sin(Math.PI * p);
     }
     // hop: crouch, push off, tuck in the air, land into a crouch, stand up
-    var up = 0, bend = bounce * 14, air = 0, fling = 0, sx = 1, sy = 1;
+    var up = 0, bend = bounce * bounce * 8, air = 0, fling = 0, sx = 1, sy = 1;
     if (c.hop >= 0) {
       c.hop += dt; var h = c.hop;
-      if (h < 0.18) { bend = 36 * ease(h / 0.18); fling = -bend / 36; }
-      else if (h < 0.26) { bend = 36 * (1 - ease((h - 0.18) / 0.08)); fling = 1 - bend / 36 * 2; sy = 1.03; sx = 0.98; }
-      else if (h < 0.68) { var pp = (h - 0.26) / 0.42; up = 84 * 4 * pp * (1 - pp); bend = 34 * Math.sin(Math.PI * pp); air = 1; fling = 1; }
-      else if (h < 0.78) { bend = 32 * ease((h - 0.68) / 0.1); fling = 1 - bend / 32; }
-      else if (h < 1.0) { bend = 32 * (1 - ease((h - 0.78) / 0.22)); }
+      if (h < 0.2) { bend = 26 * ease(h / 0.2); fling = -bend / 26; }
+      else if (h < 0.3) { bend = 26 * (1 - ease((h - 0.2) / 0.1)); fling = 1 - bend / 26 * 2; }
+      else if (h < 0.72) { var pp = (h - 0.3) / 0.42, sn = Math.sin(Math.PI * pp); up = 84 * 4 * pp * (1 - pp); bend = 22 * sn * sn; air = 1; fling = 1; }
+      else if (h < 0.84) { bend = 22 * ease((h - 0.72) / 0.12); fling = 1 - bend / 22; }
+      else if (h < 1.1) { bend = 22 * (1 - ease((h - 0.84) / 0.26)); }
       else c.hop = -1;
     }
     legs(c, bend, air);
