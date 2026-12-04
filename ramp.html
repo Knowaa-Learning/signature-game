@@ -15,13 +15,16 @@
   .layer > * { position: absolute; }
 
   /* ---- the room: real art. The wall is tiled from the empty-room image; objects are cut from the break-room image ---- */
+  .room { background: url(breakroom.webp) 0 0 / 1536px 1024px no-repeat; }
+  .hit { cursor: pointer; }
+  #lockers.calling { animation: glow 1.5s ease-in-out infinite; border-radius: 14px; }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,31,0); } 50% { box-shadow: 0 0 0 8px rgba(255,210,31,.75); } }
   .wall { top: 0; width: 777px; height: 1024px; background: url(room_empty.webp) -760px 0 / 1536px 1024px no-repeat; }
   /* soft shadows cast on the wall and floor, matching the light in the original picture (from the upper left) */
-  .art { background-repeat: no-repeat; background-size: 100% 100%; filter: drop-shadow(7px 9px 9px rgba(70,45,30,.38)) drop-shadow(1px 2px 2px rgba(70,45,30,.3)); }
+  .art { background-repeat: no-repeat; background-size: 100% 100%; }
   .floorshade { height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(50,35,28,.42), rgba(50,35,28,0)); }
   .crop { background-image: url(breakroom.webp); background-size: 1536px 1024px; background-repeat: no-repeat;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7px, #000 calc(100% - 7px), transparent), linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  #lockers { cursor: pointer; transform-origin: 50% 100%; } #lockers.calling { animation: wob 1.6s ease-in-out infinite; }
   @keyframes wob { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-1deg); } 80% { transform: rotate(1deg); } 90% { transform: rotate(-.5deg); } }
   /* PLACEHOLDER until the open-locker and open-door images arrive */
   .inside { background: linear-gradient(#4b596f, #3d4a5f); border-radius: 6px; box-shadow: inset 0 0 0 5px #6f86aa, inset 0 18px 24px rgba(0,0,0,.25); display: none; }
@@ -99,34 +102,33 @@
     fixLead: 'Hold on: '
   };
 
-  // ---------- the room, 2500 px wide ----------
-  // Everything fixed to the wall moves with it; depth comes from the pieces close to the camera.
-  var SCX = 1640, WORLD = 2500, FLOOR = 950, DEPTH = { back: 1, mid: 1, front: 1.45 }, AT_LOCKER = 575, AT_HOOKS = 760, AT_SHELF = 1075, AT_SCAN = 1844;
-  for (var wx0 = -777, wi = 0; wx0 < 3400; wx0 += 776, wi++) add('back', 'wall', wx0).style.transform = wi % 2 ? 'scaleX(-1)' : '';
-  // a piece of the break-room image: source box [x, y, w, h], placed at world x (y stays where it was painted)
-  function crop(src, x, id) { var e = add('mid', 'crop', x, src[1], src[2], src[3]); e.style.backgroundPosition = -src[0] + 'px ' + -src[1] + 'px'; if (id) e.id = id; return e; }
-  crop([400, 52, 345, 138], 550);                           // the Signature sign (still taken from the flat picture)
-  // keyed cut-outs: [file, width, height, where its top-left corner sat in the break-room picture], shifted to its place in the long room
+  // ---------- the room ----------
+  // The original break-room picture is the room, untouched: everything that never moves stays painted in, with its own shadows.
+  // The picture is split once, in the plain wall just left of the door, and a stretch of empty wall is inserted there for the scanner.
+  var CUT = 1110, GAP = 910, WORLD = 1536 + GAP, FLOOR = 950, DEPTH = { back: 1, mid: 1, front: 1.45 };
+  var SCX = CUT + 270, AT_LOCKER = 500, AT_HOOKS = 640, AT_SHELF = 925, AT_SCAN = SCX + 204;
+  for (var wx0 = CUT - 30, wi = 0; wx0 < CUT + GAP + 30; wx0 += 774, wi++) add('back', 'wall', wx0).style.transform = wi % 2 ? 'scaleX(-1)' : '';
+  var roomL = add('back', 'room', 0, 0, CUT + 4, 1024); roomL.style.backgroundPosition = '0 0';
+  roomL.style.webkitMaskImage = roomL.style.maskImage = 'linear-gradient(90deg, #000 calc(100% - 6px), transparent)';
+  var roomR = add('back', 'room', CUT + GAP - 4, 0, 1536 - CUT + 4, 1024); roomR.style.backgroundPosition = -(CUT - 4) + 'px 0';
+  roomR.style.webkitMaskImage = roomR.style.maskImage = 'linear-gradient(90deg, transparent, #000 6px)';
+  // only what changes is a separate piece, laid exactly over the painted one
   function art(file, w, h, sx, sy, shift, id) { var e = add('mid', 'art', sx + shift, sy, w, h); e.style.backgroundImage = 'url(' + file + ')'; if (id) e.id = id; return e; }
-  add('mid', 'floorshade', 110, 762, 400); add('mid', 'floorshade', 530, 768, 750); add('mid', 'floorshade', SCX - 20, 958, 130); add('mid', 'floorshade', SCX + 300, 958, 130);
-  art('hooks_shelf.webp', 642, 267, 428, 147, 150);
-  art('bench.webp', 718, 216, 391, 571, 150);
-  art('door.webp', 405, 713, 1114, 52, 910);
-  var daylight = add('mid', 'daylight', 2060, 90, 337, 667);
-  var lockerOpenArt = art('lockers_open.webp', 458, 749, 1, 32, 90); lockerOpenArt.style.display = 'none';
-  var locker = art('lockers.webp', 366, 750, 35, 31, 90, 'lockers'); locker.classList.add('calling');
+  var daylight = add('mid', 'daylight', 1150 + GAP, 90, 337, 667);
+  var lockerOpenArt = art('lockers_open.webp', 458, 749, 1, 32, 0); lockerOpenArt.style.display = 'none';
+  var locker = add('mid', 'hit', 36, 32, 366, 750); locker.id = 'lockers'; locker.classList.add('calling');
+  add('mid', 'floorshade', SCX - 20, 958, 130); add('mid', 'floorshade', SCX + 300, 958, 130);
   // the scanner gate, just before the door
-  var SC = { x: 1640, y: 195, k: 0.935 }; add('mid', 'scanner', SC.x, SC.y, 436 * SC.k, 834 * SC.k);
+  var SC = { x: SCX, y: 195, k: 0.935 }; add('mid', 'scanner', SC.x, SC.y, 436 * SC.k, 834 * SC.k);
   var beam = add('mid', 'beam', SC.x + 70 * SC.k, 300, 306 * SC.k);
   var LAMPS = [['vest', 170], ['boots', 222], ['hear', 274]], lamps = {};
   LAMPS.forEach(function (l) { lamps[l[0]] = add('mid', 'lamp', SC.x + l[1] * SC.k, SC.y + 43 * SC.k); });
   // close to the camera
-  [-80, 1700, 3350].forEach(function (x) { add('front', 'pillar', x); });
-  add('front', 'box', 1050, null, 280);
+  [1560, 3250].forEach(function (x) { add('front', 'pillar', x); });
 
   // ---------- the player's character ----------
   var who = qs.get('who') === 'eva' ? 'eva' : 'bob', def = Rig.CHARS[who], CHh = 640;
-  var me = Rig.makeChar(def, 200, FLOOR, def.h * 0.5 * (CHh / 1482 / 0.5), $('mid')), root = me.body.parentNode; root.style.zIndex = 5;
+  var me = Rig.makeChar(def, 660, FLOOR, def.h * 0.5 * (CHh / 1482 / 0.5), $('mid')), root = me.body.parentNode; root.style.zIndex = 5;
   var q = me.q, o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
   function ph(part, cls, box) { var e = document.createElement('div'), p = o(part); e.className = cls; e.style.left = (box[0] - p[0]) * q + 'px'; e.style.top = (box[1] - p[1]) * q + 'px'; e.style.width = box[2] * q + 'px'; e.style.height = box[3] * q + 'px'; me.el[part].appendChild(e); return e; }
   var PH = { bob: { shirt: [335, 437, 245], hat: [168, 30, 168, 108], muffL: [146, 150, 36, 62], muffR: [316, 150, 36, 62], band: [160, 40, 180, 130], radio: [322, 776, 30, 66], shades: [198, 157, 92, 24] },
@@ -149,12 +151,12 @@
 
   // ---------- things to pick up ----------
   var ITEMS = [
-    { id: 'cap', slot: 'cap', icon: '🧢', name: '', x: 237, y: 202, at: AT_LOCKER, inLocker: 1, sm: 1 },
-    { id: 'shades', slot: 'shades', icon: '🕶️', name: '', x: 387, y: 202, at: AT_LOCKER, inLocker: 1, sm: 1 },
-    { id: 'boots', slot: 'boots', icon: '🥾', name: '', x: 237, y: 655, at: AT_LOCKER, inLocker: 1, sm: 1 },
-    { id: 'vest', slot: 'vest', icon: '🦺', name: 'Hi-vis vest', x: 735, y: 330, at: AT_HOOKS },
-    { id: 'muffsBad', slot: 'hear', val: 'bad', icon: '🎧', name: '', bad: 1, x: 1012, y: 228, at: AT_SHELF },
-    { id: 'muffs', slot: 'hear', val: 'good', icon: '🎧', name: '', x: 1130, y: 228, at: AT_SHELF }
+    { id: 'cap', slot: 'cap', icon: '🧢', name: '', x: 147, y: 202, at: AT_LOCKER, inLocker: 1, sm: 1 },
+    { id: 'shades', slot: 'shades', icon: '🕶️', name: '', x: 297, y: 202, at: AT_LOCKER, inLocker: 1, sm: 1 },
+    { id: 'boots', slot: 'boots', icon: '🥾', name: '', x: 147, y: 655, at: AT_LOCKER, inLocker: 1, sm: 1 },
+    { id: 'vest', slot: 'vest', icon: '🦺', name: 'Hi-vis vest', x: 585, y: 335, at: AT_HOOKS },
+    { id: 'muffsBad', slot: 'hear', val: 'bad', icon: '🎧', name: '', bad: 1, x: 862, y: 228, at: AT_SHELF },
+    { id: 'muffs', slot: 'hear', val: 'good', icon: '🎧', name: '', x: 980, y: 228, at: AT_SHELF }
   ];
   ITEMS.forEach(function (it) {
     it.el = add('mid', 'item' + (it.bad ? ' bad' : '') + (it.sm ? ' sm' : ''), it.x, it.y, null, null, it.icon + '<small>' + it.name + '</small>'); it.px = it.x; it.py = it.y;
@@ -178,7 +180,7 @@
 
   // ---------- walking, camera ----------
   var busy = false, done = false, started = false, lockerOpen = false, callLine = 0, time = 60, lateSaid = false, walkTo = null, arrive = null, cam = 0, zoom = 1, scan = null;
-  me.x = 200;
+  me.x = 660;
   function hint(t) { $('hint').firstElementChild.textContent = t; $('hint').style.display = t ? 'block' : 'none'; }
   // the radio call: each tap shows the next line, then the clock starts
   function nextLine() {
@@ -192,7 +194,7 @@
     if (busy || done || e.target.closest('#result')) return;
     if (!started) return nextLine();
     var sx = (e.clientX - offX) / scale, wx = (sx - (me.x - cam)) / zoom + me.x;
-    if (wx > 1620) goTo(AT_SCAN, startScan); else goTo(wx);
+    if (wx > SCX - 40) goTo(AT_SCAN, startScan); else goTo(wx);
   });
   addEventListener('pointermove', function (e) { var sx = (e.clientX - offX) / scale, wx = (sx - (me.x - cam)) / zoom + me.x; me.lookTo = Math.max(-1, Math.min(1, (wx - me.x) / 500)); });
 
@@ -208,13 +210,13 @@
       if (!faults.length) return pass();
       tries++; me.shake = 0.9; lead(T.fixLead + faults.join(', ') + '.', 6);
       ITEMS.forEach(function (it) { if (it.on && (it.id === 'cap' || it.id === 'shades' || it.id === 'muffsBad')) putBack(it); });
-      busy = false; goTo(1450);
+      busy = false; goTo(SCX - 190);
     });
   }
   var tries = 0;
   function pass() {
     done = true; daylight.style.opacity = 1; me.hop = 0;
-    after(0.9, function () { walkTo = 2228; arrive = function () { root.style.transition = 'opacity .5s'; root.style.opacity = 0; }; });
+    after(0.9, function () { walkTo = 1318 + GAP; arrive = function () { root.style.transition = 'opacity .5s'; root.style.opacity = 0; }; });
     after(1.6, function () {
       var used = Math.round(60 - time), stars = Math.max(1, (used <= 30 ? 3 : used <= 45 ? 2 : 1) - (tries > 0 ? 1 : 0));
       var r = $('result'); r.querySelector('h2').textContent = T.pass; r.querySelector('.stars').textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
