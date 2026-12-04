@@ -108,10 +108,24 @@
   var CUT = 1110, GAP = 910, WORLD = 1536 + GAP, FLOOR = 950, DEPTH = { back: 1, mid: 1, front: 1.45 };
   var SCX = CUT + 270, AT_LOCKER = 500, AT_HOOKS = 640, AT_SHELF = 925, AT_SCAN = SCX + 204;
   for (var wx0 = CUT - 30, wi = 0; wx0 < CUT + GAP + 30; wx0 += 774, wi++) add('back', 'wall', wx0).style.transform = wi % 2 ? 'scaleX(-1)' : '';
+  // The inserted wall comes from a second picture whose tone is slightly different. Shift its colour to match clean patches
+  // of wall and floor in the original picture (next to the shelf, away from any shadow), keeping its own texture.
+  (function matchWall() {
+    var a = new Image(), b = new Image(), n = 0; a.onload = b.onload = function () { if (++n < 2) return;
+      var w = 776, h = 1024, c = document.createElement('canvas'); c.width = 1536; c.height = h; var x = c.getContext('2d', { willReadFrequently: true });
+      function mean(img, bx, by, bw, bh) { x.drawImage(img, 0, 0); var p = x.getImageData(bx, by, bw, bh).data, m = [0, 0, 0], i; for (i = 0; i < p.length; i += 4) { m[0] += p[i]; m[1] += p[i + 1]; m[2] += p[i + 2]; } return m.map(function (v) { return v / (p.length / 4); }); }
+      var wallO = mean(a, 1070, 100, 28, 440), floorO = mean(a, 1070, 830, 30, 170), wallE = mean(b, 760, 100, 776, 440), floorE = mean(b, 760, 830, 776, 170);
+      x.drawImage(b, 0, 0); var id = x.getImageData(760, 0, w, h), d = id.data, y, i, k;
+      for (y = 0; y < h; y++) { var f = Math.max(0, Math.min(1, (y - 735) / 30)); for (k = 0; k < 3; k++) { var dl = (wallO[k] - wallE[k]) * (1 - f) + (floorO[k] - floorE[k]) * f; for (i = 0; i < w; i++) d[(y * w + i) * 4 + k] += dl; } }
+      var o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').putImageData(id, 0, 0); var url = o.toDataURL('image/webp', 0.92);
+      [].forEach.call(document.querySelectorAll('.wall'), function (e) { e.style.background = 'url(' + url + ') 0 0 / 777px 1024px no-repeat'; });
+      window.__wallDelta = { wall: wallO.map(function (v, k) { return Math.round(v - wallE[k]); }), floor: floorO.map(function (v, k) { return Math.round(v - floorE[k]); }) };
+    }; a.src = 'breakroom.webp'; b.src = 'room_empty.webp';
+  })();
   var roomL = add('back', 'room', 0, 0, CUT + 4, 1024); roomL.style.backgroundPosition = '0 0';
-  roomL.style.webkitMaskImage = roomL.style.maskImage = 'linear-gradient(90deg, #000 calc(100% - 6px), transparent)';
-  var roomR = add('back', 'room', CUT + GAP - 4, 0, 1536 - CUT + 4, 1024); roomR.style.backgroundPosition = -(CUT - 4) + 'px 0';
-  roomR.style.webkitMaskImage = roomR.style.maskImage = 'linear-gradient(90deg, transparent, #000 6px)';
+  roomL.style.webkitMask = roomL.style.mask = 'linear-gradient(90deg, #000 calc(100% - 46px), transparent) 0 0 / 100% 566px no-repeat, linear-gradient(90deg, #000 calc(100% - 6px), transparent) 0 566px / 100% 458px no-repeat';   // a wide soft join on the bare wall, a tight one beside the bench
+  var roomR = add('back', 'room', CUT + GAP - 6, 0, 1536 - CUT + 6, 1024); roomR.style.backgroundPosition = -(CUT - 6) + 'px 0';
+  roomR.style.webkitMaskImage = roomR.style.maskImage = 'linear-gradient(90deg, transparent, #000 12px)';
   // only what changes is a separate piece, laid exactly over the painted one
   function art(file, w, h, sx, sy, shift, id) { var e = add('mid', 'art', sx + shift, sy, w, h); e.style.backgroundImage = 'url(' + file + ')'; if (id) e.id = id; return e; }
   var daylight = add('mid', 'daylight', 1150 + GAP, 90, 337, 667);
