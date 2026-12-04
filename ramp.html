@@ -50,6 +50,26 @@
   #radio:before { content: "📻"; position: absolute; left: 20px; top: 10px; font-size: 28px; }
   #hint { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; pointer-events: none; z-index: 20; }
   #hint span { display: inline-block; padding: 11px 24px; border-radius: 30px; background: rgba(23,43,77,.82); color: #fff; font: 600 20px/1.2 system-ui, sans-serif; }
+  /* title, character choice, film, and the black fade between them */
+  #title, #pick, #film { position: absolute; inset: 0; display: none; z-index: 60; overflow: hidden; }
+  #title .keyart { position: absolute; inset: 0; background: url(hangar.webp) center / cover no-repeat; }
+  #title .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,28,54,.92) 0, rgba(15,28,54,.75) 38%, rgba(15,28,54,0) 70%); }
+  #title .brand { position: absolute; left: 110px; top: 110px; display: flex; align-items: center; gap: 20px; color: #fff; font: 600 30px/1.1 system-ui, sans-serif; letter-spacing: .14em; }
+  #title .brand i { width: 150px; height: 46px; background: url(logo_mark.png) center / contain no-repeat; filter: brightness(0) invert(1); }
+  #title h1 { position: absolute; left: 106px; top: 330px; margin: 0; color: #fff; font: 800 132px/1 system-ui, sans-serif; letter-spacing: -.02em; }
+  #title p { position: absolute; left: 112px; top: 480px; margin: 0; color: #ffd21f; font: 600 36px/1.2 system-ui, sans-serif; }
+  button.big { position: absolute; left: 110px; top: 620px; padding: 26px 90px; border: 0; border-radius: 60px; background: #ffd21f; box-shadow: 0 8px 0 #d4a900; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; cursor: pointer; }
+  button.big:active { transform: translateY(4px); box-shadow: 0 4px 0 #d4a900; }
+  #title .ph { position: absolute; left: 112px; bottom: 40px; color: #fff; opacity: .5; font: 600 16px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  #pick { background: radial-gradient(ellipse at 50% 100%, #e9d3bd 0, #d9bcab 45%, #b99a88 100%); }
+  #pick h2 { position: absolute; left: 0; right: 0; top: 70px; margin: 0; text-align: center; color: #172b4d; font: 800 64px/1 system-ui, sans-serif; }
+  #pick .names { position: absolute; left: 0; right: 0; top: 925px; display: flex; justify-content: center; gap: 0; } #pick .names span { width: 536px; text-align: center; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; }
+  .pickHit { position: absolute; top: 190px; width: 400px; height: 800px; border: 0; border-radius: 40px; background: transparent; cursor: pointer; transition: background .15s, box-shadow .15s; }
+  .pickHit:hover { background: rgba(255,255,255,.28); box-shadow: 0 0 0 6px #ffd21f inset; }
+  #pick .char { z-index: 2; pointer-events: none; }
+  #film { background: #000; } #film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #filmSkip { position: absolute; right: 40px; bottom: 36px; padding: 14px 28px; border: 0; border-radius: 30px; background: rgba(255,255,255,.22); color: #fff; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 80; }
   /* story panels: the radio call, the ear-defender choice. Cream and navy, like the sign on the wall. */
   #dim { position: absolute; inset: 0; background: rgba(28,22,18,.42); z-index: 40; display: none; }
   #panel { position: absolute; left: 50%; top: 50%; width: 760px; transform: translate(-50%, -50%); padding: 34px 44px 32px; border-radius: 34px; background: #f6ead9; box-shadow: 0 0 0 6px #e4cdb2 inset, 0 26px 60px rgba(30,20,10,.45); color: #172b4d; text-align: center; animation: pop .28s cubic-bezier(.3,1.5,.5,1); }
@@ -104,6 +124,19 @@
   <div id="radio"></div>
   <button id="recall" title="Hear the ramp rules again">📻</button>
   <div id="dim"><div id="panel"></div></div>
+  <!-- PLACEHOLDER title screen: logo, key image and Start -->
+  <div id="title">
+    <div class="keyart"></div>
+    <div class="shade"></div>
+    <div class="brand"><i></i><span>SIGNATURE<br>AVIATION</span></div>
+    <h1>Ramp Ready</h1>
+    <p>A two-minute safety game</p>
+    <button id="startBtn" class="big">Start</button>
+    <div class="ph">Placeholder title screen · logo, image and name to come</div>
+  </div>
+  <div id="pick"><h2>Who's on shift today?</h2><div class="names"><span>Bob</span><span>Sally</span></div></div>
+  <div id="film"><video id="filmVideo" playsinline preload="auto"></video><button id="filmSkip">Skip ▸</button></div>
+  <div id="fade"></div>
   <div id="result"><h2></h2><div class="stars"></div><p></p><button></button></div>
   <div id="hint"><span></span></div>
 </div></div>
@@ -142,8 +175,8 @@
   // ---------- the room ----------
   // The original break-room picture is the room, untouched: everything that never moves stays painted in, with its own shadows.
   // The picture is split once, in the plain wall just left of the door, and a stretch of empty wall is inserted there for the scanner.
-  var CUT = 1110, GAP = 910, WORLD = 1536 + GAP, FLOOR = 950, DEPTH = { back: 1, mid: 1, front: 1.45 };
-  var SCX = CUT + 270, AT_LOCKER = 485, AT_HOOKS = 760, AT_SHELF = 925, AT_SCAN = SCX + 204;
+  var CUT = 1110, GAP = 910, WORLD = 1536 + GAP, FLOOR = 965, DEPTH = { back: 1, mid: 1, front: 1.45 };
+  var SCX = CUT + 270, AT_LOCKER = 485, AT_HOOKS = 760, AT_SHELF = 925, AT_SCAN = SCX + 235;
   for (var wx0 = CUT - 30, wi = 0; wx0 < CUT + GAP + 30; wx0 += 774, wi++) add('back', 'wall', wx0).style.transform = wi % 2 ? 'scaleX(-1)' : '';
   // The inserted wall comes from a second picture whose tone is slightly different. Shift its colour to match clean patches
   // of wall and floor in the original picture (next to the shelf, away from any shadow), keeping its own texture.
@@ -168,9 +201,9 @@
   var doorOpenArt = art('door_open.webp', 411, 751, 1114, 41, GAP); doorOpenArt.style.display = 'none';
   var lockerOpenArt = art('lockers_open.webp', 458, 749, 1, 32, 0); lockerOpenArt.style.display = 'none';
   var locker = add('mid', 'hit', 36, 32, 366, 750); locker.id = 'lockers'; locker.classList.add('calling');
-  add('mid', 'floorshade', SCX - 20, 958, 130); add('mid', 'floorshade', SCX + 300, 958, 130);
+  add('mid', 'floorshade', SCX - 14, 962, 140); add('mid', 'floorshade', SCX + 344, 962, 140);
   // the scanner gate, just before the door
-  var SC = { x: SCX, y: 195, k: 0.935 }; add('mid', 'scanner', SC.x, SC.y, 436 * SC.k, 834 * SC.k);
+  var SC = { x: SCX, y: 78, k: 1.08 }; add('mid', 'scanner', SC.x, SC.y, 436 * SC.k, 834 * SC.k);
   var beam = add('mid', 'beam', SC.x + 70 * SC.k, 300, 306 * SC.k);
   var LAMPS = [['vest', 170], ['boots', 222], ['hear', 274]], lamps = {};
   LAMPS.forEach(function (l) { lamps[l[0]] = add('mid', 'lamp', SC.x + l[1] * SC.k, SC.y + 43 * SC.k); });
@@ -179,8 +212,38 @@
   add('front', 'fg', -175, -110, 254, 1229).style.backgroundImage = 'url(f_locker.webp)';
   add('front', 'fg', 1230, 150, 497, 1163).style.backgroundImage = 'url(f_plant.webp)';   // low: leaves and just the rim of the pot
 
+  // ---------- before the game: title, choose your character, a short film ----------
+  var fadeEl = $('fade');
+  function fadeThrough(fn) { fadeEl.style.pointerEvents = 'auto'; fadeEl.style.opacity = 1; setTimeout(function () { fn(); setTimeout(function () { fadeEl.style.opacity = 0; fadeEl.style.pointerEvents = 'none'; }, 120); }, 520); }
+  // the film that opens the scene. It fades in from black and out to black, so it reads as a cut-scene of the game.
+  function film(who, done) {
+    var v = $('filmVideo'), src = { bob: 'intro_bob.mp4' }[who], over = false;
+    if (!src) return done();                                         // no film for this character yet
+    function end() { if (over) return; over = true; fadeThrough(function () { v.pause(); $('film').style.display = 'none'; done(); }); }
+    $('film').style.display = 'block'; v.src = src; v.onended = end; v.onerror = end; $('filmSkip').onclick = end;
+    var pl = v.play(); if (pl && pl.catch) pl.catch(function () { v.muted = true; v.play().catch(end); });
+  }
+  var pickLoop = null;
+  function showPick() {
+    $('pick').style.display = 'block';
+    var cards = ['bob', 'eva'].map(function (id, i) {
+      var d = Rig.CHARS[id], c = Rig.makeChar(d, 500 + i * 536, 900, d.h * 0.5 * (640 / 1482 / 0.5), $('pick'));
+      var hit = document.createElement('button'); hit.className = 'pickHit'; hit.style.left = (500 + i * 536 - 200) + 'px'; hit.setAttribute('aria-label', id === 'eva' ? 'Sally' : 'Bob'); $('pick').appendChild(hit);
+      hit.addEventListener('pointerenter', function () { c.lookTo = 0; if (c.hop < 0) c.hop = 0; });
+      hit.addEventListener('click', function () { if (pickLoop === 'done') return; c.hop = 0; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id, true); }); }, 450); });
+      return c;
+    });
+    cards[0].lookTo = 0.5; cards[1].lookTo = -0.5;
+    var last = performance.now(); (function loop(now) { var dt = Math.min(0.05, ((now || last) - last) / 1000); last = now || last; cards.forEach(function (c) { Rig.tick(c, dt); }); if (pickLoop !== 'done') pickLoop = requestAnimationFrame(loop); else requestAnimationFrame(function again(n) { var d2 = Math.min(0.05, (n - last) / 1000); last = n; cards.forEach(function (c) { Rig.tick(c, d2); }); if ($('pick').style.display !== 'none') requestAnimationFrame(again); }); })();
+  }
+  $('startBtn').addEventListener('click', function () { fadeThrough(function () { $('title').style.display = 'none'; showPick(); }); });
+  if (qs.get('who')) startGame(qs.get('who') === 'eva' ? 'eva' : 'bob', qs.has('film'));
+  else if (qs.has('pick')) showPick();
+  else $('title').style.display = 'block';
+
+  function startGame(who, withFilm) {
   // ---------- the player's character ----------
-  var who = qs.get('who') === 'eva' ? 'eva' : 'bob', def = Rig.CHARS[who], CHh = 640;
+  var def = Rig.CHARS[who], CHh = 768, leaving = null;
   var me = Rig.makeChar(def, 660, FLOOR, def.h * 0.5 * (CHh / 1482 / 0.5), $('mid')), root = me.body.parentNode; root.style.zIndex = 5;
   var q = me.q, o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
   function ph(part, cls, box) { var e = document.createElement('div'), p = o(part); e.className = cls; e.style.left = (box[0] - p[0]) * q + 'px'; e.style.top = (box[1] - p[1]) * q + 'px'; e.style.width = box[2] * q + 'px'; e.style.height = box[3] * q + 'px'; me.el[part].appendChild(e); return e; }
@@ -301,7 +364,7 @@
     if (!lockerOpen && idle > 3.5) return tipAt(218, 300, T.tipLocker);
     ['boots', 'vest', 'muffs'].forEach(function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (!need && !worn[it.slot]) need = it; });
     if (need && idle > 7 && lockerOpen) return tipAt(need.x, need.y - need.h / 2 - 16, T.tipTake);
-    if (!need && idle > 2.5) return tipAt(SCX + 204, 250, T.tipScan);
+    if (!need && idle > 2.5) return tipAt(SCX + 235, 150, T.tipScan);
     tip.style.display = 'none';
   }
   function nextLine() { if ($('panel').querySelector('.go')) $('panel').querySelector('.go').click(); }
@@ -334,7 +397,7 @@
   var tries = 0;
   function pass() {
     done = true; show(doorOpenArt, true); me.hop = 0;
-    after(0.9, function () { walkTo = 1300 + GAP; arrive = function () { root.style.transition = 'opacity .5s'; root.style.opacity = 0; }; });
+    after(0.9, function () { leaving = { x0: me.x, k0: me.k }; walkTo = 1300 + GAP; arrive = function () { root.style.transition = 'opacity .5s'; root.style.opacity = 0; }; });
     after(1.6, function () {
       var used = Math.round(60 - time), stars = Math.max(1, (used <= 30 ? 3 : used <= 45 ? 2 : 1) - (tries + mistakes > 0 ? 1 : 0));
       var r = $('result'); r.querySelector('h2').textContent = T.pass; r.querySelector('.stars').textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
@@ -354,6 +417,7 @@
     }
     me.walk = (me.walk || 0) + ((moving ? 1 : 0) - (me.walk || 0)) * Math.min(1, dt * 10); if (me.walk < 0.01) me.walk = 0; if (moving) me.walkDir = moving;
     root.style.left = me.x + 'px';
+    if (leaving) { var lp = Math.max(0, Math.min(1, (me.x - leaving.x0) / (1300 + GAP - leaving.x0))); me.k = leaving.k0 * (1 - 0.24 * lp); root.style.top = (FLOOR - 185 * lp) + 'px'; }
     Rig.tick(me, dt); gear.style.transform = me.el.head.style.transform;
     // camera: follow the character, push in a little when he stands still or is being scanned
     var want = Math.max(0, Math.min(WORLD - W, me.x - W * 0.45)); cam += (want - cam) * Math.min(1, dt * 3.2);
@@ -361,7 +425,7 @@
     for (var k in DEPTH) $(k).style.transform = 'translateX(' + (-cam * DEPTH[k]) + 'px)';
     var focus = (me.x - cam) / W * 100; $('cam').style.transformOrigin = focus + '% 88%'; $('cam').style.transform = 'scale(' + zoom + ')';
     // scanner beam
-    if (scan) { scan.t += dt; var p = Math.min(1, scan.t / 1.3); beam.style.top = (285 + 650 * (p < 0.5 ? p * 2 : 2 - p * 2)) + 'px'; if (p >= 1) { scan = null; show(beam, false); judge(); } }
+    if (scan) { scan.t += dt; var p = Math.min(1, scan.t / 1.3); beam.style.top = (185 + 760 * (p < 0.5 ? p * 2 : 2 - p * 2)) + 'px'; if (p >= 1) { scan = null; show(beam, false); judge(); } }
     // flying items, delayed calls, radio bubble, countdown
     for (var i = tweens.length - 1; i >= 0; i--) {
       var w = tweens[i]; w.t += dt; var pp = Math.min(1, w.t / w.dur), e = pp * pp * (3 - 2 * pp);
@@ -378,13 +442,15 @@
   function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
   function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
 
-  dress(); hint(''); intro();
+  dress(); hint('');
+  if (withFilm) film(who, intro); else intro();
   // jump to a moment: ?x=1500  ?worn=vest,boots,muffs,radio  ?who=eva  ?freeze
   if (qs.has('skip')) { nextLine(); goTo(AT_LOCKER, openLocker); }
   if (qs.get('x')) { me.x = +qs.get('x'); cam = Math.max(0, Math.min(WORLD - W, me.x - W * 0.45)); }
   (qs.get('worn') || '').split(',').forEach(function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (it) { it.on = 1; show(it.el, false); worn[it.slot] = it.val || 1; } }); dress();
   step(0.02); requestAnimationFrame(frame);
   window.__game = { step: step, me: me, items: ITEMS, worn: worn, tap: nextLine, pickMuffs: pickMuffs, panelText: function () { return $('dim').style.display === 'block' ? $('panel').innerText : ''; }, tipText: function () { return tip.style.display === 'block' ? tip.textContent : ''; }, openLocker: function () { goTo(AT_LOCKER, openLocker); }, goTo: function (x) { goTo(x); }, take: function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; goTo(it.at, function () { if (it.slot === 'hear') chooseMuffs(); else take(it); }); }, scan: function () { goTo(AT_SCAN, startScan); }, state: function () { return { x: Math.round(me.x), cam: Math.round(cam), zoom: +zoom.toFixed(2), busy: busy, done: done, time: +time.toFixed(1), tries: tries }; } };
+  }
 })();
 </script>
 </body>
