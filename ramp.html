@@ -50,6 +50,33 @@
   #radio:before { content: "📻"; position: absolute; left: 20px; top: 10px; font-size: 28px; }
   #hint { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; pointer-events: none; z-index: 20; }
   #hint span { display: inline-block; padding: 11px 24px; border-radius: 30px; background: rgba(23,43,77,.82); color: #fff; font: 600 20px/1.2 system-ui, sans-serif; }
+  /* story panels: the radio call, the ear-defender choice. Cream and navy, like the sign on the wall. */
+  #dim { position: absolute; inset: 0; background: rgba(28,22,18,.42); z-index: 40; display: none; }
+  #panel { position: absolute; left: 50%; top: 50%; width: 760px; transform: translate(-50%, -50%); padding: 34px 44px 32px; border-radius: 34px; background: #f6ead9; box-shadow: 0 0 0 6px #e4cdb2 inset, 0 26px 60px rgba(30,20,10,.45); color: #172b4d; text-align: center; animation: pop .28s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes pop { from { transform: translate(-50%, -46%) scale(.9); opacity: 0; } }
+  #panel.no { animation: nope .35s; } @keyframes nope { 20% { margin-left: -14px; } 40% { margin-left: 12px; } 60% { margin-left: -8px; } 80% { margin-left: 5px; } }
+  #panel .who { display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px 8px 12px; border-radius: 30px; background: #172b4d; color: #fff; font: 700 18px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  #panel .waves { display: inline-flex; gap: 4px; align-items: flex-end; height: 22px; } #panel .waves i { width: 5px; border-radius: 3px; background: #ffd21f; animation: wave .7s ease-in-out infinite; }
+  #panel .waves i:nth-child(2) { animation-delay: .15s; } #panel .waves i:nth-child(3) { animation-delay: .3s; } #panel .waves i:nth-child(4) { animation-delay: .45s; }
+  @keyframes wave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
+  #panel h2 { margin: 20px 0 10px; font: 800 36px/1.15 system-ui, sans-serif; }
+  #panel p { margin: 0 0 8px; min-height: 1.4em; font: 500 25px/1.4 system-ui, sans-serif; color: #33415c; }
+  #panel .rules { display: flex; justify-content: center; gap: 26px; margin: 22px 0 6px; }
+  #panel .rule { width: 150px; font: 700 17px/1.2 system-ui, sans-serif; opacity: 0; transform: translateY(12px); transition: opacity .3s, transform .3s; } #panel .rule.in { opacity: 1; transform: none; }
+  #panel .rule i { display: block; height: 96px; margin-bottom: 8px; background: center / contain no-repeat; }
+  #panel button.go { margin-top: 22px; padding: 16px 44px; border: 0; border-radius: 40px; background: #ffd21f; box-shadow: 0 5px 0 #d4a900; color: #172b4d; font: 800 24px/1 system-ui, sans-serif; cursor: pointer; }
+  #panel button.go:active { transform: translateY(3px); box-shadow: 0 2px 0 #d4a900; }
+  #panel .small { margin-top: 14px; font: 600 17px/1.3 system-ui, sans-serif; color: #7a6a58; }
+  #panel .pick { display: flex; justify-content: center; gap: 34px; margin: 22px 0 4px; }
+  #panel .opt { position: relative; width: 230px; height: 250px; border: 0; border-radius: 26px; background: #fffaf2 center / 62% no-repeat; box-shadow: 0 0 0 4px #e4cdb2 inset, 0 6px 0 #d8c2a6; cursor: pointer; transition: transform .12s; }
+  #panel .opt:hover { transform: translateY(-4px) scale(1.03); } #panel .opt.out { cursor: default; filter: grayscale(.8); opacity: .55; transform: none; }
+  #panel .opt.out:after { content: "OUT OF SERVICE"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 8px 14px; border-radius: 8px; background: #c92a2a; color: #fff; font: 800 17px/1 system-ui, sans-serif; white-space: nowrap; }
+  #panel .opt.yes { box-shadow: 0 0 0 6px #35b46f inset, 0 6px 0 #2c8f59; }
+  /* a small bubble that points at the next thing to touch, when the player has been idle for a while */
+  #tip { display: none; transform: translate(-50%, -100%); padding: 10px 20px; border-radius: 22px; background: #172b4d; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; white-space: nowrap; z-index: 9; pointer-events: none; animation: bob 1s ease-in-out infinite; box-shadow: 0 6px 14px rgba(20,30,50,.3); }
+  #tip:after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -10px; border: 10px solid transparent; border-top-color: #172b4d; border-bottom: 0; }
+  @keyframes bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+  #recall { position: absolute; left: 150px; top: 26px; width: 50px; height: 50px; border: 0; border-radius: 50%; background: #172b4d; font-size: 26px; cursor: pointer; z-index: 20; display: none; }
   #result { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); padding: 22px 36px; border-radius: 26px; background: #fff; text-align: center; box-shadow: 0 12px 30px rgba(20,30,50,.3); z-index: 25; display: none; }
   #result h2 { margin: 0 0 6px; font: 800 34px/1.1 system-ui, sans-serif; color: #172b4d; } #result .stars { font-size: 44px; letter-spacing: 6px; color: #f5b301; }
   #result p { margin: 4px 0 14px; font: 600 20px/1.3 system-ui, sans-serif; color: #3c4a63; }
@@ -75,6 +102,8 @@
   </div>
   <div id="timer">1:00</div>
   <div id="radio"></div>
+  <button id="recall" title="Hear the ramp rules again">📻</button>
+  <div id="dim"><div id="panel"></div></div>
   <div id="result"><h2></h2><div class="stars"></div><p></p><button></button></div>
   <div id="hint"><span></span></div>
 </div></div>
@@ -87,14 +116,23 @@
     stage.style.transform = 'translate(' + offX + 'px,' + offY + 'px) scale(' + scale + ')';
   }
   addEventListener('resize', fit); fit();
+  // The stage is a fixed-size box that is only scaled, so a browser may try to scroll inside it when a button gets focus.
+  // That would slide the whole scene out of place, so scrolling is undone the moment it happens.
+  [stage, document.getElementById('wrap')].forEach(function (e) { e.style.overflow = 'clip'; e.addEventListener('scroll', function () { e.scrollTop = 0; e.scrollLeft = 0; }); });
   function $(id) { return document.getElementById(id); }
   function add(layer, cls, x, y, w, h, html) { var e = document.createElement('div'); e.className = cls; e.style.left = x + 'px'; if (y != null) e.style.top = y + 'px'; if (w != null) e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; if (html) e.innerHTML = html; $(layer).appendChild(e); return e; }
   var qs = new URLSearchParams(location.search);
 
   // ---------- words ----------
   var T = {
-    call: ['{name}, jet\'s on final. You\'re on the arrival team.', 'Ramp rules: high-visibility vest, safety boots, hearing protection.', 'Meet me at the ramp door in 60 seconds.'],
-    hintCall: 'Tap to continue', hintLocker: 'Tap the locker', hintGo: 'Take what the ramp requires, then head for the door',
+    caller: 'Shift lead on the radio',
+    call: ['{name}, jet\'s on final. You\'re on the arrival team.', 'Gear up for the ramp and meet me at the door. You\'ve got 60 seconds.'],
+    rules: [['g_vest.webp', 'High-visibility vest'], ['s_boots.webp', 'Safety boots'], ['s_muffs.webp', 'Hearing protection']],
+    go: 'On my way', how: 'Tap where you want to walk. Tap gear to put it on.',
+    tipLocker: 'Tap your locker', tipTake: 'You still need this', tipScan: 'Step through the scanner',
+    muffsTitle: 'Two pairs on the pegs', muffsText: 'As you reach for the ear defenders, you notice one pair has a cracked cup and a split cushion. Which pair do you take?',
+    muffsNo: 'That\'s the damaged pair. A cracked cup can\'t seal, so it won\'t protect your hearing. It goes out of service. Take the other one.',
+    muffsYes: 'Good call. Damaged hearing protection never goes onto the ramp.',
     late: 'It\'s taxiing in. Come on!', pass: 'Cleared for the ramp', again: 'Play again',
     miss: { vest: 'no high-visibility vest', boots: 'no safety boots', hear: 'no hearing protection' },
     badMuffs: 'those earmuffs are damaged, swap them', cap: 'the cap stays inside', shades: 'no sunglasses on the ramp',
@@ -200,7 +238,7 @@
   ITEMS.forEach(function (it) {
     it.el = add('mid', 'item', it.x, it.y, it.w, it.h); it.el.style.backgroundImage = 'url(' + it.art + ')'; it.el.style.margin = -it.h / 2 + 'px 0 0 ' + -it.w / 2 + 'px'; it.px = it.x; it.py = it.y;
     if (it.inLocker) show(it.el, false);
-    it.el.addEventListener('pointerdown', function (e) { if (!started) return; e.stopPropagation(); if (busy || done) return; goTo(it.at, function () { take(it); }); });
+    it.el.addEventListener('pointerdown', function (e) { if (!started || paused) return; e.stopPropagation(); if (busy || done) return; idle = 0; goTo(it.at, function () { if (it.slot === 'hear') chooseMuffs(); else take(it); }); });
   });
   function place(it) { it.el.style.left = it.px + 'px'; it.el.style.top = it.py + 'px'; }
   function take(it) {
@@ -221,17 +259,58 @@
   var busy = false, done = false, started = false, lockerOpen = false, callLine = 0, time = 60, lateSaid = false, walkTo = null, arrive = null, cam = 0, zoom = 1, scan = null;
   me.x = 660;
   function hint(t) { $('hint').firstElementChild.textContent = t; $('hint').style.display = t ? 'block' : 'none'; }
-  // the radio call: each tap shows the next line, then the clock starts
-  function nextLine() {
-    if (callLine < T.call.length) { lead(T.call[callLine++].replace('{name}', who === 'eva' ? 'Sally' : 'Bob'), 999); hint(T.hintCall); me.hop = callLine === 1 ? 0 : -1; }
-    else { started = true; radioT = 0.01; hint(T.hintLocker); }
+  var paused = false, idle = 0, mistakes = 0, typing = null, name = who === 'eva' ? 'Sally' : 'Bob';
+  function panel(html, cls) { paused = true; $('panel').className = cls || ''; $('panel').innerHTML = html; $('dim').style.display = 'block'; return $('panel'); }
+  function closePanel() { paused = false; idle = 0; typing = null; $('dim').style.display = 'none'; }
+  // the opening: a radio call from the shift lead, typed out line by line, then the three ramp rules
+  function intro(replay) {
+    var P = panel('<span class="who"><span class="waves"><i></i><i></i><i></i><i></i></span>' + T.caller + '</span><h2></h2><p></p>' +
+      '<div class="rules">' + T.rules.map(function (r) { return '<div class="rule"><i style="background-image:url(' + r[0] + ')"></i>' + r[1] + '</div>'; }).join('') + '</div>' +
+      '<button class="go">' + (replay ? 'Got it' : T.go) + '</button><div class="small">' + T.how + '</div>');
+    typing = { lines: [[P.querySelector('h2'), T.call[0].replace('{name}', name)], [P.querySelector('p'), T.call[1]]], li: 0, n: 0, rule: 0, t: 0 };
+    P.querySelector('.go').addEventListener('click', function () { closePanel(); if (!started) { started = true; $('recall').style.display = 'block'; me.hop = 0; } });
   }
-  function openLocker() { if (lockerOpen) return; lockerOpen = true; locker.classList.remove('calling'); show(locker, false); show(lockerOpenArt, true); ITEMS.forEach(function (it) { if (it.inLocker && !it.on) show(it.el, true); }); hint(T.hintGo); after(6, function () { hint(''); }); }
-  locker.addEventListener('pointerdown', function (e) { if (!started || busy || done || lockerOpen) return; e.stopPropagation(); goTo(AT_LOCKER, openLocker); });
+  function typeTick(dt) {
+    if (!typing) return; var ty = typing;
+    if (ty.li < ty.lines.length) { ty.n += dt * 46; var L = ty.lines[ty.li]; L[0].textContent = L[1].slice(0, Math.floor(ty.n)); if (ty.n >= L[1].length) { ty.li++; ty.n = 0; } }
+    else { ty.t += dt; var els = $('panel').querySelectorAll('.rule'); while (ty.rule < els.length && ty.t > ty.rule * 0.28) els[ty.rule++].classList.add('in'); }
+  }
+  $('recall').addEventListener('click', function (e) { e.stopPropagation(); if (!paused && !busy && !done) intro(true); });
+  $('recall').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  $('dim').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  // the ear-defender moment: two pairs, one damaged. Picking the damaged pair explains why it is wrong and retires it.
+  function chooseMuffs() {
+    var good = ITEMS.filter(function (x) { return x.id === 'muffs'; })[0], bad = ITEMS.filter(function (x) { return x.id === 'muffsBad'; })[0];
+    if (bad.out) return take(good);
+    var order = Math.random() < 0.5 ? [bad, good] : [good, bad];
+    var P = panel('<h2 style="margin-top:0">' + T.muffsTitle + '</h2><p>' + T.muffsText + '</p><div class="pick">' + order.map(function (it) { return '<button class="opt" data-id="' + it.id + '" style="background-image:url(' + it.art + ')"></button>'; }).join('') + '</div>');
+    [].forEach.call(P.querySelectorAll('.opt'), function (btn) { btn.addEventListener('click', function () { pickMuffs(btn.getAttribute('data-id')); }); });
+  }
+  function pickMuffs(id) {
+    var P = $('panel'), good = ITEMS.filter(function (x) { return x.id === 'muffs'; })[0], bad = ITEMS.filter(function (x) { return x.id === 'muffsBad'; })[0], btn = P.querySelector('[data-id="' + id + '"]');
+    if (!btn || btn.classList.contains('out')) return;
+    if (id === 'muffsBad') { mistakes++; bad.out = 1; show(bad.el, false); btn.classList.add('out'); P.querySelector('p').textContent = T.muffsNo; P.className = ''; void P.offsetWidth; P.className = 'no'; me.shake = 0.9; }
+    else { btn.classList.add('yes'); P.querySelector('p').textContent = T.muffsYes; busy = true; after(1.3, function () { closePanel(); take(good); }); }
+  }
+  // tips: after a few idle seconds, a bubble points at the next thing to touch
+  var tip = add('mid', '', 0, 0); tip.id = 'tip';
+  function tipAt(x, y, text) { tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.textContent = text; tip.style.display = 'block'; }
+  function tips(dt) {
+    idle += dt; var need = null;
+    if (!started || paused || busy || done || walkTo != null || scan) { tip.style.display = 'none'; if (walkTo != null || busy) idle = 0; return; }
+    if (!lockerOpen && idle > 3.5) return tipAt(218, 300, T.tipLocker);
+    ['boots', 'vest', 'muffs'].forEach(function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (!need && !worn[it.slot]) need = it; });
+    if (need && idle > 7 && lockerOpen) return tipAt(need.x, need.y - need.h / 2 - 16, T.tipTake);
+    if (!need && idle > 2.5) return tipAt(SCX + 204, 250, T.tipScan);
+    tip.style.display = 'none';
+  }
+  function nextLine() { if ($('panel').querySelector('.go')) $('panel').querySelector('.go').click(); }
+  function openLocker() { if (lockerOpen) return; lockerOpen = true; locker.classList.remove('calling'); show(locker, false); show(lockerOpenArt, true); ITEMS.forEach(function (it) { if (it.inLocker && !it.on) show(it.el, true); }); idle = 0; }
+  locker.addEventListener('pointerdown', function (e) { if (!started || paused || busy || done || lockerOpen) return; idle = 0; e.stopPropagation(); goTo(AT_LOCKER, openLocker); });
   function goTo(x, fn) { walkTo = Math.max(120, Math.min(AT_SCAN, x)); arrive = fn || null; }
   stage.addEventListener('pointerdown', function (e) {
-    if (busy || done || e.target.closest('#result')) return;
-    if (!started) return nextLine();
+    if (busy || done || paused || !started || e.target.closest('#result')) return;
+    idle = 0;
     var sx = (e.clientX - offX) / scale, wx = (sx - (me.x - cam)) / zoom + me.x;
     if (wx > SCX - 40) goTo(AT_SCAN, startScan); else goTo(wx);
   });
@@ -257,7 +336,7 @@
     done = true; show(doorOpenArt, true); me.hop = 0;
     after(0.9, function () { walkTo = 1300 + GAP; arrive = function () { root.style.transition = 'opacity .5s'; root.style.opacity = 0; }; });
     after(1.6, function () {
-      var used = Math.round(60 - time), stars = Math.max(1, (used <= 30 ? 3 : used <= 45 ? 2 : 1) - (tries > 0 ? 1 : 0));
+      var used = Math.round(60 - time), stars = Math.max(1, (used <= 30 ? 3 : used <= 45 ? 2 : 1) - (tries + mistakes > 0 ? 1 : 0));
       var r = $('result'); r.querySelector('h2').textContent = T.pass; r.querySelector('.stars').textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
       r.querySelector('p').textContent = used + ' seconds · ' + (tries ? tries + ' return' + (tries > 1 ? 's' : '') + ' from the scanner' : 'first time through the scanner'); r.querySelector('button').textContent = T.again; r.style.display = 'block';
     });
@@ -291,20 +370,21 @@
     }
     for (i = later.length - 1; i >= 0; i--) { later[i].t -= dt; if (later[i].t <= 0) { var fn = later[i].fn; later.splice(i, 1); fn(); } }
     if (radioT > 0) { radioT -= dt; if (radioT <= 0) $('radio').style.opacity = 0; }
-    if (started && !done) { time = Math.max(0, time - dt); if (time <= 0 && !lateSaid) { lateSaid = true; lead(T.late, 4); } }
+    typeTick(dt); tips(dt);
+    if (started && !done && !paused) { time = Math.max(0, time - dt); if (time <= 0 && !lateSaid) { lateSaid = true; lead(T.late, 4); } }
     var s = Math.ceil(time); $('timer').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); $('timer').classList.toggle('late', time <= 10);
   }
   var frozen = qs.has('freeze'), last = performance.now();
   function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
   function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
 
-  dress(); nextLine();
+  dress(); hint(''); intro();
   // jump to a moment: ?x=1500  ?worn=vest,boots,muffs,radio  ?who=eva  ?freeze
-  if (qs.has('skip')) { callLine = 99; nextLine(); goTo(AT_LOCKER, openLocker); }
+  if (qs.has('skip')) { nextLine(); goTo(AT_LOCKER, openLocker); }
   if (qs.get('x')) { me.x = +qs.get('x'); cam = Math.max(0, Math.min(WORLD - W, me.x - W * 0.45)); }
   (qs.get('worn') || '').split(',').forEach(function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (it) { it.on = 1; show(it.el, false); worn[it.slot] = it.val || 1; } }); dress();
   step(0.02); requestAnimationFrame(frame);
-  window.__game = { step: step, me: me, items: ITEMS, worn: worn, tap: nextLine, openLocker: function () { goTo(AT_LOCKER, openLocker); }, goTo: function (x) { goTo(x); }, take: function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; goTo(it.at, function () { take(it); }); }, scan: function () { goTo(AT_SCAN, startScan); }, state: function () { return { x: Math.round(me.x), cam: Math.round(cam), zoom: +zoom.toFixed(2), busy: busy, done: done, time: +time.toFixed(1), tries: tries }; } };
+  window.__game = { step: step, me: me, items: ITEMS, worn: worn, tap: nextLine, pickMuffs: pickMuffs, panelText: function () { return $('dim').style.display === 'block' ? $('panel').innerText : ''; }, tipText: function () { return tip.style.display === 'block' ? tip.textContent : ''; }, openLocker: function () { goTo(AT_LOCKER, openLocker); }, goTo: function (x) { goTo(x); }, take: function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; goTo(it.at, function () { if (it.slot === 'hear') chooseMuffs(); else take(it); }); }, scan: function () { goTo(AT_SCAN, startScan); }, state: function () { return { x: Math.round(me.x), cam: Math.round(cam), zoom: +zoom.toFixed(2), busy: busy, done: done, time: +time.toFixed(1), tries: tries }; } };
 })();
 </script>
 </body>
