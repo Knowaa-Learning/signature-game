@@ -188,12 +188,14 @@
 
   // ---------- things to pick up ----------
   var ITEMS = [
-    { id: 'cap', slot: 'cap', art: 'g_cap.webp', w: 98, h: 82, x: 147, y: 200, at: AT_LOCKER, inLocker: 1 },
-    { id: 'shades', slot: 'shades', art: 'g_shades.webp', w: 101, h: 37, x: 297, y: 222, at: AT_LOCKER, inLocker: 1 },
-    { id: 'boots', slot: 'boots', art: 'g_boots.webp', w: 113, h: 85, x: 147, y: 668, at: AT_LOCKER, inLocker: 1 },
+    // stored the way someone would leave them: cap and sunglasses on the locker shelves, boots on its floor,
+    // both pairs of ear defenders hanging from pegs under the wall shelf
+    { id: 'cap', slot: 'cap', art: 's_cap.webp', w: 96, h: 84, x: 147, y: 201, at: AT_LOCKER, inLocker: 1 },
+    { id: 'shades', slot: 'shades', art: 's_shades.webp', w: 90, h: 41, x: 297, y: 223, at: AT_LOCKER, inLocker: 1 },
+    { id: 'boots', slot: 'boots', art: 's_boots.webp', w: 118, h: 80, x: 147, y: 672, at: AT_LOCKER, inLocker: 1 },
     { id: 'vest', slot: 'vest', art: 'g_vest.webp', w: 138, h: 229, x: 620, y: 332, at: AT_HOOKS },
-    { id: 'muffsBad', slot: 'hear', val: 'bad', art: 'g_muffsbad.webp', w: 102, h: 106, x: 862, y: 221, at: AT_SHELF },
-    { id: 'muffs', slot: 'hear', val: 'good', art: 'g_muffs.webp', w: 103, h: 99, x: 980, y: 224, at: AT_SHELF }
+    { id: 'muffsBad', slot: 'hear', val: 'bad', art: 's_muffsbad.webp', w: 103, h: 145, x: 862, y: 490, at: AT_SHELF },
+    { id: 'muffs', slot: 'hear', val: 'good', art: 's_muffs.webp', w: 98, h: 136, x: 982, y: 486, at: AT_SHELF }
   ];
   ITEMS.forEach(function (it) {
     it.el = add('mid', 'item', it.x, it.y, it.w, it.h); it.el.style.backgroundImage = 'url(' + it.art + ')'; it.el.style.margin = -it.h / 2 + 'px 0 0 ' + -it.w / 2 + 'px'; it.px = it.x; it.py = it.y;
