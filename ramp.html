@@ -34,16 +34,14 @@
   .beam { height: 10px; background: #36d6ff; box-shadow: 0 0 22px 8px rgba(54,214,255,.6); border-radius: 5px; display: none; z-index: 6; }
   .lamp { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; z-index: 3; transition: background .2s, box-shadow .2s; }
   .lamp.ok { background: #35d07f; box-shadow: 0 0 14px 5px rgba(53,208,127,.8); } .lamp.bad { background: #ff4d4d; box-shadow: 0 0 14px 5px rgba(255,77,77,.8); }
-  /* PLACEHOLDER foreground, until the foreground art arrives */
+  #front .fg { background: center / 100% 100% no-repeat; filter: blur(2.5px) brightness(.88); }
+  /* (old placeholder foreground) */
   #front .pillar { top: -40px; width: 130px; height: 1120px; background: linear-gradient(90deg, #4f6283, #6f86aa 55%, #4a5c7b); filter: blur(2px); }
   #front .box { top: 870px; height: 200px; background: #c98a45; border-radius: 14px; filter: blur(2px); }
 
-  /* items lying around the room */
-  .item { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 20px; background: #f3f6f9; box-shadow: 0 5px 0 rgba(20,30,50,.25); font-size: 58px; line-height: 96px; text-align: center; cursor: pointer; z-index: 3; }
-  .item small { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); font: 700 14px/1 system-ui, sans-serif; color: #1d2a44; white-space: nowrap; }
-  .item.bad:after { content: ""; position: absolute; left: 18px; top: 44px; width: 60px; height: 6px; background: #e03131; transform: rotate(-38deg); border-radius: 3px; box-shadow: 0 0 0 2px #fff; }
-  .item:hover { filter: brightness(1.06); }
-  .item.sm { transform: scale(.84); }
+  /* gear lying around the room */
+  .item { background: center / 100% 100% no-repeat; cursor: pointer; z-index: 3; filter: drop-shadow(3px 5px 4px rgba(60,40,30,.4)); transition: transform .12s; }
+  .item:hover { transform: scale(1.08); }
 
   /* interface: kept small, no cards */
   #timer { position: absolute; left: 30px; top: 26px; padding: 12px 22px; border-radius: 30px; background: #172b4d; color: #fff; font: 700 26px/1 system-ui, sans-serif; z-index: 20; }
@@ -64,6 +62,7 @@
   .phMuff.bad { background: #6b7280; box-shadow: inset 0 0 0 3px #e03131; }
   .phBand { position: absolute; display: none; border: 5px solid #10254a; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; box-sizing: border-box; }
   .phShades { position: absolute; display: none; background: #111827; border-radius: 8px; }
+  .worn { position: absolute; display: none; background: center / 100% 100% no-repeat; }
   .phRadio { position: absolute; display: none; background: #111827; border-radius: 3px; box-shadow: inset 0 3px 0 #4b5563; }
 </style>
 </head>
@@ -106,7 +105,7 @@
   // The original break-room picture is the room, untouched: everything that never moves stays painted in, with its own shadows.
   // The picture is split once, in the plain wall just left of the door, and a stretch of empty wall is inserted there for the scanner.
   var CUT = 1110, GAP = 910, WORLD = 1536 + GAP, FLOOR = 950, DEPTH = { back: 1, mid: 1, front: 1.45 };
-  var SCX = CUT + 270, AT_LOCKER = 500, AT_HOOKS = 640, AT_SHELF = 925, AT_SCAN = SCX + 204;
+  var SCX = CUT + 270, AT_LOCKER = 485, AT_HOOKS = 760, AT_SHELF = 925, AT_SCAN = SCX + 204;
   for (var wx0 = CUT - 30, wi = 0; wx0 < CUT + GAP + 30; wx0 += 774, wi++) add('back', 'wall', wx0).style.transform = wi % 2 ? 'scaleX(-1)' : '';
   // The inserted wall comes from a second picture whose tone is slightly different. Shift its colour to match clean patches
   // of wall and floor in the original picture (next to the shelf, away from any shadow), keeping its own texture.
@@ -128,7 +127,7 @@
   roomR.style.webkitMaskImage = roomR.style.maskImage = 'linear-gradient(90deg, transparent, #000 12px)';
   // only what changes is a separate piece, laid exactly over the painted one
   function art(file, w, h, sx, sy, shift, id) { var e = add('mid', 'art', sx + shift, sy, w, h); e.style.backgroundImage = 'url(' + file + ')'; if (id) e.id = id; return e; }
-  var daylight = add('mid', 'daylight', 1150 + GAP, 90, 337, 667);
+  var doorOpenArt = art('door_open.webp', 411, 751, 1114, 41, GAP); doorOpenArt.style.display = 'none';
   var lockerOpenArt = art('lockers_open.webp', 458, 749, 1, 32, 0); lockerOpenArt.style.display = 'none';
   var locker = add('mid', 'hit', 36, 32, 366, 750); locker.id = 'lockers'; locker.classList.add('calling');
   add('mid', 'floorshade', SCX - 20, 958, 130); add('mid', 'floorshade', SCX + 300, 958, 130);
@@ -138,42 +137,58 @@
   var LAMPS = [['vest', 170], ['boots', 222], ['hear', 274]], lamps = {};
   LAMPS.forEach(function (l) { lamps[l[0]] = add('mid', 'lamp', SC.x + l[1] * SC.k, SC.y + 43 * SC.k); });
   // close to the camera
-  [1560, 3250].forEach(function (x) { add('front', 'pillar', x); });
+  // close to the camera: these slide past faster than the room, which is what gives the depth
+  add('front', 'fg', -175, -110, 254, 1229).style.backgroundImage = 'url(f_locker.webp)';
+  add('front', 'fg', 1230, -70, 497, 1163).style.backgroundImage = 'url(f_plant.webp)';
 
   // ---------- the player's character ----------
   var who = qs.get('who') === 'eva' ? 'eva' : 'bob', def = Rig.CHARS[who], CHh = 640;
   var me = Rig.makeChar(def, 660, FLOOR, def.h * 0.5 * (CHh / 1482 / 0.5), $('mid')), root = me.body.parentNode; root.style.zIndex = 5;
   var q = me.q, o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
   function ph(part, cls, box) { var e = document.createElement('div'), p = o(part); e.className = cls; e.style.left = (box[0] - p[0]) * q + 'px'; e.style.top = (box[1] - p[1]) * q + 'px'; e.style.width = box[2] * q + 'px'; e.style.height = box[3] * q + 'px'; me.el[part].appendChild(e); return e; }
-  var PH = { bob: { shirt: [335, 437, 245], hat: [168, 30, 168, 108], muffL: [146, 150, 36, 62], muffR: [316, 150, 36, 62], band: [160, 40, 180, 130], radio: [322, 776, 30, 66], shades: [198, 157, 92, 24] },
-             eva: { shirt: [335, 433, 234], hat: [176, 40, 170, 112], muffL: [130, 190, 36, 62], muffR: [284, 190, 36, 62], band: [146, 80, 160, 130], radio: [308, 772, 28, 56], shades: [200, 164, 100, 24] } }[who];
-  var shirt = ph('torso', 'phShirt', [0, PH.shirt[0], 10, PH.shirt[1]]); shirt.style.left = 0; shirt.style.width = '100%';
-  var vx = (PH.shirt[2] - o('torso')[0]) * q; shirt.style.clipPath = 'polygon(0 0,' + (vx - 20) + 'px 0,' + vx + 'px 46px,' + (vx + 20) + 'px 0,100% 0,100% 100%,0 100%)';
-  me.el.torso.insertBefore(shirt, me.el.torso.firstChild);
-  var hat = ph('head', 'phHat', PH.hat), band = ph('head', 'phBand', PH.band), muffL = ph('head', 'phMuff', PH.muffL), muffR = ph('head', 'phMuff', PH.muffR), hipRadio = ph('hips', 'phRadio', PH.radio), shades = ph('head', 'phShades', PH.shades);
+  // The same character without vest and boots is a second image with identical framing, so a piece of clothing goes on
+  // by switching which image a body part shows. Things worn on the head are separate pictures laid over it.
+  var plain = who + '_plain.webp', full = def.img; new Image().src = plain; new Image().src = full;
+  // head: [left edge of the face, right edge, ear height, size of the ear defenders]
+  var GEAR = { bob: { head: [168, 322, 190, 0.55], cap: [160, -2, 170, 143], shades: [182, 148, 121, 44], radio: [322, 776, 30, 66] },
+               eva: { head: [172, 300, 205, 0.52], cap: [158, 6, 172, 145], shades: [186, 152, 133, 49], radio: [308, 772, 28, 56] } }[who];
+  var hipRadio = ph('hips', 'phRadio', GEAR.radio);
+  var gear = document.createElement('div'), hs = me.el.head.style; gear.className = 'part';
+  gear.style.left = hs.left; gear.style.top = hs.top; gear.style.width = hs.width; gear.style.height = hs.height; gear.style.transformOrigin = hs.transformOrigin; me.upper.appendChild(gear);
+  function onHead(file, box) { var e = document.createElement('div'), p = o('head'); e.className = 'worn'; e.style.backgroundImage = 'url(' + file + ')'; e.style.left = (box[0] - p[0]) * q + 'px'; e.style.top = (box[1] - p[1]) * q + 'px'; e.style.width = box[2] * q + 'px'; e.style.height = box[3] * q + 'px'; gear.appendChild(e); return e; }
+  // Ear defenders are painted narrower than a clay head, so the picture is used in three pieces: the left half and the
+  // right half sit on the ears, and a thin slice from the middle of the headband is stretched across the gap between them.
+  function muffs(file, aw, ah, innerL, innerR, cupY) {
+    var H = GEAR.head, k = H[3], p = o('head'), box = document.createElement('div'), half = aw / 2, top = H[2] - cupY * k;
+    var xl = H[0] - innerL * k, xr = H[1] - (innerR - half) * k;           // left edges of the two halves, in character pixels
+    function piece(x, w, srcX, srcW) { var e = document.createElement('div'); e.style.cssText = 'position:absolute;overflow:hidden;left:' + (x - p[0]) * q + 'px;top:' + (top - p[1]) * q + 'px;width:' + w * q + 'px;height:' + ah * k * q + 'px';
+      var im = document.createElement('div'), sx = w / srcW; im.style.cssText = 'position:absolute;top:0;height:100%;left:' + -srcX * sx * q + 'px;width:' + aw * sx * q + 'px;background:url(' + file + ') 0 0 / 100% 100% no-repeat'; e.appendChild(im); box.appendChild(e); }
+    piece(xl, half * k, 0, half); piece(xr, half * k, half, half); piece(xl + half * k - 1, xr - (xl + half * k) + 2, half - 8, 16);
+    box.className = 'worn'; box.style.left = box.style.top = 0; gear.appendChild(box); return box;
+  }
+  var wCap = onHead('g_cap.webp', GEAR.cap), wMuffs = muffs('g_muffs.webp', 395, 379, 147, 246, 236), wMuffsBad = muffs('g_muffsbad.webp', 394, 408, 143, 243, 240), wShades = onHead('g_shades.webp', GEAR.shades);
   function show(e, on) { e.style.display = on ? 'block' : 'none'; }
+  function img(part, file) { me.el[part].style.backgroundImage = 'url(' + file + ')'; }
 
   // what the character has on. He wears whatever he is given; the scanner at the door decides.
   var worn = { vest: 0, boots: 0, hear: 0, cap: 0, shades: 0 };
   function dress() {
-    show(shirt, !worn.vest);
-    me.el.footL.style.filter = me.el.footR.style.filter = worn.boots ? '' : 'invert(.88) sepia(.3)';
-    show(hat, worn.cap); show(band, worn.hear); show(muffL, worn.hear); show(muffR, worn.hear);
-    muffL.classList.toggle('bad', worn.hear === 'bad'); muffR.classList.toggle('bad', worn.hear === 'bad');
-    show(hipRadio, true); show(shades, worn.shades);
+    img('torso', worn.vest ? full : plain); img('hips', worn.vest ? full : plain);
+    img('footL', worn.boots ? full : plain); img('footR', worn.boots ? full : plain);
+    show(wCap, worn.cap); show(wMuffs, worn.hear === 'good'); show(wMuffsBad, worn.hear === 'bad'); show(wShades, worn.shades); show(hipRadio, true);
   }
 
   // ---------- things to pick up ----------
   var ITEMS = [
-    { id: 'cap', slot: 'cap', icon: '🧢', name: '', x: 147, y: 202, at: AT_LOCKER, inLocker: 1, sm: 1 },
-    { id: 'shades', slot: 'shades', icon: '🕶️', name: '', x: 297, y: 202, at: AT_LOCKER, inLocker: 1, sm: 1 },
-    { id: 'boots', slot: 'boots', icon: '🥾', name: '', x: 147, y: 655, at: AT_LOCKER, inLocker: 1, sm: 1 },
-    { id: 'vest', slot: 'vest', icon: '🦺', name: 'Hi-vis vest', x: 585, y: 335, at: AT_HOOKS },
-    { id: 'muffsBad', slot: 'hear', val: 'bad', icon: '🎧', name: '', bad: 1, x: 862, y: 228, at: AT_SHELF },
-    { id: 'muffs', slot: 'hear', val: 'good', icon: '🎧', name: '', x: 980, y: 228, at: AT_SHELF }
+    { id: 'cap', slot: 'cap', art: 'g_cap.webp', w: 98, h: 82, x: 147, y: 200, at: AT_LOCKER, inLocker: 1 },
+    { id: 'shades', slot: 'shades', art: 'g_shades.webp', w: 101, h: 37, x: 297, y: 222, at: AT_LOCKER, inLocker: 1 },
+    { id: 'boots', slot: 'boots', art: 'g_boots.webp', w: 113, h: 85, x: 147, y: 668, at: AT_LOCKER, inLocker: 1 },
+    { id: 'vest', slot: 'vest', art: 'g_vest.webp', w: 138, h: 229, x: 620, y: 332, at: AT_HOOKS },
+    { id: 'muffsBad', slot: 'hear', val: 'bad', art: 'g_muffsbad.webp', w: 102, h: 106, x: 862, y: 221, at: AT_SHELF },
+    { id: 'muffs', slot: 'hear', val: 'good', art: 'g_muffs.webp', w: 103, h: 99, x: 980, y: 224, at: AT_SHELF }
   ];
   ITEMS.forEach(function (it) {
-    it.el = add('mid', 'item' + (it.bad ? ' bad' : '') + (it.sm ? ' sm' : ''), it.x, it.y, null, null, it.icon + '<small>' + it.name + '</small>'); it.px = it.x; it.py = it.y;
+    it.el = add('mid', 'item', it.x, it.y, it.w, it.h); it.el.style.backgroundImage = 'url(' + it.art + ')'; it.el.style.margin = -it.h / 2 + 'px 0 0 ' + -it.w / 2 + 'px'; it.px = it.x; it.py = it.y;
     if (it.inLocker) show(it.el, false);
     it.el.addEventListener('pointerdown', function (e) { if (!started) return; e.stopPropagation(); if (busy || done) return; goTo(it.at, function () { take(it); }); });
   });
@@ -229,8 +244,8 @@
   }
   var tries = 0;
   function pass() {
-    done = true; daylight.style.opacity = 1; me.hop = 0;
-    after(0.9, function () { walkTo = 1318 + GAP; arrive = function () { root.style.transition = 'opacity .5s'; root.style.opacity = 0; }; });
+    done = true; show(doorOpenArt, true); me.hop = 0;
+    after(0.9, function () { walkTo = 1300 + GAP; arrive = function () { root.style.transition = 'opacity .5s'; root.style.opacity = 0; }; });
     after(1.6, function () {
       var used = Math.round(60 - time), stars = Math.max(1, (used <= 30 ? 3 : used <= 45 ? 2 : 1) - (tries > 0 ? 1 : 0));
       var r = $('result'); r.querySelector('h2').textContent = T.pass; r.querySelector('.stars').textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
@@ -250,7 +265,7 @@
     }
     me.walk = (me.walk || 0) + ((moving ? 1 : 0) - (me.walk || 0)) * Math.min(1, dt * 10); if (me.walk < 0.01) me.walk = 0; if (moving) me.walkDir = moving;
     root.style.left = me.x + 'px';
-    Rig.tick(me, dt);
+    Rig.tick(me, dt); gear.style.transform = me.el.head.style.transform;
     // camera: follow the character, push in a little when he stands still or is being scanned
     var want = Math.max(0, Math.min(WORLD - W, me.x - W * 0.45)); cam += (want - cam) * Math.min(1, dt * 3.2);
     var atStop = Math.abs(me.x - AT_LOCKER) < 40 && lockerOpen || Math.abs(me.x - AT_SHELF) < 40 || Math.abs(me.x - AT_HOOKS) < 40, wz = !started ? 1.12 : scan ? 1.16 : moving ? 1 : atStop ? 1.2 : 1.06; zoom += (wz - zoom) * Math.min(1, dt * 2.2);
