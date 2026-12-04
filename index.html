@@ -9,8 +9,7 @@
   html, body { margin: 0; height: 100%; background: #1d2a44; overflow: hidden; }
   #wrap { position: fixed; inset: 0; overflow: hidden; direction: ltr; }
   #stage { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; overflow: hidden;
-    /* placeholder backdrop until the clay background arrives */
-    background: linear-gradient(#cfe3f3 0%, #e9f2f8 62%, #b9bec4 62%, #a9afb6 100%); cursor: pointer; }
+    background: #9aa0a6 url(hangar.webp) center / cover no-repeat; cursor: pointer; }
   .char { position: absolute; width: 0; height: 0; }
   .char .body { position: absolute; width: 0; height: 0; transform-origin: 0 0; }
   .char .rig { position: absolute; width: 0; height: 0; }
@@ -21,7 +20,7 @@
     background: radial-gradient(circle at 50% 35%, #b56d53, #a9624a); box-shadow: inset 0 -2px 0 #4a2a1e; }
   .blinkpatch { position: absolute; opacity: 0; }
   .badgeLogo { position: absolute; background: url(logo_mark.png) center / contain no-repeat; }
-  #note { position: absolute; left: 24px; top: 20px; font: 600 20px/1.3 system-ui, sans-serif; color: #1d2a44; opacity: .7; }
+  #note { position: absolute; left: 24px; top: 20px; font: 600 18px/1.3 system-ui, sans-serif; color: #fff; opacity: .8; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
 </style>
 </head>
 <body>
@@ -191,9 +190,11 @@
     var s = 1 - up / 220; c.shadow.style.transform = 'scale(' + c.k * s + ')'; c.shadow.style.opacity = 0.55 + 0.45 * s;
   }
 
-  var K = 720 / 1482 / 0.5;   // one scale for the whole cast, so relative heights stay true
+  // One scale for the whole cast, so relative heights stay true. ?h=430&y=985 tries other sizes.
+  var qs = new URLSearchParams(location.search), CH = +(qs.get('h') || 460), CY = +(qs.get('y') || 992);
+  var K = CH / 1482 / 0.5;
   function cast(name, x, y) { var d = CHARS[name]; return makeChar(d, x, y, d.h * 0.5 * K); }
-  var chars = [cast('bob', 610, 930), cast('eva', 930, 930)];
+  var chars = [cast('bob', 500, CY), cast('eva', 672, CY)];
 
   stage.addEventListener('pointermove', function (e) {
     var sx = (e.clientX - offX) / scale;
