@@ -34,7 +34,8 @@
   var qs = new URLSearchParams(location.search), CH = +(qs.get('h') || 460), CY = +(qs.get('y') || 992);
   var K = CH / 1482 / 0.5;
   function cast(name, x, y) { var d = CHARS[name]; return makeChar(d, x, y, d.h * 0.5 * K); }
-  var chars = [cast('bob', 500, CY), cast('eva', 672, CY)];
+  if (qs.get('bg')) stage.style.backgroundImage = 'url(' + qs.get('bg').replace(/[^a-z0-9_-]/gi, '') + '.webp)';   // try another background: ?bg=breakroom
+  var chars = qs.get('who') ? [cast(qs.get('who') === 'eva' ? 'eva' : 'bob', +(qs.get('x') || 768), CY)] : [cast('bob', 500, CY), cast('eva', 672, CY)];
 
   stage.addEventListener('pointermove', function (e) {
     var sx = (e.clientX - offX) / scale;
