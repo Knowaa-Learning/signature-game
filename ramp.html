@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signature Aviation – Jet's on final (placeholder)</title>
+<link rel="stylesheet" href="rig.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2a44; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { position: fixed; inset: 0; overflow: hidden; direction: ltr; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; overflow: hidden; background: #cfd8e0; cursor: pointer; }
+  #cam { position: absolute; inset: 0; transform-origin: 50% 88%; }
+  .layer { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+  .layer > * { position: absolute; }
+
+  /* ---- PLACEHOLDER set, drawn in code. Three depths: back wall, the room itself, things close to the camera ---- */
+  #back .wall { left: -200px; top: 0; width: 4200px; height: 760px; background: linear-gradient(#e3e9ee, #d2dbe3); }
+  #back .win { top: 150px; width: 150px; height: 300px; border-radius: 8px; background: linear-gradient(#f7fbff, #cfe4f5); box-shadow: inset 0 0 0 10px #aab6c2; }
+  #back .pipe { left: -200px; top: 90px; width: 4200px; height: 16px; background: #b6c0ca; }
+  #back .poster { top: 500px; width: 120px; height: 160px; border-radius: 6px; background: #f1d36a; opacity: .7; }
+  #mid .floor { left: -400px; top: 752px; width: 4600px; height: 300px; background: linear-gradient(#b4bbc3, #a2a9b2); }
+  #mid .skirt { left: -400px; top: 742px; width: 4600px; height: 12px; background: #8b95a1; }
+  #mid .tile { top: 754px; width: 3px; height: 280px; background: rgba(255,255,255,.22); transform-origin: 0 0; }
+  .locker { background: #2f3d55; border-radius: 12px; box-shadow: 0 14px 24px rgba(20,30,50,.22); }
+  .locker i { position: absolute; inset: 14px; background: #55647d; border-radius: 6px; }
+  .locker b { position: absolute; top: 14px; bottom: 14px; width: 26px; background: #6f86aa; border-radius: 4px; }
+  .bench { height: 26px; background: #8a6a4a; border-radius: 6px; box-shadow: 0 60px 0 -20px transparent; }
+  .bench:before, .bench:after { content: ""; position: absolute; top: 26px; width: 14px; height: 70px; background: #54606f; } .bench:before { left: 30px; } .bench:after { right: 30px; }
+  .shelf { background: #3f4d63; border-radius: 10px; } .shelf i { position: absolute; left: 12px; right: 12px; height: 12px; background: #2a3547; }
+  .table { height: 22px; background: #54606f; border-radius: 6px; } .table:before { content: ""; position: absolute; left: 50%; top: 22px; width: 20px; height: 150px; margin-left: -10px; background: #3f4a58; }
+  .cradle { background: #222a36; border-radius: 10px 10px 4px 4px; }
+  .doorframe { background: #3a4558; border-radius: 10px 10px 0 0; }
+  .door { background: linear-gradient(#7d93b5, #6a80a3); border-radius: 4px; transition: transform .7s cubic-bezier(.5,0,.2,1); transform-origin: 100% 50%; }
+  .door:before { content: ""; position: absolute; left: 40px; right: 40px; top: 50px; height: 170px; border-radius: 6px; background: linear-gradient(#fff8d8, #cfe4f5); }
+  .door.open { transform: scaleX(.08); }
+  .daylight { background: linear-gradient(#fffbe6, #e9f4ff); }
+  .arch { border: 18px solid #1f2b3f; border-bottom: 0; border-radius: 26px 26px 0 0; box-sizing: border-box; }
+  .beam { height: 10px; background: #36d6ff; box-shadow: 0 0 22px 8px rgba(54,214,255,.6); border-radius: 5px; display: none; }
+  .lamp { width: 44px; height: 44px; border-radius: 50%; background: #4a5568; font-size: 26px; line-height: 44px; text-align: center; transition: background .2s; }
+  .lamp.ok { background: #1f9d55; } .lamp.bad { background: #e03131; } .lamp span { filter: grayscale(1) brightness(1.6); }
+  .tag { font: 700 15px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #1d2a44; opacity: .45; white-space: nowrap; }
+  #front .pillar { top: -40px; width: 120px; height: 1120px; background: linear-gradient(90deg, #56627a, #6c7890 55%, #515c72); filter: blur(1.5px); }
+  #front .box { top: 880px; height: 190px; background: #4b566b; border-radius: 12px; filter: blur(1.5px); }
+  #front .sign { top: 0; width: 300px; height: 120px; background: #223150; border-radius: 0 0 16px 16px; filter: blur(1px); }
+
+  /* items lying around the room */
+  .item { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 20px; background: #f3f6f9; box-shadow: 0 5px 0 rgba(20,30,50,.25); font-size: 58px; line-height: 96px; text-align: center; cursor: pointer; z-index: 3; }
+  .item small { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); font: 700 14px/1 system-ui, sans-serif; color: #1d2a44; white-space: nowrap; }
+  .item.bad:after { content: ""; position: absolute; left: 18px; top: 44px; width: 60px; height: 6px; background: #e03131; transform: rotate(-38deg); border-radius: 3px; box-shadow: 0 0 0 2px #fff; }
+  .item:hover { filter: brightness(1.06); }
+
+  /* interface: kept small, no cards */
+  #timer { position: absolute; left: 30px; top: 26px; padding: 12px 22px; border-radius: 30px; background: #172b4d; color: #fff; font: 700 26px/1 system-ui, sans-serif; z-index: 20; }
+  #timer.late { background: #c92a2a; }
+  #radio { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); max-width: 880px; padding: 14px 26px 14px 62px; border-radius: 26px; background: #fff; color: #172b4d; font: 600 23px/1.3 system-ui, sans-serif; box-shadow: 0 6px 16px rgba(20,30,50,.2); z-index: 20; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  #radio:before { content: "📻"; position: absolute; left: 20px; top: 10px; font-size: 28px; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; pointer-events: none; z-index: 20; }
+  #hint span { display: inline-block; padding: 11px 24px; border-radius: 30px; background: rgba(23,43,77,.82); color: #fff; font: 600 20px/1.2 system-ui, sans-serif; }
+  #result { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); padding: 22px 36px; border-radius: 26px; background: #fff; text-align: center; box-shadow: 0 12px 30px rgba(20,30,50,.3); z-index: 25; display: none; }
+  #result h2 { margin: 0 0 6px; font: 800 34px/1.1 system-ui, sans-serif; color: #172b4d; } #result .stars { font-size: 44px; letter-spacing: 6px; color: #f5b301; }
+  #result p { margin: 4px 0 14px; font: 600 20px/1.3 system-ui, sans-serif; color: #3c4a63; }
+  #result button { padding: 12px 30px; border: 0; border-radius: 30px; background: #ffd21f; color: #172b4d; font: 800 20px/1 system-ui, sans-serif; cursor: pointer; }
+
+  /* PLACEHOLDER clothes and gear on the character */
+  .phShirt { position: absolute; left: 0; width: 100%; background: linear-gradient(#c7745f, #b9634f); }
+  .phHat { position: absolute; display: none; background: #2f6fd6; border-radius: 50% 50% 12% 12% / 78% 78% 22% 22%; box-shadow: inset 0 -6px 0 #2457aa; }
+  .phMuff { position: absolute; display: none; background: #1d3b6f; border-radius: 40%; box-shadow: inset 0 0 0 3px #10254a; }
+  .phMuff.bad { background: #6b7280; box-shadow: inset 0 0 0 3px #e03131; }
+  .phBand { position: absolute; display: none; border: 5px solid #10254a; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; box-sizing: border-box; }
+  .phRadio { position: absolute; display: none; background: #111827; border-radius: 3px; box-shadow: inset 0 3px 0 #4b5563; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="cam">
+    <div class="layer" id="back"></div>
+    <div class="layer" id="mid"></div>
+    <div class="layer" id="front"></div>
+  </div>
+  <div id="timer">1:00</div>
+  <div id="radio"></div>
+  <div id="result"><h2></h2><div class="stars"></div><p></p><button></button></div>
+  <div id="hint"><span></span></div>
+</div></div>
+<script src="rig.js"></script>
+<script>
+(function () {
+  var W = 1536, H = 1024, stage = document.getElementById('stage'), scale = 1, offX = 0, offY = 0;
+  function fit() {
+    scale = Math.min(innerWidth / W, innerHeight / H); offX = (innerWidth - W * scale) / 2; offY = (innerHeight - H * scale) / 2;
+    stage.style.transform = 'translate(' + offX + 'px,' + offY + 'px) scale(' + scale + ')';
+  }
+  addEventListener('resize', fit); fit();
+  function $(id) { return document.getElementById(id); }
+  function add(layer, cls, x, y, w, h, html) { var e = document.createElement('div'); e.className = cls; e.style.left = x + 'px'; if (y != null) e.style.top = y + 'px'; if (w != null) e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; if (html) e.innerHTML = html; $(layer).appendChild(e); return e; }
+  var qs = new URLSearchParams(location.search);
+
+  // ---------- words ----------
+  var T = {
+    start: 'Jet\'s on final. Meet me at the ramp door in 60 seconds, geared up.',
+    hint: 'Tap where you want to walk. Tap gear to take it. Then head for the door.',
+    late: 'It\'s taxiing in. Come on!',
+    pass: 'Cleared for the ramp', again: 'Play again',
+    miss: { vest: 'no high-visibility vest', boots: 'no safety boots', hear: 'no hearing protection', radio: 'no radio' },
+    badMuffs: 'those earmuffs are damaged, swap them', cap: 'the cap stays inside',
+    fixLead: 'Hold on: '
+  };
+
+  // ---------- the room, 3000 px wide, in three depths ----------
+  var WORLD = 3000, FLOOR = 935, DEPTH = { back: 0.55, mid: 1, front: 1.45 };
+  add('back', 'wall', -200, 0); add('back', 'pipe', -200, 90);
+  [220, 620, 1020, 1420, 1820, 2220].forEach(function (x) { add('back', 'win', x); });
+  [430, 1240, 2030].forEach(function (x) { add('back', 'poster', x); });
+  add('mid', 'floor', -400); add('mid', 'skirt', -400);
+  for (var tx = -300; tx < 3400; tx += 170) add('mid', 'tile', tx).style.transform = 'skewX(' + ((tx - 1500) / 60) + 'deg)';
+  // station 1: locker and bench
+  var lk = add('mid', 'locker', 470, 300, 330, 470, '<i></i><b style="left:-10px"></b><b style="right:-10px"></b>');
+  add('mid', 'bench', 860, 800, 300); add('mid', 'tag', 480, 270, null, null, 'Locker');
+  // station 2: hearing protection shelf
+  add('mid', 'shelf', 1420, 420, 340, 250, '<i style="top:118px"></i><i style="bottom:0"></i>'); add('mid', 'tag', 1430, 390, null, null, 'Hearing protection');
+  // station 3: radio charging table
+  add('mid', 'table', 2050, 660, 220); add('mid', 'cradle', 2120, 590, 80, 70); add('mid', 'tag', 2075, 545, null, null, 'Radio charger');
+  // the ramp door with its scanner
+  add('mid', 'daylight', 2760, 250, 210, 495); add('mid', 'doorframe', 2740, 230, 250, 20);
+  var door = add('mid', 'door', 2760, 250, 210, 495); add('mid', 'tag', 2775, 200, null, null, 'Ramp door');
+  add('mid', 'arch', 2520, 260, 190, 690);
+  var beam = add('mid', 'beam', 2540, 300, 150);
+  var LAMPS = [['vest', '🦺'], ['boots', '🥾'], ['hear', '🎧'], ['radio', '📻']], lamps = {};
+  LAMPS.forEach(function (l, i) { lamps[l[0]] = add('mid', 'lamp', 2522 + i * 48, 200, null, null, '<span>' + l[1] + '</span>'); });
+  // close to the camera
+  [-60, 1180, 2380, 3560].forEach(function (x) { add('front', 'pillar', x); });
+  add('front', 'box', 520, null, 260); add('front', 'box', 2250, null, 280); add('front', 'sign', 1700);
+
+  // ---------- the player's character ----------
+  var who = qs.get('who') === 'eva' ? 'eva' : 'bob', def = Rig.CHARS[who], CHh = 560;
+  var me = Rig.makeChar(def, 200, FLOOR, def.h * 0.5 * (CHh / 1482 / 0.5), $('mid')), root = me.body.parentNode; root.style.zIndex = 5;
+  var q = me.q, o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
+  function ph(part, cls, box) { var e = document.createElement('div'), p = o(part); e.className = cls; e.style.left = (box[0] - p[0]) * q + 'px'; e.style.top = (box[1] - p[1]) * q + 'px'; e.style.width = box[2] * q + 'px'; e.style.height = box[3] * q + 'px'; me.el[part].appendChild(e); return e; }
+  var PH = { bob: { shirt: [335, 437, 245], hat: [168, 30, 168, 108], muffL: [146, 150, 36, 62], muffR: [316, 150, 36, 62], band: [160, 40, 180, 130], radio: [322, 776, 30, 66] },
+             eva: { shirt: [335, 433, 234], hat: [176, 40, 170, 112], muffL: [130, 190, 36, 62], muffR: [284, 190, 36, 62], band: [146, 80, 160, 130], radio: [308, 772, 28, 56] } }[who];
+  var shirt = ph('torso', 'phShirt', [0, PH.shirt[0], 10, PH.shirt[1]]); shirt.style.left = 0; shirt.style.width = '100%';
+  var vx = (PH.shirt[2] - o('torso')[0]) * q; shirt.style.clipPath = 'polygon(0 0,' + (vx - 20) + 'px 0,' + vx + 'px 46px,' + (vx + 20) + 'px 0,100% 0,100% 100%,0 100%)';
+  me.el.torso.insertBefore(shirt, me.el.torso.firstChild);
+  var hat = ph('head', 'phHat', PH.hat), band = ph('head', 'phBand', PH.band), muffL = ph('head', 'phMuff', PH.muffL), muffR = ph('head', 'phMuff', PH.muffR), hipRadio = ph('hips', 'phRadio', PH.radio);
+  function show(e, on) { e.style.display = on ? 'block' : 'none'; }
+
+  // what the character has on. He wears whatever he is given; the scanner at the door decides.
+  var worn = { vest: 0, boots: 0, hear: 0, cap: 0, radio: 0 };
+  function dress() {
+    show(shirt, !worn.vest);
+    me.el.footL.style.filter = me.el.footR.style.filter = worn.boots ? '' : 'invert(.88) sepia(.3)';
+    show(hat, worn.cap); show(band, worn.hear); show(muffL, worn.hear); show(muffR, worn.hear);
+    muffL.classList.toggle('bad', worn.hear === 'bad'); muffR.classList.toggle('bad', worn.hear === 'bad');
+    show(hipRadio, worn.radio);
+  }
+
+  // ---------- things to pick up ----------
+  var ITEMS = [
+    { id: 'vest', slot: 'vest', icon: '🦺', name: 'Hi-vis vest', x: 580, y: 460 },
+    { id: 'cap', slot: 'cap', icon: '🧢', name: 'Cap', x: 700, y: 400 },
+    { id: 'boots', slot: 'boots', icon: '🥾', name: 'Safety boots', x: 640, y: 660 },
+    { id: 'muffsBad', slot: 'hear', val: 'bad', icon: '🎧', name: 'Earmuffs', bad: 1, x: 1510, y: 478 },
+    { id: 'muffs', slot: 'hear', val: 'good', icon: '🎧', name: 'Earmuffs', x: 1670, y: 478 },
+    { id: 'radio', slot: 'radio', icon: '📻', name: 'Radio', x: 2160, y: 560 }
+  ];
+  ITEMS.forEach(function (it) {
+    it.el = add('mid', 'item' + (it.bad ? ' bad' : ''), it.x, it.y, null, null, it.icon + '<small>' + it.name + '</small>'); it.px = it.x; it.py = it.y;
+    it.el.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (busy || done) return; begin(); goTo(Math.max(140, it.x - 150), function () { take(it); }); });
+  });
+  function place(it) { it.el.style.left = it.px + 'px'; it.el.style.top = it.py + 'px'; }
+  function take(it) {
+    busy = true; fly(it, me.x, FLOOR - CHh * 0.55, 0.32, function () {
+      var old = ITEMS.filter(function (x) { return x !== it && x.slot === it.slot && x.on; })[0]; if (old) putBack(old);
+      it.on = 1; show(it.el, false); worn[it.slot] = it.val || 1; dress(); me.hop = 0; busy = false;
+    });
+  }
+  function putBack(it) { it.on = 0; worn[it.slot] = 0; dress(); show(it.el, true); it.px = me.x; it.py = FLOOR - CHh * 0.55; place(it); fly(it, it.x, it.y, 0.5); }
+
+  // ---------- small timeline helpers run by the frame loop ----------
+  var tweens = [], later = [];
+  function fly(it, x, y, dur, fn) { tweens.push({ it: it, x0: it.px, y0: it.py, x1: x, y1: y, t: 0, dur: dur, fn: fn }); }
+  function after(sec, fn) { later.push({ t: sec, fn: fn }); }
+  var radioT = 0; function lead(text, sec) { var r = $('radio'); r.textContent = text; r.style.opacity = 1; radioT = sec || 4; }
+
+  // ---------- walking, camera ----------
+  var busy = false, done = false, started = false, time = 60, lateSaid = false, walkTo = null, arrive = null, cam = 0, zoom = 1, scan = null;
+  me.x = 200;
+  function begin() { if (!started) { started = true; $('hint').style.display = 'none'; } }
+  function goTo(x, fn) { walkTo = Math.max(120, Math.min(2620, x)); arrive = fn || null; }
+  stage.addEventListener('pointerdown', function (e) {
+    if (busy || done || e.target.closest('#result')) return;
+    var sx = (e.clientX - offX) / scale, wx = (sx - W / 2) / zoom + W / 2 + cam; begin();
+    if (wx > 2480) goTo(2615, startScan); else goTo(wx);
+  });
+  addEventListener('pointermove', function (e) { var sx = (e.clientX - offX) / scale, wx = (sx - W / 2) / zoom + W / 2 + cam; me.lookTo = Math.max(-1, Math.min(1, (wx - me.x) / 500)); });
+
+  // ---------- the scanner at the ramp door ----------
+  function startScan() { busy = true; scan = { t: 0 }; LAMPS.forEach(function (l) { lamps[l[0]].className = 'lamp'; }); show(beam, true); }
+  function judge() {
+    var res = { vest: !!worn.vest, boots: !!worn.boots, hear: worn.hear === 'good', radio: !!worn.radio }, faults = [];
+    LAMPS.forEach(function (l, i) { after(0.25 * i, function () { lamps[l[0]].className = 'lamp ' + (res[l[0]] ? 'ok' : 'bad'); }); });
+    if (!res.vest) faults.push(T.miss.vest); if (!res.boots) faults.push(T.miss.boots);
+    if (worn.hear === 'bad') faults.push(T.badMuffs); else if (!res.hear) faults.push(T.miss.hear);
+    if (!res.radio) faults.push(T.miss.radio); if (worn.cap) faults.push(T.cap);
+    after(1.2, function () {
+      if (!faults.length) return pass();
+      tries++; me.shake = 0.9; lead(T.fixLead + faults.join(', ') + '.', 6);
+      ITEMS.forEach(function (it) { if (it.on && (it.id === 'cap' || it.id === 'muffsBad')) putBack(it); });
+      busy = false; goTo(2330);
+    });
+  }
+  var tries = 0;
+  function pass() {
+    done = true; door.classList.add('open'); me.hop = 0;
+    after(0.9, function () { walkTo = 2860; arrive = function () { root.style.transition = 'opacity .5s'; root.style.opacity = 0; }; });
+    after(1.6, function () {
+      var used = Math.round(60 - time), stars = (used <= 35 ? 3 : used <= 50 ? 2 : 1) - (tries > 1 ? 1 : 0); stars = Math.max(1, stars - (tries > 0 && stars === 3 ? 1 : 0));
+      var r = $('result'); r.querySelector('h2').textContent = T.pass; r.querySelector('.stars').textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
+      r.querySelector('p').textContent = used + ' seconds · ' + (tries ? tries + ' return' + (tries > 1 ? 's' : '') + ' from the scanner' : 'first time through the scanner'); r.querySelector('button').textContent = T.again; r.style.display = 'block';
+    });
+  }
+  $('result').querySelector('button').addEventListener('click', function () { location.href = location.pathname + (who === 'eva' ? '?who=eva' : ''); });
+
+  // ---------- frame loop ----------
+  function update(dt) {
+    // walk toward the target
+    var moving = 0;
+    if (walkTo != null) {
+      var d = walkTo - me.x, stepLen = 430 * dt;
+      if (Math.abs(d) <= stepLen) { me.x = walkTo; walkTo = null; var f = arrive; arrive = null; if (f) f(); }
+      else { me.x += Math.sign(d) * stepLen; moving = Math.sign(d); }
+    }
+    me.walk = (me.walk || 0) + ((moving ? 1 : 0) - (me.walk || 0)) * Math.min(1, dt * 10); if (me.walk < 0.01) me.walk = 0; if (moving) me.walkDir = moving;
+    root.style.left = me.x + 'px';
+    Rig.tick(me, dt);
+    // camera: follow the character, push in a little when he stands still or is being scanned
+    var want = Math.max(0, Math.min(WORLD - W, me.x - W * 0.45)); cam += (want - cam) * Math.min(1, dt * 3.2);
+    var wz = scan ? 1.16 : moving ? 1 : 1.08; zoom += (wz - zoom) * Math.min(1, dt * 2.2);
+    for (var k in DEPTH) $(k).style.transform = 'translateX(' + (-cam * DEPTH[k]) + 'px)';
+    var focus = (me.x - cam) / W * 100; $('cam').style.transformOrigin = focus + '% 88%'; $('cam').style.transform = 'scale(' + zoom + ')';
+    // scanner beam
+    if (scan) { scan.t += dt; var p = Math.min(1, scan.t / 1.3); beam.style.top = (300 + 600 * (p < 0.5 ? p * 2 : 2 - p * 2)) + 'px'; if (p >= 1) { scan = null; show(beam, false); judge(); } }
+    // flying items, delayed calls, radio bubble, countdown
+    for (var i = tweens.length - 1; i >= 0; i--) {
+      var w = tweens[i]; w.t += dt; var pp = Math.min(1, w.t / w.dur), e = pp * pp * (3 - 2 * pp);
+      w.it.px = w.x0 + (w.x1 - w.x0) * e; w.it.py = w.y0 + (w.y1 - w.y0) * e - Math.sin(Math.PI * pp) * 50; place(w.it);
+      if (pp >= 1) { tweens.splice(i, 1); if (w.fn) w.fn(); }
+    }
+    for (i = later.length - 1; i >= 0; i--) { later[i].t -= dt; if (later[i].t <= 0) { var fn = later[i].fn; later.splice(i, 1); fn(); } }
+    if (radioT > 0) { radioT -= dt; if (radioT <= 0) $('radio').style.opacity = 0; }
+    if (started && !done) { time = Math.max(0, time - dt); if (time <= 0 && !lateSaid) { lateSaid = true; lead(T.late, 4); } }
+    var s = Math.ceil(time); $('timer').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); $('timer').classList.toggle('late', time <= 10);
+  }
+  var frozen = qs.has('freeze'), last = performance.now();
+  function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
+  function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
+
+  dress(); lead(T.start, 7); $('hint').firstElementChild.textContent = T.hint;
+  // jump to a moment: ?x=1500  ?worn=vest,boots,muffs,radio  ?who=eva  ?freeze
+  if (qs.get('x')) { me.x = +qs.get('x'); cam = Math.max(0, Math.min(WORLD - W, me.x - W * 0.45)); }
+  (qs.get('worn') || '').split(',').forEach(function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (it) { it.on = 1; show(it.el, false); worn[it.slot] = it.val || 1; } }); dress();
+  step(0.02); requestAnimationFrame(frame);
+  window.__game = { step: step, me: me, items: ITEMS, worn: worn, goTo: function (x) { begin(); goTo(x); }, take: function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; begin(); goTo(Math.max(140, it.x - 150), function () { take(it); }); }, scan: function () { begin(); goTo(2615, startScan); }, state: function () { return { x: Math.round(me.x), cam: Math.round(cam), zoom: +zoom.toFixed(2), busy: busy, done: done, time: +time.toFixed(1), tries: tries }; } };
+})();
+</script>
+</body>
+</html>
