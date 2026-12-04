@@ -16,6 +16,7 @@
 
   /* ---- the room: real art. The wall is tiled from the empty-room image; objects are cut from the break-room image ---- */
   .wall { top: 0; width: 777px; height: 1024px; background: url(room_empty.webp) -760px 0 / 1536px 1024px no-repeat; }
+  .art { background-repeat: no-repeat; background-size: 100% 100%; }
   .crop { background-image: url(breakroom.webp); background-size: 1536px 1024px; background-repeat: no-repeat;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7px, #000 calc(100% - 7px), transparent), linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
   #lockers { cursor: pointer; transform-origin: 50% 100%; } #lockers.calling { animation: wob 1.6s ease-in-out infinite; }
@@ -37,6 +38,7 @@
   .item small { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); font: 700 14px/1 system-ui, sans-serif; color: #1d2a44; white-space: nowrap; }
   .item.bad:after { content: ""; position: absolute; left: 18px; top: 44px; width: 60px; height: 6px; background: #e03131; transform: rotate(-38deg); border-radius: 3px; box-shadow: 0 0 0 2px #fff; }
   .item:hover { filter: brightness(1.06); }
+  .item.sm { transform: scale(.84); }
 
   /* interface: kept small, no cards */
   #timer { position: absolute; left: 30px; top: 26px; padding: 12px 22px; border-radius: 30px; background: #172b4d; color: #fff; font: 700 26px/1 system-ui, sans-serif; z-index: 20; }
@@ -101,14 +103,15 @@
   for (var wx0 = -777, wi = 0; wx0 < 3400; wx0 += 776, wi++) add('back', 'wall', wx0).style.transform = wi % 2 ? 'scaleX(-1)' : '';
   // a piece of the break-room image: source box [x, y, w, h], placed at world x (y stays where it was painted)
   function crop(src, x, id) { var e = add('mid', 'crop', x, src[1], src[2], src[3]); e.style.backgroundPosition = -src[0] + 'px ' + -src[1] + 'px'; if (id) e.id = id; return e; }
-  crop([400, 52, 345, 138], 550);                           // the Signature sign
-  crop([422, 192, 326, 88], 572);                           // coat hooks
-  crop([386, 566, 728, 228], 536);                          // bench
-  crop([768, 142, 306, 278], 918);                          // shelf
-  crop([1106, 48, 424, 722], 2016);                         // ramp door
+  crop([400, 52, 345, 138], 550);                           // the Signature sign (still taken from the flat picture)
+  // keyed cut-outs: [file, width, height, where its top-left corner sat in the break-room picture], shifted to its place in the long room
+  function art(file, w, h, sx, sy, shift, id) { var e = add('mid', 'art', sx + shift, sy, w, h); e.style.backgroundImage = 'url(' + file + ')'; if (id) e.id = id; return e; }
+  art('hooks_shelf.webp', 642, 267, 428, 147, 150);
+  art('bench.webp', 718, 216, 391, 571, 150);
+  art('door.webp', 405, 713, 1114, 52, 910);
   var daylight = add('mid', 'daylight', 2060, 90, 337, 667);
-  var inside = add('mid', 'inside', 143, 148, 324, 584);
-  var locker = crop([30, 22, 378, 770], 120, 'lockers'); locker.classList.add('calling');
+  var lockerOpenArt = art('lockers_open.webp', 458, 749, 1, 32, 90); lockerOpenArt.style.display = 'none';
+  var locker = art('lockers.webp', 366, 750, 35, 31, 90, 'lockers'); locker.classList.add('calling');
   // the scanner gate, just before the door
   var SC = { x: 1640, y: 195, k: 0.935 }; add('mid', 'scanner', SC.x, SC.y, 436 * SC.k, 834 * SC.k);
   var beam = add('mid', 'beam', SC.x + 70 * SC.k, 300, 306 * SC.k);
@@ -143,15 +146,15 @@
 
   // ---------- things to pick up ----------
   var ITEMS = [
-    { id: 'cap', slot: 'cap', icon: '🧢', name: 'Cap', x: 222, y: 270, at: AT_LOCKER, inLocker: 1 },
-    { id: 'shades', slot: 'shades', icon: '🕶️', name: 'Sunglasses', x: 388, y: 270, at: AT_LOCKER, inLocker: 1 },
-    { id: 'boots', slot: 'boots', icon: '🥾', name: 'Safety boots', x: 305, y: 560, at: AT_LOCKER, inLocker: 1 },
+    { id: 'cap', slot: 'cap', icon: '🧢', name: '', x: 237, y: 202, at: AT_LOCKER, inLocker: 1, sm: 1 },
+    { id: 'shades', slot: 'shades', icon: '🕶️', name: '', x: 387, y: 202, at: AT_LOCKER, inLocker: 1, sm: 1 },
+    { id: 'boots', slot: 'boots', icon: '🥾', name: '', x: 237, y: 655, at: AT_LOCKER, inLocker: 1, sm: 1 },
     { id: 'vest', slot: 'vest', icon: '🦺', name: 'Hi-vis vest', x: 735, y: 330, at: AT_HOOKS },
     { id: 'muffsBad', slot: 'hear', val: 'bad', icon: '🎧', name: '', bad: 1, x: 1012, y: 228, at: AT_SHELF },
     { id: 'muffs', slot: 'hear', val: 'good', icon: '🎧', name: '', x: 1130, y: 228, at: AT_SHELF }
   ];
   ITEMS.forEach(function (it) {
-    it.el = add('mid', 'item' + (it.bad ? ' bad' : ''), it.x, it.y, null, null, it.icon + '<small>' + it.name + '</small>'); it.px = it.x; it.py = it.y;
+    it.el = add('mid', 'item' + (it.bad ? ' bad' : '') + (it.sm ? ' sm' : ''), it.x, it.y, null, null, it.icon + '<small>' + it.name + '</small>'); it.px = it.x; it.py = it.y;
     if (it.inLocker) show(it.el, false);
     it.el.addEventListener('pointerdown', function (e) { if (!started) return; e.stopPropagation(); if (busy || done) return; goTo(it.at, function () { take(it); }); });
   });
@@ -179,7 +182,7 @@
     if (callLine < T.call.length) { lead(T.call[callLine++].replace('{name}', who === 'eva' ? 'Sally' : 'Bob'), 999); hint(T.hintCall); me.hop = callLine === 1 ? 0 : -1; }
     else { started = true; radioT = 0.01; hint(T.hintLocker); }
   }
-  function openLocker() { if (lockerOpen) return; lockerOpen = true; locker.classList.remove('calling'); locker.style.opacity = 0; locker.style.pointerEvents = 'none'; show(inside, true); ITEMS.forEach(function (it) { if (it.inLocker && !it.on) show(it.el, true); }); hint(T.hintGo); after(6, function () { hint(''); }); }
+  function openLocker() { if (lockerOpen) return; lockerOpen = true; locker.classList.remove('calling'); show(locker, false); show(lockerOpenArt, true); ITEMS.forEach(function (it) { if (it.inLocker && !it.on) show(it.el, true); }); hint(T.hintGo); after(6, function () { hint(''); }); }
   locker.addEventListener('pointerdown', function (e) { if (!started || busy || done || lockerOpen) return; e.stopPropagation(); goTo(AT_LOCKER, openLocker); });
   function goTo(x, fn) { walkTo = Math.max(120, Math.min(AT_SCAN, x)); arrive = fn || null; }
   stage.addEventListener('pointerdown', function (e) {
