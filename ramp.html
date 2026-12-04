@@ -149,24 +149,29 @@
   // The same character without vest and boots is a second image with identical framing, so a piece of clothing goes on
   // by switching which image a body part shows. Things worn on the head are separate pictures laid over it.
   var plain = who + '_plain.webp', full = def.img; new Image().src = plain; new Image().src = full;
-  // head: [left edge of the face, right edge, ear height, size of the ear defenders]
-  var GEAR = { bob: { head: [168, 322, 190, 0.55], cap: [160, -2, 170, 143], shades: [182, 148, 121, 44], radio: [322, 776, 30, 66] },
-               eva: { head: [172, 300, 205, 0.52], cap: [158, 6, 172, 145], shades: [186, 152, 133, 49], radio: [308, 772, 28, 56] } }[who];
-  var hipRadio = ph('hips', 'phRadio', GEAR.radio);
+  // Headgear is not laid over the head: for each combination there is a picture of the character actually wearing it,
+  // and the head is swapped for that one. HEAD: the piece of those pictures that holds the head [x, y, w, h], where the
+  // character picture's own corner sits [x, y], the outline to keep (jaw upward, so the neck stays still), and the box
+  // around the damaged cup, used when the damaged pair is worn without the cap.
+  var HEAD = { bob: { box: [340, 15, 340, 320], at: [244, 22], shades: [182, 148, 121, 44], radio: [322, 776, 30, 66], badCup: [540, 150, 92, 168],
+                      poly: [[340,15],[680,15],[680,325],[544,325],[534,310],[514,328],[469,328],[448,310],[440,325],[340,325]] },
+               eva: { box: [320, 15, 380, 325], at: [258, 38], shades: [186, 152, 133, 49], radio: [308, 772, 28, 56], badCup: [545, 160, 99, 168],
+                      poly: [[320,15],[700,15],[700,335],[548,335],[542,300],[528,318],[508,330],[480,330],[461,318],[448,300],[440,335],[320,335]] } }[who];
+  var hipRadio = ph('hips', 'phRadio', HEAD.radio);
   var gear = document.createElement('div'), hs = me.el.head.style; gear.className = 'part';
   gear.style.left = hs.left; gear.style.top = hs.top; gear.style.width = hs.width; gear.style.height = hs.height; gear.style.transformOrigin = hs.transformOrigin; me.upper.appendChild(gear);
-  function onHead(file, box) { var e = document.createElement('div'), p = o('head'); e.className = 'worn'; e.style.backgroundImage = 'url(' + file + ')'; e.style.left = (box[0] - p[0]) * q + 'px'; e.style.top = (box[1] - p[1]) * q + 'px'; e.style.width = box[2] * q + 'px'; e.style.height = box[3] * q + 'px'; gear.appendChild(e); return e; }
-  // Ear defenders are painted narrower than a clay head, so the picture is used in three pieces: the left half and the
-  // right half sit on the ears, and a thin slice from the middle of the headband is stretched across the gap between them.
-  function muffs(file, aw, ah, innerL, innerR, cupY) {
-    var H = GEAR.head, k = H[3], p = o('head'), box = document.createElement('div'), half = aw / 2, top = H[2] - cupY * k;
-    var xl = H[0] - innerL * k, xr = H[1] - (innerR - half) * k;           // left edges of the two halves, in character pixels
-    function piece(x, w, srcX, srcW) { var e = document.createElement('div'); e.style.cssText = 'position:absolute;overflow:hidden;left:' + (x - p[0]) * q + 'px;top:' + (top - p[1]) * q + 'px;width:' + w * q + 'px;height:' + ah * k * q + 'px';
-      var im = document.createElement('div'), sx = w / srcW; im.style.cssText = 'position:absolute;top:0;height:100%;left:' + -srcX * sx * q + 'px;width:' + aw * sx * q + 'px;background:url(' + file + ') 0 0 / 100% 100% no-repeat'; e.appendChild(im); box.appendChild(e); }
-    piece(xl, half * k, 0, half); piece(xr, half * k, half, half); piece(xl + half * k - 1, xr - (xl + half * k) + 2, half - 8, 16);
-    box.className = 'worn'; box.style.left = box.style.top = 0; gear.appendChild(box); return box;
+  function headPic(variant, clip) {
+    var e = document.createElement('div'), B = HEAD.box, p = o('head'), file = who + '_h_' + variant + '.webp'; new Image().src = file;
+    e.className = 'worn'; e.style.backgroundImage = 'url(' + file + ')';
+    e.style.left = (B[0] - HEAD.at[0] - p[0]) * q + 'px'; e.style.top = (B[1] - HEAD.at[1] - p[1]) * q + 'px'; e.style.width = B[2] * q + 'px'; e.style.height = B[3] * q + 'px';
+    e.style.clipPath = 'polygon(' + clip.map(function (pt) { return (pt[0] - B[0]) * q + 'px ' + (pt[1] - B[1]) * q + 'px'; }).join(',') + ')';
+    gear.appendChild(e); return e;
   }
-  var wCap = onHead('g_cap.webp', GEAR.cap), wMuffs = muffs('g_muffs.webp', 395, 379, 147, 246, 236), wMuffsBad = muffs('g_muffsbad.webp', 394, 408, 143, 243, 240), wShades = onHead('g_shades.webp', GEAR.shades);
+  var C = HEAD.badCup, heads = { cap: headPic('cap', HEAD.poly), muffs: headPic('muffs', HEAD.poly), capmuffs: headPic('capmuffs', HEAD.poly), capbad: headPic('capbad', HEAD.poly) };
+  var badCup = headPic('capbad', [[C[0], C[1]], [C[0] + C[2], C[1]], [C[0] + C[2], C[1] + C[3]], [C[0], C[1] + C[3]]]);
+  me.lids.forEach(function (l) { gear.appendChild(l); });                      // blinking stays on top of whichever head is showing
+  function onHead(file, box) { var e = document.createElement('div'), p = o('head'); e.className = 'worn'; e.style.backgroundImage = 'url(' + file + ')'; e.style.left = (box[0] - p[0]) * q + 'px'; e.style.top = (box[1] - p[1]) * q + 'px'; e.style.width = box[2] * q + 'px'; e.style.height = box[3] * q + 'px'; gear.appendChild(e); return e; }
+  var wShades = onHead('g_shades.webp', HEAD.shades);
   function show(e, on) { e.style.display = on ? 'block' : 'none'; }
   function img(part, file) { me.el[part].style.backgroundImage = 'url(' + file + ')'; }
 
@@ -175,7 +180,10 @@
   function dress() {
     img('torso', worn.vest ? full : plain); img('hips', worn.vest ? full : plain);
     img('footL', worn.boots ? full : plain); img('footR', worn.boots ? full : plain);
-    show(wCap, worn.cap); show(wMuffs, worn.hear === 'good'); show(wMuffsBad, worn.hear === 'bad'); show(wShades, worn.shades); show(hipRadio, true);
+    var pick = worn.cap ? (worn.hear === 'bad' ? 'capbad' : worn.hear ? 'capmuffs' : 'cap') : worn.hear ? 'muffs' : '';
+    for (var k in heads) show(heads[k], k === pick);
+    show(badCup, !worn.cap && worn.hear === 'bad'); me.el.head.style.visibility = pick ? 'hidden' : 'visible';
+    show(wShades, worn.shades); show(hipRadio, true);
   }
 
   // ---------- things to pick up ----------
