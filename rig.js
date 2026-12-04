@@ -97,7 +97,7 @@
     var q = c.q, uo = bend * (1 - air), fo = -bend * air, D2R = 180 / Math.PI, splay = 5 / D2R * Math.min(1, bend / 30);
     c.upper.style.transform = 'translate(' + hs * q + 'px,' + uo * q + 'px) rotate(' + lean + 'deg)';
     c.def.legs.forEach(function (L) {
-      var wl = c.walk ? Math.max(0, Math.sin(c.walkPh + (L.s === 'L' ? 0 : Math.PI))) * 26 * c.walk : 0;   // this foot's lift in a walking step
+      var wl = c.walk ? Math.pow(Math.max(0, Math.sin(c.walkPh + (L.s === 'L' ? 0 : Math.PI))), 0.8) * 52 * c.walk : 0;   // this foot's lift in a walking step
       var H0 = L.hip, K0 = L.knee, A0 = L.ankle, hx = H0[0] + hs, hy = H0[1] + uo, ax = A0[0], ay = A0[1] + fo - wl;
       var l1 = Math.hypot(K0[0] - H0[0], K0[1] - H0[1]), l2 = Math.hypot(A0[0] - K0[0], A0[1] - K0[1]);
       var D = Math.hypot(ax - hx, ay - hy), sc = D / ((l1 + l2) * Math.cos(splay));
@@ -142,14 +142,17 @@
     var grow = 0.03 * b + 0.012 * shrug, lift = function (yy) { return -(d.hip - yy) * q * grow; };
     c.look += (Math.max(-1, Math.min(1, c.lookTo + glance)) - c.look) * Math.min(1, dt * 6);
     // weight shift: the hips drift sideways and the upper body leans, while the feet stay planted
-    var wk = c.walk || 0; if (wk) c.walkPh = (c.walkPh || 0) + dt * 12;
-    var sway = Math.sin(c.t * 1.15) * 1.2 * (1 - wk) + (c.walkDir || 0) * 3 * wk, shift = Math.sin(c.t * 1.15) * 10 * (1 - wk);
-    if (wk) up += Math.abs(Math.sin(c.walkPh)) * 5 * wk;
+    // The walk is a puppet strut: he rocks from foot to foot, the free foot swings up with a bent knee, the hips and
+    // shoulders roll against each other, the arms swing wide and the whole body leans into the direction of travel.
+    var wk = c.walk || 0; if (wk) c.walkPh = (c.walkPh || 0) + dt * 9.5;
+    var ws = wk ? Math.sin(c.walkPh) : 0, wdir = (c.walkDir || 0) * wk, rock = ws * 2.6 * wk;
+    var sway = Math.sin(c.t * 1.15) * 1.2 * (1 - wk) - rock * 0.9 + wdir * 1.5, shift = Math.sin(c.t * 1.15) * 10 * (1 - wk) + ws * 16 * wk;
+    if (wk) { var beat = Math.abs(ws); up += beat * 13 * wk; sy *= 1 + 0.035 * beat * wk; sx *= 1 - 0.02 * beat * wk; }
     legs(c, bend, air, shift, sway);
     c.el.torso.style.transform = 'scale(' + (1 + 0.012 * b) + ',' + (1 + grow) + ')';
     c.el.head.style.transform = 'translate(' + c.look * 2 + 'px,' + (lift(300) + Math.sin(c.t * 1.6) * 1.2 + shrug * 2 - fling * 2) + 'px) rotate(' + (c.look * 7 + Math.sin(c.t * 0.9) * 2.4 - sway * 0.6 + shk) + 'deg)';
     var sw = Math.sin(ph - 0.6) * 2.2, arm = 1 + sw + shrug * 2 + bounce * 3 + fling * 4;
-    var wa = wk ? Math.sin(c.walkPh) * 4 * wk : 0;
+    var wa = wk ? Math.sin(c.walkPh + 0.5) * 9 * wk : 0;
     c.el.armL.style.transform = 'translateY(' + (lift(400) - shrug * 7 - Math.max(0, fling) * 5) + 'px) rotate(' + (arm + wa) + 'deg)';
     c.el.armR.style.transform = 'translateY(' + (lift(400) - shrug * 7 - Math.max(0, fling) * 5) + 'px) rotate(' + (-arm + wa) + 'deg)';
     // blink
@@ -157,7 +160,7 @@
     if (c.blinkIn <= 0) { c.blink = 0.13; c.blinkIn = 2.2 + Math.random() * 3.2; }
     if (c.blink > 0) c.blink -= dt;
     var op = c.blink > 0 ? 1 : 0; c.lids.forEach(function (l) { l.style.opacity = op; });
-    c.body.style.transform = 'translateY(' + -up + 'px) scale(' + c.k * sx + ',' + c.k * sy + ')';
+    c.body.style.transform = 'translateY(' + -up + 'px) rotate(' + (rock + wdir * 2) + 'deg) skewX(' + -wdir * 2 + 'deg) scale(' + c.k * sx + ',' + c.k * sy + ')';
     var s = 1 - up / 220; c.shadow.style.transform = 'scale(' + c.k * s + ')'; c.shadow.style.opacity = 0.55 + 0.45 * s;
   }
 
