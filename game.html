@@ -117,7 +117,7 @@
   #stage { background: #fceee1; cursor: default; }
   #room, #people { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
   #room > *, #people > * { position: absolute; }
-  #room .pic { left: 256px; top: 0; width: 1024px; height: 1024px; background: url(diorama.webp) center / 100% 100% no-repeat; }
+  #room .pic { left: 0; top: 0; width: 1536px; height: 1024px; background: url(breakroom.webp) center / 100% 100% no-repeat; }
   .spot { border: 0; background: transparent; border-radius: 26px; cursor: pointer; transition: box-shadow .15s, background .15s; }
   .spot:hover { background: rgba(255,255,255,.14); box-shadow: 0 0 0 6px rgba(255,210,31,.9) inset; }
   .spot.nudge { animation: nudge 1.1s ease-in-out infinite; } @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,31,0) inset; } 50% { box-shadow: 0 0 0 7px rgba(255,210,31,.95) inset; } }
@@ -205,16 +205,13 @@
   // ---------- the scene: the room and the chosen character, and nothing else yet ----------
   // The flow (story, instructions, choices) is being designed step by step and gets added here.
   function startGame(who) {
-    var def = Rig.CHARS[who], CHh = 540, BX = 665, BY = 892;
+    var def = Rig.CHARS[who], CHh = 768, BX = 760, BY = 965;
     var me = Rig.makeChar(def, BX, BY, def.h * 0.5 * (CHh / 1482 / 0.5), $('people'));
     var plain = who + '_plain.webp';                                   // he starts in the clothes he came to work in
     ['torso', 'hips', 'footL', 'footR'].forEach(function (part) { me.el[part].style.backgroundImage = 'url(' + plain + ')'; });
-    var px = 0, pxTo = 0;
-    addEventListener('pointermove', function (e) { var sx = (e.clientX - offX) / scale; me.lookTo = Math.max(-1, Math.min(1, (sx - BX) / 500)); pxTo = Math.max(-1, Math.min(1, (sx - W / 2) / (W / 2))); });
+    addEventListener('pointermove', function (e) { var sx = (e.clientX - offX) / scale; me.lookTo = Math.max(-1, Math.min(1, (sx - BX) / 500)); });
     function update(dt) {
       Rig.tick(me, dt);
-      px += (pxTo - px) * Math.min(1, dt * 4);                         // a little depth: the room and the character drift by different amounts
-      $('room').style.transform = 'translateX(' + -px * 7 + 'px)'; $('people').style.transform = 'translateX(' + -px * 16 + 'px)';
     }
     var frozen = qs.has('freeze'), last = performance.now();
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
