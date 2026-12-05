@@ -7,49 +7,57 @@
 <title>Signature Aviation – Ramp Ready</title>
 <link rel="stylesheet" href="rig.css">
 <style>
-  html, body { margin: 0; height: 100%; background: #1d2a44; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html, body { margin: 0; height: 100%; background: #101a2e; overflow: hidden; }
   #wrap { position: fixed; inset: 0; overflow: hidden; direction: ltr; touch-action: none; user-select: none; -webkit-user-select: none; }
-  #stage { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; overflow: hidden; background: #d9bcab; cursor: pointer; }
-  #cam { position: absolute; inset: 0; transform-origin: 50% 88%; }
-  .layer { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
-  .layer > * { position: absolute; }
+  #stage { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; overflow: hidden; background: #d9bcab;
+    font-family: Inter, "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif; color: #14284b; }
+  #room, #people { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  #room > *, #people > * { position: absolute; }
+  #room .pic { left: 0; top: 0; width: 1536px; height: 1024px; background: url(breakroom.webp) center / 100% 100% no-repeat; }
+  .art { background: center / 100% 100% no-repeat; pointer-events: none; transition: opacity .35s; }
+  .thing { background: center / 100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(70,45,30,.22)); transition: opacity .35s, transform .35s; }
+  .thing.gone { opacity: 0; transform: scale(.9); }
 
-  /* ---- the room: real art. The wall is tiled from the empty-room image; objects are cut from the break-room image ---- */
-  .room { background: url(breakroom.webp) 0 0 / 1536px 1024px no-repeat; }
-  .hit { cursor: pointer; }
-  #lockers.calling { animation: glow 1.5s ease-in-out infinite; border-radius: 14px; }
-  @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,31,0); } 50% { box-shadow: 0 0 0 8px rgba(255,210,31,.75); } }
-  .wall { top: 0; width: 777px; height: 1024px; background: url(room_empty.webp) -760px 0 / 1536px 1024px no-repeat; }
-  /* soft shadows cast on the wall and floor, matching the light in the original picture (from the upper left) */
-  .art { background-repeat: no-repeat; background-size: 100% 100%; }
-  .floorshade { height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(50,35,28,.42), rgba(50,35,28,0)); }
-  .crop { background-image: url(breakroom.webp); background-size: 1536px 1024px; background-repeat: no-repeat;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7px, #000 calc(100% - 7px), transparent), linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  @keyframes wob { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-1deg); } 80% { transform: rotate(1deg); } 90% { transform: rotate(-.5deg); } }
-  /* PLACEHOLDER until the open-locker and open-door images arrive */
-  .inside { background: linear-gradient(#4b596f, #3d4a5f); border-radius: 6px; box-shadow: inset 0 0 0 5px #6f86aa, inset 0 18px 24px rgba(0,0,0,.25); display: none; }
-  .inside:after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 8px; margin-left: -4px; background: #6f86aa; }
-  .daylight { background: linear-gradient(#fffbe6, #dff0ff); border-radius: 4px; opacity: 0; transition: opacity .6s; }
-  .scanner { background: url(scanner.webp) 0 0 / 100% 100% no-repeat; z-index: 2; filter: drop-shadow(5px 6px 7px rgba(70,45,30,.3)); }
-  .beam { height: 10px; background: #36d6ff; box-shadow: 0 0 22px 8px rgba(54,214,255,.6); border-radius: 5px; display: none; z-index: 6; }
-  .lamp { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; z-index: 3; transition: background .2s, box-shadow .2s; }
-  .lamp.ok { background: #35d07f; box-shadow: 0 0 14px 5px rgba(53,208,127,.8); } .lamp.bad { background: #ff4d4d; box-shadow: 0 0 14px 5px rgba(255,77,77,.8); }
-  #front .fg { background: center / 100% 100% no-repeat; filter: blur(2.5px) brightness(.88); }
-  /* (old placeholder foreground) */
-  #front .pillar { top: -40px; width: 130px; height: 1120px; background: linear-gradient(90deg, #4f6283, #6f86aa 55%, #4a5c7b); filter: blur(2px); }
-  #front .box { top: 870px; height: 200px; background: #c98a45; border-radius: 14px; filter: blur(2px); }
+  /* where to tap next: a quiet beacon with a short label */
+  .spot { border: 0; padding: 0; background: transparent; border-radius: 20px; cursor: pointer; display: none; }
+  .spot.live { display: block; }
+  #beacon { display: none; width: 0; height: 0; z-index: 9; pointer-events: none; }
+  #beacon i { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: #14284b; box-shadow: 0 0 0 5px #fff, 0 6px 16px rgba(16,24,40,.35); }
+  #beacon i:after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 3px solid #fff; animation: ping 1.6s ease-out infinite; }
+  @keyframes ping { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+  #beacon span { position: absolute; left: 30px; top: -21px; padding: 10px 18px; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(16,24,40,.22); font: 600 20px/1.1 inherit; white-space: nowrap; }
+  #beacon.left span { left: auto; right: 30px; }
 
-  /* gear lying around the room */
-  .item { background: center / 100% 100% no-repeat; cursor: pointer; z-index: 3; filter: drop-shadow(3px 5px 4px rgba(60,40,30,.4)); transition: transform .12s; }
-  .item:hover { transform: scale(1.08); }
+  /* progress: three quiet steps */
+  #steps { position: absolute; left: 36px; top: 32px; display: none; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 16px; background: rgba(255,255,255,.94); box-shadow: 0 6px 18px rgba(16,24,40,.16); z-index: 20; font: 600 18px/1 inherit; }
+  #steps b { width: 12px; height: 12px; border-radius: 50%; background: #d5dbe5; transition: background .3s; } #steps b.on { background: #1f9d55; }
+  #steps span { margin-left: 6px; color: #5b6b86; }
 
-  /* interface: kept small, no cards */
-  #timer { position: absolute; left: 30px; top: 26px; padding: 12px 22px; border-radius: 30px; background: #172b4d; color: #fff; font: 700 26px/1 system-ui, sans-serif; z-index: 20; }
-  #timer.late { background: #c92a2a; }
-  #radio { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); width: max-content; max-width: 900px; padding: 14px 26px 14px 62px; border-radius: 26px; background: #fff; color: #172b4d; font: 600 23px/1.3 system-ui, sans-serif; box-shadow: 0 6px 16px rgba(20,30,50,.2); z-index: 20; opacity: 0; transition: opacity .25s; pointer-events: none; }
-  #radio:before { content: "📻"; position: absolute; left: 20px; top: 10px; font-size: 28px; }
-  #hint { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; pointer-events: none; z-index: 20; }
-  #hint span { display: inline-block; padding: 11px 24px; border-radius: 30px; background: rgba(23,43,77,.82); color: #fff; font: 600 20px/1.2 system-ui, sans-serif; }
+  /* the sheet: one design for every message and choice */
+  #veil { position: absolute; inset: 0; display: none; z-index: 40; background: rgba(16,24,40,.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  #sheet { position: absolute; left: 50%; top: 50%; width: 900px; box-sizing: border-box; transform: translate(-50%, -50%); padding: 48px 52px 44px; border-radius: 28px; background: #fff; box-shadow: 0 30px 80px rgba(16,24,40,.38); animation: rise .32s cubic-bezier(.2,.9,.3,1); }
+  @keyframes rise { from { transform: translate(-50%, -47%); opacity: 0; } }
+  #sheet .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 700 15px/1 inherit; letter-spacing: .14em; text-transform: uppercase; color: #5b6b86; }
+  #sheet .eyebrow.good { color: #1f9d55; } #sheet .eyebrow.bad { color: #d92d20; }
+  #sheet .eyebrow.good:before { content: "✓"; display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #1f9d55; color: #fff; font: 800 16px/26px inherit; text-align: center; letter-spacing: 0; }
+  #sheet h2 { margin: 14px 0 12px; font: 800 40px/1.15 inherit; letter-spacing: -.01em; }
+  #sheet p { margin: 0; font: 400 22px/1.5 inherit; color: #44536e; min-height: 66px; }
+  #sheet .cols { display: flex; gap: 44px; align-items: center; } #sheet .cols .txt { flex: 1; }
+  #sheet .hero { flex: 0 0 300px; height: 340px; border-radius: 22px; background: #f3f5f8 center / 62% no-repeat; }
+  #sheet .opts { display: flex; gap: 18px; margin: 30px 0 4px; }
+  #sheet .opt { position: relative; flex: 1; min-width: 0; padding: 18px 10px 16px; border: 2px solid transparent; border-radius: 20px; background: #f3f5f8; cursor: pointer; font: 600 18px/1.2 inherit; color: #14284b; transition: border-color .15s, background .15s, transform .15s, opacity .2s; }
+  #sheet .opt i { display: block; height: 128px; margin-bottom: 12px; background: center / contain no-repeat; }
+  #sheet .opt small { display: block; height: 18px; margin-top: 6px; font: 600 14px/18px inherit; letter-spacing: .04em; color: transparent; }
+  #sheet .opt:hover { transform: translateY(-3px); }
+  #sheet .opt.sel { border-color: #14284b; background: #eef2f8; }
+  #sheet .opt.sel:after, #sheet .opt.ok:after { content: "✓"; position: absolute; right: 12px; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: #14284b; color: #fff; font: 800 16px/28px inherit; text-align: center; }
+  #sheet .opt.ok { border-color: #1f9d55; background: #eefaf2; } #sheet .opt.ok:after { background: #1f9d55; }
+  #sheet .opt.no { border-color: #f2b8b5; background: #fef3f2; cursor: default; transform: none; } #sheet .opt.no i { opacity: .45; filter: grayscale(.7); } #sheet .opt.no small { color: #d92d20; }
+  #sheet .opt.lock { cursor: default; transform: none; } #sheet .opt.dim { opacity: .4; }
+  #sheet .foot { display: flex; justify-content: flex-end; margin-top: 30px; }
+  #sheet button.go { padding: 18px 38px; border: 0; border-radius: 14px; background: #14284b; color: #fff; font: 700 21px/1 inherit; cursor: pointer; transition: background .15s, opacity .15s; }
+  #sheet button.go:hover { background: #1d3a6b; } #sheet button.go[disabled] { opacity: .3; cursor: default; }
+
   /* title, character choice, film, and the black fade between them */
   #title, #pick, #film { position: absolute; inset: 0; display: none; z-index: 60; overflow: hidden; }
   #title .keyart { position: absolute; inset: 0; background: url(hangar.webp) center / cover no-repeat; }
@@ -70,79 +78,14 @@
   #film { background: #000; } #film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #filmSkip { position: absolute; right: 40px; bottom: 36px; padding: 14px 28px; border: 0; border-radius: 30px; background: rgba(255,255,255,.22); color: #fff; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
   #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 80; }
-  /* story panels: the radio call, the ear-defender choice. Cream and navy, like the sign on the wall. */
-  #dim { position: absolute; inset: 0; background: rgba(28,22,18,.42); z-index: 40; display: none; }
-  #panel { position: absolute; left: 50%; top: 50%; width: 760px; transform: translate(-50%, -50%); padding: 34px 44px 32px; border-radius: 34px; background: #f6ead9; box-shadow: 0 0 0 6px #e4cdb2 inset, 0 26px 60px rgba(30,20,10,.45); color: #172b4d; text-align: center; animation: pop .28s cubic-bezier(.3,1.5,.5,1); }
-  @keyframes pop { from { transform: translate(-50%, -46%) scale(.9); opacity: 0; } }
-  #panel.no { animation: nope .35s; } @keyframes nope { 20% { margin-left: -14px; } 40% { margin-left: 12px; } 60% { margin-left: -8px; } 80% { margin-left: 5px; } }
-  #panel .who { display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px 8px 12px; border-radius: 30px; background: #172b4d; color: #fff; font: 700 18px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-  #panel .waves { display: inline-flex; gap: 4px; align-items: flex-end; height: 22px; } #panel .waves i { width: 5px; border-radius: 3px; background: #ffd21f; animation: wave .7s ease-in-out infinite; }
-  #panel .waves i:nth-child(2) { animation-delay: .15s; } #panel .waves i:nth-child(3) { animation-delay: .3s; } #panel .waves i:nth-child(4) { animation-delay: .45s; }
-  @keyframes wave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
-  #panel h2 { margin: 20px 0 10px; font: 800 36px/1.15 system-ui, sans-serif; }
-  #panel p { margin: 0 0 8px; min-height: 1.4em; font: 500 25px/1.4 system-ui, sans-serif; color: #33415c; }
-  #panel .rules { display: flex; justify-content: center; gap: 26px; margin: 22px 0 6px; }
-  #panel .rule { width: 150px; font: 700 17px/1.2 system-ui, sans-serif; opacity: 0; transform: translateY(12px); transition: opacity .3s, transform .3s; } #panel .rule.in { opacity: 1; transform: none; }
-  #panel .rule i { display: block; height: 96px; margin-bottom: 8px; background: center / contain no-repeat; }
-  #panel button.go { margin-top: 22px; padding: 16px 44px; border: 0; border-radius: 40px; background: #ffd21f; box-shadow: 0 5px 0 #d4a900; color: #172b4d; font: 800 24px/1 system-ui, sans-serif; cursor: pointer; }
-  #panel button.go:active { transform: translateY(3px); box-shadow: 0 2px 0 #d4a900; }
-  #panel .small { margin-top: 14px; font: 600 17px/1.3 system-ui, sans-serif; color: #7a6a58; }
-  #panel .pick { display: flex; justify-content: center; gap: 22px; margin: 22px 0 4px; }
-  #panel .opt { position: relative; width: 200px; height: 230px; border: 0; border-radius: 26px; background: #fffaf2 center / 62% no-repeat; box-shadow: 0 0 0 4px #e4cdb2 inset, 0 6px 0 #d8c2a6; cursor: pointer; transition: transform .12s; }
-  #panel .opt:hover { transform: translateY(-4px) scale(1.03); } #panel .opt.out { cursor: default; filter: grayscale(.8); opacity: .55; transform: none; }
-  #panel .opt.stay:after { content: "STAYS IN THE LOCKER" !important; background: #6b7280 !important; }
-  #panel .opt.out:after { content: "OUT OF SERVICE"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 8px 14px; border-radius: 8px; background: #c92a2a; color: #fff; font: 800 17px/1 system-ui, sans-serif; white-space: nowrap; }
-  #panel .opt.yes { box-shadow: 0 0 0 6px #35b46f inset, 0 6px 0 #2c8f59; }
-  /* a small bubble that points at the next thing to touch, when the player has been idle for a while */
-  #tip { display: none; transform: translate(-50%, -100%); padding: 10px 20px; border-radius: 22px; background: #172b4d; color: #fff; font: 700 21px/1.2 system-ui, sans-serif; white-space: nowrap; z-index: 9; pointer-events: none; animation: bob 1s ease-in-out infinite; box-shadow: 0 6px 14px rgba(20,30,50,.3); }
-  #tip:after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -10px; border: 10px solid transparent; border-top-color: #172b4d; border-bottom: 0; }
-  @keyframes bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
-  #recall { position: absolute; left: 150px; top: 26px; width: 50px; height: 50px; border: 0; border-radius: 50%; background: #172b4d; font-size: 26px; cursor: pointer; z-index: 20; display: none; }
-  #result { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); padding: 22px 36px; border-radius: 26px; background: #fff; text-align: center; box-shadow: 0 12px 30px rgba(20,30,50,.3); z-index: 25; display: none; }
-  #result h2 { margin: 0 0 6px; font: 800 34px/1.1 system-ui, sans-serif; color: #172b4d; } #result .stars { font-size: 44px; letter-spacing: 6px; color: #f5b301; }
-  #result p { margin: 4px 0 14px; font: 600 20px/1.3 system-ui, sans-serif; color: #3c4a63; }
-  #result button { padding: 12px 30px; border: 0; border-radius: 30px; background: #ffd21f; color: #172b4d; font: 800 20px/1 system-ui, sans-serif; cursor: pointer; }
-
-  /* PLACEHOLDER clothes and gear on the character */
-  .phShirt { position: absolute; left: 0; width: 100%; background: linear-gradient(#c7745f, #b9634f); }
-  .phHat { position: absolute; display: none; background: #2f6fd6; border-radius: 50% 50% 12% 12% / 78% 78% 22% 22%; box-shadow: inset 0 -6px 0 #2457aa; }
-  .phMuff { position: absolute; display: none; background: #1d3b6f; border-radius: 40%; box-shadow: inset 0 0 0 3px #10254a; }
-  .phMuff.bad { background: #6b7280; box-shadow: inset 0 0 0 3px #e03131; }
-  .phBand { position: absolute; display: none; border: 5px solid #10254a; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; box-sizing: border-box; }
-  .phShades { position: absolute; display: none; background: #111827; border-radius: 8px; }
-  .worn { position: absolute; display: none; background: center / 100% 100% no-repeat; }
-  .phRadio { position: absolute; display: none; background: #111827; border-radius: 3px; box-shadow: inset 0 3px 0 #4b5563; }
-
-  /* ---- the one-room game ---- */
-  #stage { background: #fceee1; cursor: default; }
-  #room, #people { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
-  #room > *, #people > * { position: absolute; }
-  #room .pic { left: 0; top: 0; width: 1536px; height: 1024px; background: url(breakroom.webp) center / 100% 100% no-repeat; }
-  .spot { border: 0; background: transparent; border-radius: 26px; cursor: pointer; transition: box-shadow .15s, background .15s; }
-  .spot:hover { background: rgba(255,255,255,.14); box-shadow: 0 0 0 6px rgba(255,210,31,.9) inset; }
-  .spot.nudge { animation: nudge 1.1s ease-in-out infinite; } @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,31,0) inset; } 50% { box-shadow: 0 0 0 7px rgba(255,210,31,.95) inset; } }
-  .spot.done { pointer-events: none; }
-  .thing { background: center / 100% 100% no-repeat; pointer-events: none; filter: drop-shadow(3px 5px 4px rgba(90,50,20,.35)); }
-  #rules { position: absolute; left: 22px; top: 150px; width: 212px; padding: 18px 16px 8px; border-radius: 26px; background: #f6ead9; box-shadow: 0 0 0 5px #e4cdb2 inset, 0 10px 24px rgba(90,50,20,.18); z-index: 20; }
-  #rules h3 { margin: 0 0 12px; text-align: center; font: 800 20px/1 system-ui, sans-serif; color: #172b4d; letter-spacing: .04em; text-transform: uppercase; }
-  #rules .row { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 8px; margin-bottom: 10px; border-radius: 18px; background: #fffaf2; font: 700 17px/1.15 system-ui, sans-serif; color: #7a6a58; transition: background .3s, color .3s; }
-  #rules .row i { flex: 0 0 58px; height: 58px; background: center / contain no-repeat; filter: grayscale(1); opacity: .45; transition: filter .3s, opacity .3s; }
-  #rules .row.on { background: #dff3e5; color: #172b4d; } #rules .row.on i { filter: none; opacity: 1; }
-  #rules .row.on:after { content: "✓"; position: absolute; right: -8px; top: -8px; width: 30px; height: 30px; border-radius: 50%; background: #1f9d55; color: #fff; font: 800 19px/30px system-ui, sans-serif; text-align: center; animation: pop2 .3s cubic-bezier(.3,1.6,.5,1); }
-  #rules .row.miss { animation: miss .5s; } @keyframes miss { 25% { transform: translateX(-8px); background: #ffe1dc; } 75% { transform: translateX(8px); background: #ffe1dc; } }
-  @keyframes pop2 { from { transform: scale(0); } }
-  #timer { left: 22px; top: 86px; width: 212px; box-sizing: border-box; text-align: center; }
-  #radio { top: 22px; }
-  #scanbeam { width: 300px; height: 12px; margin-left: -150px; background: #36d6ff; box-shadow: 0 0 26px 10px rgba(54,214,255,.6); border-radius: 6px; display: none; z-index: 8; }
-  #doorglow { left: 1000px; top: 190px; width: 250px; height: 560px; border-radius: 30px; background: radial-gradient(closest-side, rgba(255,250,220,.95), rgba(255,250,220,0)); opacity: 0; transition: opacity .8s; pointer-events: none; }
-  #result { top: 40px; }
 </style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
   <div id="room"><div class="pic"></div></div>
   <div id="people"></div>
-  <div id="dim"><div id="panel"></div></div>
+  <div id="steps"><b></b><b></b><b></b><span></span></div>
+  <div id="veil"><div id="sheet"></div></div>
   <!-- PLACEHOLDER title screen: logo, key image and Start -->
   <div id="title">
     <div class="keyart"></div>
@@ -169,9 +112,27 @@
   // a fixed-size box that is only scaled must never scroll inside itself (a focused button can try to make it)
   [stage, document.getElementById('wrap')].forEach(function (e) { e.style.overflow = 'clip'; e.addEventListener('scroll', function () { e.scrollTop = 0; e.scrollLeft = 0; }); });
   function $(id) { return document.getElementById(id); }
-  function add(layer, cls, x, y, w, h) { var e = document.createElement(cls === 'spot' ? 'button' : 'div'); e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; if (w != null) e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; $(layer).appendChild(e); return e; }
+  function add(layer, cls, x, y, w, h, file) { var e = document.createElement(cls === 'spot' ? 'button' : 'div'); e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; if (w != null) e.style.width = w + 'px'; if (h != null) e.style.height = h + 'px'; if (file) e.style.backgroundImage = 'url(' + file + ')'; $(layer).appendChild(e); return e; }
   function show(e, on) { e.style.display = on ? 'block' : 'none'; }
   var qs = new URLSearchParams(location.search);
+
+  // ---------- every word the player reads ----------
+  var T = {
+    steps: 'of 3 on',
+    tapVest: 'Tap the vest', tapLocker: 'Tap your locker', tapMuffs: 'Tap the ear defenders',
+    vest: { eyebrow: 'Correct', title: 'High-visibility vest', text: 'It makes you easy to see for pilots, drivers and the rest of the crew. It goes on every time you step onto the ramp.', go: 'Put it on' },
+    locker: { eyebrow: 'Your locker', title: 'What do you take for the ramp?', text: 'Select only what the job requires, then confirm.', go: 'Confirm',
+      wrong: 'Not quite. Take only what the ramp requires.', missing: 'Something you need is still in the locker.',
+      goodEyebrow: 'Good job', goodTitle: 'Safety boots', goodText: 'They protect your feet from impact and give you grip on the ramp. Everything else stays in the locker.', goodGo: 'Put them on' },
+    muffs: { eyebrow: 'Hearing protection', title: 'Which pair do you take?', text: 'Two pairs are on the shelf. Look closely before you choose.',
+      wrong: 'This pair has a cracked cup and a split cushion, so it cannot seal. It goes out of service. Choose again.',
+      goodEyebrow: 'Good job', goodTitle: 'Ear defenders', goodText: 'Always check hearing protection for damage before you wear it. A sound pair protects you around running engines.', goodGo: 'Put them on' },
+    done: { eyebrow: 'Ramp ready', title: 'You are geared up', text: 'High-visibility vest, safety boots and hearing protection are on. You are cleared to step out.', go: 'Play again' },
+    notNeeded: 'Not needed', damaged: 'Damaged', tryAgain: 'Try again'
+  };
+  // what can be chosen from the locker. need: 1 = required on the ramp.
+  var LOCKER = [ { id: 'cap', name: 'Cap', art: 's_cap.webp' }, { id: 'boots', name: 'Safety boots', art: 's_boots.webp', need: 1 }, { id: 'shades', name: 'Sunglasses', art: 's_shades.webp' } ];
+  var PAIRS = [ { id: 'bad', name: 'Pair A', art: 's_muffsbad.webp' }, { id: 'good', name: 'Pair B', art: 's_muffs.webp', need: 1 } ];
 
   // ---------- before the game: title, choose your character, a short film ----------
   var fadeEl = $('fade');
@@ -204,21 +165,108 @@
 
   // ---------- the scene: the room and the chosen character, and nothing else yet ----------
   // The flow (story, instructions, choices) is being designed step by step and gets added here.
+  // ---------- the scene: one room, three things to put on, in order ----------
   function startGame(who, withFilm) {
-    var def = Rig.CHARS[who], CHh = 768, BX = 760, BY = 965;
-    var me = Rig.makeChar(def, BX, BY, def.h * 0.5 * (CHh / 1482 / 0.5), $('people'));
-    var plain = who + '_plain.webp';                                   // he starts in the clothes he came to work in
-    ['torso', 'hips', 'footL', 'footR'].forEach(function (part) { me.el[part].style.backgroundImage = 'url(' + plain + ')'; });
+    var def = Rig.CHARS[who], CHh = 768, BX = 680, BY = 965;
+    var me = Rig.makeChar(def, BX, BY, def.h * 0.5 * (CHh / 1482 / 0.5), $('people')), q = me.q;
+    var o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
+
+    // clothes go on by switching which picture a body part shows; ear defenders swap the whole head
+    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'lockers_open.webp'].forEach(function (f) { new Image().src = f; });
+    var HEAD = { bob: { box: [340, 15, 340, 320], at: [244, 22], poly: [[340,15],[680,15],[680,325],[544,325],[534,310],[514,328],[469,328],[448,310],[440,325],[340,325]] },
+                 eva: { box: [320, 15, 380, 325], at: [258, 38], poly: [[320,15],[700,15],[700,335],[548,335],[542,300],[528,318],[508,330],[480,330],[461,318],[448,300],[440,335],[320,335]] } }[who];
+    var gear = document.createElement('div'), hs = me.el.head.style; gear.className = 'part';
+    gear.style.left = hs.left; gear.style.top = hs.top; gear.style.width = hs.width; gear.style.height = hs.height; gear.style.transformOrigin = hs.transformOrigin; me.upper.appendChild(gear);
+    var muffHead = document.createElement('div'), B = HEAD.box, hp = o('head');
+    muffHead.style.cssText = 'position:absolute;display:none;background:url(' + headFile + ') center / 100% 100% no-repeat';
+    muffHead.style.left = (B[0] - HEAD.at[0] - hp[0]) * q + 'px'; muffHead.style.top = (B[1] - HEAD.at[1] - hp[1]) * q + 'px'; muffHead.style.width = B[2] * q + 'px'; muffHead.style.height = B[3] * q + 'px';
+    muffHead.style.clipPath = 'polygon(' + HEAD.poly.map(function (pt) { return (pt[0] - B[0]) * q + 'px ' + (pt[1] - B[1]) * q + 'px'; }).join(',') + ')';
+    gear.appendChild(muffHead); me.lids.forEach(function (l) { gear.appendChild(l); });
+    var worn = { vest: 0, boots: 0, hear: 0 }, dots = $('steps').querySelectorAll('b');
+    function img(part, file) { me.el[part].style.backgroundImage = 'url(' + file + ')'; }
+    function dress() {
+      img('torso', worn.vest ? full : plain); img('hips', worn.vest ? full : plain); img('footL', worn.boots ? full : plain); img('footR', worn.boots ? full : plain);
+      show(muffHead, worn.hear); me.el.head.style.visibility = worn.hear ? 'hidden' : '';
+      var n = worn.vest + worn.boots + worn.hear; for (var i = 0; i < 3; i++) dots[i].classList.toggle('on', i < n); $('steps').querySelector('span').textContent = n + ' ' + T.steps;
+    }
+
+    // what sits in the room, and where to tap
+    var vestArt = add('room', 'thing', 401, 217, 138, 229, 'g_vest.webp');
+    var muffArt = { bad: add('room', 'thing', 815, 170, 76, 105, 's_muffsbad.webp'), good: add('room', 'thing', 944, 170, 71, 99, 's_muffs.webp') };
+    var lockerOpen = add('room', 'art', 1, 32, 458, 749, 'lockers_open.webp'); lockerOpen.style.opacity = 0;
+    var spots = { vest: add('room', 'spot', 391, 200, 158, 256), locker: add('room', 'spot', 36, 32, 366, 750), muffs: add('room', 'spot', 795, 160, 250, 125) };
+    var beacon = add('room', '', 0, 0); beacon.id = 'beacon'; beacon.innerHTML = '<i></i><span></span>';
+    var STEPS = [ { spot: 'vest', at: [470, 330], label: T.tapVest, open: vestSheet }, { spot: 'locker', at: [218, 420], label: T.tapLocker, open: lockerSheet }, { spot: 'muffs', at: [915, 222], label: T.tapMuffs, open: muffSheet, left: 1 } ], stepNo = -1;
+    function next() {
+      stepNo++; for (var k in spots) spots[k].classList.remove('live');
+      if (stepNo >= STEPS.length) { show(beacon, false); return after(1.4, doneSheet); }
+      var s = STEPS[stepNo]; spots[s.spot].classList.add('live'); beacon.style.left = s.at[0] + 'px'; beacon.style.top = s.at[1] + 'px'; beacon.className = s.left ? 'left' : ''; beacon.querySelector('span').textContent = s.label; show(beacon, true);
+    }
+    STEPS.forEach(function (s, i) { spots[s.spot].addEventListener('click', function () { if (i === stepNo && !open) { show(beacon, false); s.open(); } }); });
+
+    // ---------- the sheet ----------
+    var open = false, later = [];
+    function after(sec, fn) { later.push({ t: sec, fn: fn }); }
+    function sheet(html) { open = true; $('sheet').innerHTML = html; show($('veil'), true); $('sheet').style.animation = 'none'; void $('sheet').offsetWidth; $('sheet').style.animation = ''; return $('sheet'); }
+    function close(fn) { open = false; show($('veil'), false); if (fn) fn(); }
+    function head(e, cls) { return '<div class="eyebrow ' + (cls || '') + '">' + e + '</div>'; }
+    function wear(slot, art) { worn[slot] = 1; if (art) art.classList.add('gone'); dress(); me.hop = 0; after(0.9, next); }
+    function optsHtml(list) { return '<div class="opts">' + list.map(function (it) { return '<button class="opt" data-id="' + it.id + '"><i style="background-image:url(' + it.art + ')"></i>' + it.name + '<small></small></button>'; }).join('') + '</div>'; }
+
+    function vestSheet() {
+      var S = sheet('<div class="cols"><div class="hero" style="background-image:url(g_vest.webp)"></div><div class="txt">' + head(T.vest.eyebrow, 'good') + '<h2>' + T.vest.title + '</h2><p>' + T.vest.text + '</p><div class="foot"><button class="go">' + T.vest.go + '</button></div></div></div>');
+      S.querySelector('.go').addEventListener('click', function () { close(function () { wear('vest', vestArt); }); });
+    }
+    function good(L, art, fn) {       // the same closing panel for a correct choice: what it is, why it matters, put it on
+      var S = sheet('<div class="cols"><div class="hero" style="background-image:url(' + art + ')"></div><div class="txt">' + head(L.goodEyebrow, 'good') + '<h2>' + L.goodTitle + '</h2><p>' + L.goodText + '</p><div class="foot"><button class="go">' + L.goodGo + '</button></div></div></div>');
+      S.querySelector('.go').addEventListener('click', function () { close(fn); });
+    }
+    function lockerSheet() {
+      lockerOpen.style.opacity = 1;
+      after(0.45, function () {
+        var L = T.locker, S = sheet(head(L.eyebrow) + '<h2>' + L.title + '</h2><p>' + L.text + '</p>' + optsHtml(LOCKER) + '<div class="foot"><button class="go" disabled>' + L.go + '</button></div>'), go = S.querySelector('.go');
+        var btns = [].slice.call(S.querySelectorAll('.opt'));
+        btns.forEach(function (b) { b.addEventListener('click', function () { if (b.classList.contains('no') || b.classList.contains('lock')) return; b.classList.toggle('sel'); go.disabled = !S.querySelector('.opt.sel'); S.querySelector('.eyebrow').className = 'eyebrow'; S.querySelector('.eyebrow').textContent = L.eyebrow; S.querySelector('p').textContent = L.text; }); });
+        go.addEventListener('click', function () {
+          var bad = 0, missed = 0;
+          btns.forEach(function (b) { var it = LOCKER.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0], sel = b.classList.contains('sel');
+            if (sel && !it.need) { bad++; b.classList.remove('sel'); b.classList.add('no'); b.querySelector('small').textContent = T.notNeeded; }
+            if (!sel && it.need) missed++; });
+          if (bad || missed) { go.disabled = !S.querySelector('.opt.sel'); S.querySelector('.eyebrow').className = 'eyebrow bad'; S.querySelector('.eyebrow').textContent = T.tryAgain; S.querySelector('p').textContent = bad ? L.wrong : L.missing; me.shake = 0.9; return; }
+          good(L, 's_boots.webp', function () { lockerOpen.style.opacity = 0; wear('boots'); });
+        });
+      });
+    }
+    function muffSheet() {
+      var L = T.muffs, list = Math.random() < 0.5 ? PAIRS : [PAIRS[1], PAIRS[0]], S = sheet(head(L.eyebrow) + '<h2>' + L.title + '</h2><p>' + L.text + '</p>' + optsHtml(list.map(function (p, i) { return { id: p.id, name: 'Pair ' + 'AB'[i], art: p.art }; })));
+      S.querySelector('.opts').style.cssText = 'justify-content:center;gap:28px'; [].forEach.call(S.querySelectorAll('.opt'), function (b) {
+        b.style.flex = '0 0 300px'; b.querySelector('i').style.height = '190px';
+        b.addEventListener('click', function () {
+          if (b.classList.contains('no')) return;
+          if (b.getAttribute('data-id') === 'good') return good(L, 's_muffs.webp', function () { muffArt.bad.classList.add('gone'); wear('hear', muffArt.good); });
+          b.classList.add('no'); b.querySelector('small').textContent = T.damaged; S.querySelector('.eyebrow').className = 'eyebrow bad'; S.querySelector('.eyebrow').textContent = T.tryAgain; S.querySelector('p').textContent = L.wrong; me.shake = 0.9;
+        });
+      });
+    }
+    function doneSheet() {
+      var D = T.done, S = sheet(head(D.eyebrow, 'good') + '<h2>' + D.title + '</h2><p>' + D.text + '</p><div class="foot"><button class="go">' + D.go + '</button></div>');
+      S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; });
+    }
+
+    // ---------- frame loop ----------
     addEventListener('pointermove', function (e) { var sx = (e.clientX - offX) / scale; me.lookTo = Math.max(-1, Math.min(1, (sx - BX) / 500)); });
     function update(dt) {
-      Rig.tick(me, dt);
+      Rig.tick(me, dt); gear.style.transform = me.el.head.style.transform;
+      for (var i = later.length - 1; i >= 0; i--) { later[i].t -= dt; if (later[i].t <= 0) { var fn = later[i].fn; later.splice(i, 1); fn(); } }
     }
     var frozen = qs.has('freeze'), last = performance.now();
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
     function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
-    step(0.02); requestAnimationFrame(frame);
-    if (withFilm) film(who, function () {});                           // the opening film plays over the room, then fades into it
-    window.__game = { step: step, me: me };
+    function begin() { $('steps').style.display = 'flex'; after(0.8, next); }
+    dress(); step(0.02); requestAnimationFrame(frame);
+    if (withFilm) film(who, begin); else begin();
+    window.__game = { step: step, me: me, worn: worn, tap: function (k) { spots[k].click(); }, click: function (sel) { var e = $('sheet').querySelector(sel); if (e) e.click(); return !!e; },
+      sheet: function () { return open ? $('sheet').innerText : ''; }, beacon: function () { return beacon.style.display === 'block' ? beacon.querySelector('span').textContent : ''; } };
   }
 })();
 </script>
