@@ -191,7 +191,7 @@
       var d = Rig.CHARS[id], c = Rig.makeChar(d, 500 + i * 536, 900, d.h * 0.5 * (640 / 1482 / 0.5), $('pick'));
       var hit = document.createElement('button'); hit.className = 'pickHit'; hit.style.left = (500 + i * 536 - 200) + 'px'; hit.setAttribute('aria-label', id === 'eva' ? 'Sally' : 'Bob'); $('pick').appendChild(hit);
       hit.addEventListener('pointerenter', function () { c.lookTo = 0; if (c.hop < 0) c.hop = 0; });
-      hit.addEventListener('click', function () { if (pickLoop === 'done') return; c.hop = 0; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id); }); }, 450); });
+      hit.addEventListener('click', function () { if (pickLoop === 'done') return; c.hop = 0; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id, true); }); }, 450); });
       return c;
     });
     cards[0].lookTo = 0.5; cards[1].lookTo = -0.5;
@@ -204,7 +204,7 @@
 
   // ---------- the scene: the room and the chosen character, and nothing else yet ----------
   // The flow (story, instructions, choices) is being designed step by step and gets added here.
-  function startGame(who) {
+  function startGame(who, withFilm) {
     var def = Rig.CHARS[who], CHh = 768, BX = 760, BY = 965;
     var me = Rig.makeChar(def, BX, BY, def.h * 0.5 * (CHh / 1482 / 0.5), $('people'));
     var plain = who + '_plain.webp';                                   // he starts in the clothes he came to work in
@@ -217,6 +217,7 @@
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
     function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
     step(0.02); requestAnimationFrame(frame);
+    if (withFilm) film(who, function () {});                           // the opening film plays over the room, then fades into it
     window.__game = { step: step, me: me };
   }
 })();
