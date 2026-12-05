@@ -142,10 +142,6 @@
 <div id="wrap"><div id="stage">
   <div id="room"><div class="pic"></div></div>
   <div id="people"></div>
-  <div id="timer">1:00</div>
-  <div id="rules"><h3>Ramp rules</h3></div>
-  <div id="radio"></div>
-  <div id="result"><h2></h2><div class="stars"></div><p></p><button></button></div>
   <div id="dim"><div id="panel"></div></div>
   <!-- PLACEHOLDER title screen: logo, key image and Start -->
   <div id="title">
@@ -177,23 +173,6 @@
   function show(e, on) { e.style.display = on ? 'block' : 'none'; }
   var qs = new URLSearchParams(location.search);
 
-  // ---------- words ----------
-  var T = {
-    caller: 'Shift lead on the radio',
-    call: ['{name}, jet\'s on final. You\'re on the arrival team.', 'Gear up for the ramp and head out. You\'ve got 60 seconds.'],
-    rules: [['vest', 'g_vest.webp', 'High-visibility vest'], ['boots', 's_boots.webp', 'Safety boots'], ['hear', 's_muffs.webp', 'Hearing protection']],
-    go: 'On my way', how: 'Tap things in the room to gear up. Then tap the door.',
-    tip: { locker: 'Open your locker', vest: 'Take your vest', shelf: 'Hearing protection', door: 'Head out to the ramp' },
-    lockerTitle: 'Your locker', lockerText: 'You came in wearing sneakers. What do you take for the ramp?', lockerYes: 'Safety boots. Right choice.',
-    lockerNo: { cap: 'A cap isn\'t protective gear, and loose items can blow across the ramp. Leave it in the locker.', shades: 'Sunglasses aren\'t safety equipment. Leave them in the locker.' },
-    muffsTitle: 'Two pairs on the shelf', muffsText: 'As you reach for the ear defenders, you notice one pair has a cracked cup and a split cushion. Which pair do you take?',
-    muffsNo: 'That\'s the damaged pair. A cracked cup can\'t seal, so it won\'t protect your hearing. It goes out of service. Take the other one.',
-    muffsYes: 'Good call. Damaged hearing protection never goes onto the ramp.',
-    notYet: 'Hold on, {name}. You\'re not ramp ready yet: ', miss: { vest: 'no high-visibility vest', boots: 'no safety boots', hear: 'no hearing protection' },
-    late: 'It\'s taxiing in. Come on!', pass: 'Cleared for the ramp', again: 'Play again'
-  };
-  var ART = { cap: 's_cap.webp', boots: 's_boots.webp', shades: 's_shades.webp', muffs: 's_muffs.webp', muffsBad: 's_muffsbad.webp' };
-
   // ---------- before the game: title, choose your character, a short film ----------
   var fadeEl = $('fade');
   function fadeThrough(fn) { fadeEl.style.pointerEvents = 'auto'; fadeEl.style.opacity = 1; setTimeout(function () { fn(); setTimeout(function () { fadeEl.style.opacity = 0; fadeEl.style.pointerEvents = 'none'; }, 120); }, 520); }
@@ -212,7 +191,7 @@
       var d = Rig.CHARS[id], c = Rig.makeChar(d, 500 + i * 536, 900, d.h * 0.5 * (640 / 1482 / 0.5), $('pick'));
       var hit = document.createElement('button'); hit.className = 'pickHit'; hit.style.left = (500 + i * 536 - 200) + 'px'; hit.setAttribute('aria-label', id === 'eva' ? 'Sally' : 'Bob'); $('pick').appendChild(hit);
       hit.addEventListener('pointerenter', function () { c.lookTo = 0; if (c.hop < 0) c.hop = 0; });
-      hit.addEventListener('click', function () { if (pickLoop === 'done') return; c.hop = 0; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id, true); }); }, 450); });
+      hit.addEventListener('click', function () { if (pickLoop === 'done') return; c.hop = 0; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id); }); }, 450); });
       return c;
     });
     cards[0].lookTo = 0.5; cards[1].lookTo = -0.5;
@@ -223,128 +202,25 @@
   else if (qs.has('pick')) showPick();
   else $('title').style.display = 'block';
 
-  // ---------- the game: one room, no walking. Tap the locker, the vest, the shelf, then the door. ----------
-  function startGame(who, withFilm) {
-    var def = Rig.CHARS[who], CHh = 540, BX = 665, BY = 892, name = who === 'eva' ? 'Sally' : 'Bob';
-    var me = Rig.makeChar(def, BX, BY, def.h * 0.5 * (CHh / 1482 / 0.5), $('people')), q = me.q;
-    var o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
-
-    // clothes go on by switching which picture a body part shows; the ear defenders swap the whole head
-    var plain = who + '_plain.webp', full = def.img; new Image().src = plain; new Image().src = full;
-    var HEAD = { bob: { box: [340, 15, 340, 320], at: [244, 22], poly: [[340,15],[680,15],[680,325],[544,325],[534,310],[514,328],[469,328],[448,310],[440,325],[340,325]] },
-                 eva: { box: [320, 15, 380, 325], at: [258, 38], poly: [[320,15],[700,15],[700,335],[548,335],[542,300],[528,318],[508,330],[480,330],[461,318],[448,300],[440,335],[320,335]] } }[who];
-    var gear = document.createElement('div'), hs = me.el.head.style; gear.className = 'part';
-    gear.style.left = hs.left; gear.style.top = hs.top; gear.style.width = hs.width; gear.style.height = hs.height; gear.style.transformOrigin = hs.transformOrigin; me.upper.appendChild(gear);
-    var muffHead = document.createElement('div'), B = HEAD.box, hp = o('head'), hfile = who + '_h_muffs.webp'; new Image().src = hfile;
-    muffHead.className = 'worn'; muffHead.style.backgroundImage = 'url(' + hfile + ')';
-    muffHead.style.left = (B[0] - HEAD.at[0] - hp[0]) * q + 'px'; muffHead.style.top = (B[1] - HEAD.at[1] - hp[1]) * q + 'px'; muffHead.style.width = B[2] * q + 'px'; muffHead.style.height = B[3] * q + 'px';
-    muffHead.style.clipPath = 'polygon(' + HEAD.poly.map(function (pt) { return (pt[0] - B[0]) * q + 'px ' + (pt[1] - B[1]) * q + 'px'; }).join(',') + ')';
-    gear.appendChild(muffHead); me.lids.forEach(function (l) { gear.appendChild(l); });
-    var worn = { vest: 0, boots: 0, hear: 0 };
-    function img(part, file) { me.el[part].style.backgroundImage = 'url(' + file + ')'; }
-    function dress() {
-      img('torso', worn.vest ? full : plain); img('hips', worn.vest ? full : plain); img('footL', worn.boots ? full : plain); img('footR', worn.boots ? full : plain);
-      show(muffHead, worn.hear); me.el.head.style.visibility = worn.hear ? 'hidden' : '';
-      T.rules.forEach(function (r) { rows[r[0]].classList.toggle('on', !!worn[r[0]]); });
-    }
-    var rows = {}; T.rules.forEach(function (r) { var d = document.createElement('div'); d.className = 'row'; d.innerHTML = '<i style="background-image:url(' + r[1] + ')"></i><span>' + r[2] + '</span>'; $('rules').appendChild(d); rows[r[0]] = d; });
-
-    // things you can see in the room, and the places you can tap
-    var vestArt = add('room', 'thing', 759, 319, 118, 196); vestArt.style.backgroundImage = 'url(g_vest.webp)';
-    var muffArt = [add('room', 'thing', 876, 318, 45, 62), add('room', 'thing', 930, 318, 45, 62)]; muffArt[0].style.backgroundImage = 'url(s_muffsbad.webp)'; muffArt[1].style.backgroundImage = 'url(s_muffs.webp)';
-    var doorglow = add('room', '', 0, 0); doorglow.id = 'doorglow';
-    var spots = { locker: add('room', 'spot', 338, 245, 310, 514), vest: add('room', 'spot', 749, 310, 138, 214), shelf: add('room', 'spot', 844, 294, 151, 192), door: add('room', 'spot', 1011, 212, 221, 519) };
-    var beam = add('people', '', BX, 0); beam.id = 'scanbeam';
-
-    // ---------- small helpers run by the frame loop ----------
-    var later = [], paused = false, busy = false, started = false, done = false, idle = 0, mistakes = 0, time = 60, lateSaid = false, typing = null, radioT = 0, scan = null;
-    function after(sec, fn) { later.push({ t: sec, fn: fn }); }
-    function lead(text, sec) { var r = $('radio'); r.textContent = text; r.style.opacity = 1; radioT = sec || 4; }
-    function panel(html, cls) { paused = true; $('panel').className = cls || ''; $('panel').innerHTML = html; $('dim').style.display = 'block'; return $('panel'); }
-    function closePanel() { paused = false; idle = 0; typing = null; $('dim').style.display = 'none'; }
-    function wrong(btn, text, stay) { mistakes++; btn.classList.add('out'); if (stay) btn.classList.add('stay'); var P = $('panel'); P.querySelector('p').textContent = text; P.className = ''; void P.offsetWidth; P.className = 'no'; me.shake = 0.9; }
-    function put(slot, spot) { worn[slot] = 1; dress(); me.hop = 0; idle = 0; spots[spot].classList.add('done'); spots[spot].classList.remove('nudge'); }
-
-    // ---------- the radio call ----------
-    function intro() {
-      var P = panel('<span class="who"><span class="waves"><i></i><i></i><i></i><i></i></span>' + T.caller + '</span><h2></h2><p></p>' +
-        '<div class="rules">' + T.rules.map(function (r) { return '<div class="rule"><i style="background-image:url(' + r[1] + ')"></i>' + r[2] + '</div>'; }).join('') + '</div>' +
-        '<button class="go">' + T.go + '</button><div class="small">' + T.how + '</div>');
-      typing = { lines: [[P.querySelector('h2'), T.call[0].replace('{name}', name)], [P.querySelector('p'), T.call[1]]], li: 0, n: 0, rule: 0, t: 0 };
-      P.querySelector('.go').addEventListener('click', function () { closePanel(); started = true; me.hop = 0; });
-    }
-    function typeTick(dt) {
-      if (!typing) return; var ty = typing;
-      if (ty.li < ty.lines.length) { ty.n += dt * 46; var L = ty.lines[ty.li]; L[0].textContent = L[1].slice(0, Math.floor(ty.n)); if (ty.n >= L[1].length) { ty.li++; ty.n = 0; } }
-      else { ty.t += dt; var els = $('panel').querySelectorAll('.rule'); while (ty.rule < els.length && ty.t > ty.rule * 0.28) els[ty.rule++].classList.add('in'); }
-    }
-
-    // ---------- the three choices ----------
-    function choice(title, text, ids, onPick) {
-      var P = panel('<h2 style="margin-top:0">' + title + '</h2><p>' + text + '</p><div class="pick">' + ids.map(function (id) { return '<button class="opt" data-id="' + id + '" style="background-image:url(' + ART[id] + ')"></button>'; }).join('') + '</div>');
-      [].forEach.call(P.querySelectorAll('.opt'), function (btn) { btn.addEventListener('click', function () { if (!btn.classList.contains('out') && !P.querySelector('.yes')) onPick(btn.getAttribute('data-id'), btn); }); });
-    }
-    function right(btn, text, fn) { btn.classList.add('yes'); $('panel').querySelector('p').textContent = text; after(1.2, function () { closePanel(); fn(); }); }
-    function ok() { return started && !paused && !busy && !done; }
-    function pickLocker(id, btn) { btn = btn || $('panel').querySelector('[data-id="' + id + '"]'); if (id === 'boots') right(btn, T.lockerYes, function () { put('boots', 'locker'); }); else wrong(btn, T.lockerNo[id], true); }
-    function pickMuffs(id, btn) { btn = btn || $('panel').querySelector('[data-id="' + id + '"]'); if (id === 'muffs') right(btn, T.muffsYes, function () { show(muffArt[1], false); put('hear', 'shelf'); }); else { show(muffArt[0], false); wrong(btn, T.muffsNo); } }
-    spots.locker.addEventListener('click', function () { if (ok() && !worn.boots) choice(T.lockerTitle, T.lockerText, ['cap', 'boots', 'shades'], pickLocker); });
-    spots.shelf.addEventListener('click', function () { if (ok() && !worn.hear) choice(T.muffsTitle, T.muffsText, Math.random() < 0.5 ? ['muffsBad', 'muffs'] : ['muffs', 'muffsBad'], pickMuffs); });
-    spots.vest.addEventListener('click', function () { if (ok() && !worn.vest) { show(vestArt, false); put('vest', 'vest'); } });
-
-    // ---------- the door: a scan decides whether he is ready ----------
-    var tries = 0;
-    spots.door.addEventListener('click', function () { if (ok()) { busy = true; idle = 0; scan = { t: 0 }; show(beam, true); me.lookTo = 0; } });
-    function judge() {
-      var missing = T.rules.filter(function (r) { return !worn[r[0]]; });
-      if (missing.length) { tries++; me.shake = 0.9; lead(T.notYet.replace('{name}', name) + missing.map(function (r) { return T.miss[r[0]]; }).join(', ') + '.', 5);
-        missing.forEach(function (r) { rows[r[0]].classList.remove('miss'); void rows[r[0]].offsetWidth; rows[r[0]].classList.add('miss'); }); busy = false; return; }
-      done = true; me.hop = 0; doorglow.style.opacity = 1;
-      after(1.3, function () {
-        var used = Math.round(60 - time), stars = Math.max(1, (used <= 25 ? 3 : used <= 40 ? 2 : 1) - (tries + mistakes > 0 ? 1 : 0)), r = $('result');
-        r.querySelector('h2').textContent = T.pass; r.querySelector('.stars').textContent = '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars);
-        r.querySelector('p').textContent = used + ' seconds · ' + (tries + mistakes ? (tries + mistakes) + ' slip' + (tries + mistakes > 1 ? 's' : '') : 'no slips'); r.querySelector('button').textContent = T.again; r.style.display = 'block';
-      });
-    }
-    $('result').querySelector('button').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; });
-
-    // ---------- tips: after a few idle seconds the next thing to tap pulses and gets a bubble ----------
-    var tip = add('room', '', 0, 0); tip.id = 'tip';
-    var TIPAT = { locker: [493, 250], vest: [818, 312], shelf: [919, 290], door: [1121, 215] };
-    function tips(dt) {
-      idle += dt; var next = !worn.boots ? 'locker' : !worn.vest ? 'vest' : !worn.hear ? 'shelf' : 'door', on = ok() && idle > 4;
-      for (var k in spots) spots[k].classList.toggle('nudge', on && k === next);
-      if (on) { tip.style.left = TIPAT[next][0] + 'px'; tip.style.top = TIPAT[next][1] + 'px'; tip.textContent = T.tip[next]; tip.style.display = 'block'; } else tip.style.display = 'none';
-    }
-
-    // ---------- frame loop ----------
+  // ---------- the scene: the room and the chosen character, and nothing else yet ----------
+  // The flow (story, instructions, choices) is being designed step by step and gets added here.
+  function startGame(who) {
+    var def = Rig.CHARS[who], CHh = 540, BX = 665, BY = 892;
+    var me = Rig.makeChar(def, BX, BY, def.h * 0.5 * (CHh / 1482 / 0.5), $('people'));
+    var plain = who + '_plain.webp';                                   // he starts in the clothes he came to work in
+    ['torso', 'hips', 'footL', 'footR'].forEach(function (part) { me.el[part].style.backgroundImage = 'url(' + plain + ')'; });
     var px = 0, pxTo = 0;
     addEventListener('pointermove', function (e) { var sx = (e.clientX - offX) / scale; me.lookTo = Math.max(-1, Math.min(1, (sx - BX) / 500)); pxTo = Math.max(-1, Math.min(1, (sx - W / 2) / (W / 2))); });
-    stage.addEventListener('pointerdown', function () { idle = 0; });
     function update(dt) {
-      Rig.tick(me, dt); gear.style.transform = me.el.head.style.transform;
-      px += (pxTo - px) * Math.min(1, dt * 4);                                  // a little depth: the room and the character drift by different amounts
+      Rig.tick(me, dt);
+      px += (pxTo - px) * Math.min(1, dt * 4);                         // a little depth: the room and the character drift by different amounts
       $('room').style.transform = 'translateX(' + -px * 7 + 'px)'; $('people').style.transform = 'translateX(' + -px * 16 + 'px)';
-      if (scan) { scan.t += dt; var p = Math.min(1, scan.t / 1.3); beam.style.top = (BY - CHh - 10 + (CHh + 10) * (p < 0.5 ? p * 2 : 2 - p * 2)) + 'px'; if (p >= 1) { scan = null; show(beam, false); judge(); } }
-      for (var i = later.length - 1; i >= 0; i--) { later[i].t -= dt; if (later[i].t <= 0) { var fn = later[i].fn; later.splice(i, 1); fn(); } }
-      if (radioT > 0) { radioT -= dt; if (radioT <= 0) $('radio').style.opacity = 0; }
-      typeTick(dt); tips(dt);
-      if (started && !done) { time = Math.max(0, time - dt); if (time <= 0 && !lateSaid) { lateSaid = true; lead(T.late, 4); } }
-      var s = Math.ceil(time); $('timer').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); $('timer').classList.toggle('late', time <= 10);
     }
     var frozen = qs.has('freeze'), last = performance.now();
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
     function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
-
-    dress();
-    if (withFilm) film(who, intro); else intro();
-    // jump to a moment: ?who=bob|eva  ?worn=vest,boots,hear  ?skip  ?freeze
-    (qs.get('worn') || '').split(',').forEach(function (id) { if (id in worn) { worn[id] = 1; if (id === 'vest') show(vestArt, false); } }); dress();
-    if (qs.has('skip')) { closePanel(); started = true; }
     step(0.02); requestAnimationFrame(frame);
-    window.__game = { step: step, me: me, worn: worn, tap: function (k) { if (k) spots[k].click(); else if ($('panel').querySelector('.go')) $('panel').querySelector('.go').click(); }, pickLocker: pickLocker, pickMuffs: pickMuffs,
-      panelText: function () { return $('dim').style.display === 'block' ? $('panel').innerText : ''; }, tipText: function () { return tip.style.display === 'block' ? tip.textContent : ''; },
-      state: function () { return { busy: busy, done: done, paused: paused, time: +time.toFixed(1), mistakes: mistakes, tries: tries, radio: $('radio').style.opacity === '1' ? $('radio').textContent : '' }; } };
+    window.__game = { step: step, me: me };
   }
 })();
 </script>
