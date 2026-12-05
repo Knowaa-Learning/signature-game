@@ -87,9 +87,10 @@
   #panel button.go { margin-top: 22px; padding: 16px 44px; border: 0; border-radius: 40px; background: #ffd21f; box-shadow: 0 5px 0 #d4a900; color: #172b4d; font: 800 24px/1 system-ui, sans-serif; cursor: pointer; }
   #panel button.go:active { transform: translateY(3px); box-shadow: 0 2px 0 #d4a900; }
   #panel .small { margin-top: 14px; font: 600 17px/1.3 system-ui, sans-serif; color: #7a6a58; }
-  #panel .pick { display: flex; justify-content: center; gap: 34px; margin: 22px 0 4px; }
-  #panel .opt { position: relative; width: 230px; height: 250px; border: 0; border-radius: 26px; background: #fffaf2 center / 62% no-repeat; box-shadow: 0 0 0 4px #e4cdb2 inset, 0 6px 0 #d8c2a6; cursor: pointer; transition: transform .12s; }
+  #panel .pick { display: flex; justify-content: center; gap: 22px; margin: 22px 0 4px; }
+  #panel .opt { position: relative; width: 200px; height: 230px; border: 0; border-radius: 26px; background: #fffaf2 center / 62% no-repeat; box-shadow: 0 0 0 4px #e4cdb2 inset, 0 6px 0 #d8c2a6; cursor: pointer; transition: transform .12s; }
   #panel .opt:hover { transform: translateY(-4px) scale(1.03); } #panel .opt.out { cursor: default; filter: grayscale(.8); opacity: .55; transform: none; }
+  #panel .opt.stay:after { content: "STAYS IN THE LOCKER" !important; background: #6b7280 !important; }
   #panel .opt.out:after { content: "OUT OF SERVICE"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 8px 14px; border-radius: 8px; background: #c92a2a; color: #fff; font: 800 17px/1 system-ui, sans-serif; white-space: nowrap; }
   #panel .opt.yes { box-shadow: 0 0 0 6px #35b46f inset, 0 6px 0 #2c8f59; }
   /* a small bubble that points at the next thing to touch, when the player has been idle for a while */
@@ -161,7 +162,10 @@
     caller: 'Shift lead on the radio',
     call: ['{name}, jet\'s on final. You\'re on the arrival team.', 'Gear up for the ramp and meet me at the door. You\'ve got 60 seconds.'],
     rules: [['g_vest.webp', 'High-visibility vest'], ['s_boots.webp', 'Safety boots'], ['s_muffs.webp', 'Hearing protection']],
-    go: 'On my way', how: 'Tap where you want to walk. Tap gear to put it on.',
+    go: 'On my way', how: 'You make the calls. Choose the right gear at each stop.',
+    lockerTitle: 'Your locker', lockerText: 'You came in wearing sneakers. What do you take for the ramp?', lockerYes: 'Safety boots. Right choice.',
+    lockerNo: { cap: 'A cap isn\'t protective gear, and loose items can blow across the ramp. Leave it in the locker.', shades: 'Sunglasses aren\'t safety equipment. Leave them in the locker.' },
+    tipVest: 'Tap your vest',
     tipLocker: 'Tap your locker', tipTake: 'You still need this', tipScan: 'Step through the scanner',
     muffsTitle: 'Two pairs on the pegs', muffsText: 'As you reach for the ear defenders, you notice one pair has a cracked cup and a split cushion. Which pair do you take?',
     muffsNo: 'That\'s the damaged pair. A cracked cup can\'t seal, so it won\'t protect your hearing. It goes out of service. Take the other one.',
@@ -302,15 +306,32 @@
   ITEMS.forEach(function (it) {
     it.el = add('mid', 'item', it.x, it.y, it.w, it.h); it.el.style.backgroundImage = 'url(' + it.art + ')'; it.el.style.margin = -it.h / 2 + 'px 0 0 ' + -it.w / 2 + 'px'; it.px = it.x; it.py = it.y;
     if (it.inLocker) show(it.el, false);
-    it.el.addEventListener('pointerdown', function (e) { if (!started || paused) return; e.stopPropagation(); if (busy || done) return; idle = 0; goTo(it.at, function () { if (it.slot === 'hear') chooseMuffs(); else take(it); }); });
+    it.el.addEventListener('pointerdown', function (e) { e.stopPropagation(); if (it.id === 'vest') tapVest(); });
   });
   function place(it) { it.el.style.left = it.px + 'px'; it.el.style.top = it.py + 'px'; }
-  function take(it) {
+  function take(it, then) {
     busy = true; fly(it, me.x, FLOOR - CHh * 0.55, 0.32, function () {
       var old = ITEMS.filter(function (x) { return x !== it && x.slot === it.slot && x.on; })[0]; if (old) putBack(old);
       it.on = 1; show(it.el, false); worn[it.slot] = it.val || 1; dress(); me.hop = 0; busy = false;
+      if (then) after(1.0, then);                                  // let the little hop finish before he sets off again
     });
   }
+  function item(id) { return ITEMS.filter(function (x) { return x.id === id; })[0]; }
+  // ---------- the guided route: locker (boots), hooks (vest), pegs (ear defenders), scanner ----------
+  var stop = '';
+  function route() { stop = 'toLocker'; goTo(AT_LOCKER, function () { openLocker(); after(0.8, lockerChoice); }); }
+  function lockerChoice() {
+    stop = 'locker';
+    var P = panel('<h2 style="margin-top:0">' + T.lockerTitle + '</h2><p>' + T.lockerText + '</p><div class="pick">' + ['cap', 'boots', 'shades'].map(function (id) { return '<button class="opt" data-id="' + id + '" style="background-image:url(' + item(id).art + ')"></button>'; }).join('') + '</div>');
+    [].forEach.call(P.querySelectorAll('.opt'), function (btn) { btn.addEventListener('click', function () { pickLocker(btn.getAttribute('data-id')); }); });
+  }
+  function pickLocker(id) {
+    var P = $('panel'), btn = P.querySelector('[data-id="' + id + '"]'); if (stop !== 'locker' || !btn || btn.classList.contains('out') || P.querySelector('.yes')) return;
+    if (id !== 'boots') { mistakes++; btn.classList.add('out'); btn.classList.add('stay'); P.querySelector('p').textContent = T.lockerNo[id]; P.className = ''; void P.offsetWidth; P.className = 'no'; me.shake = 0.9; return; }
+    btn.classList.add('yes'); P.querySelector('p').textContent = T.lockerYes; busy = true; stop = 'boots';
+    after(1.2, function () { closePanel(); take(item('boots'), function () { goTo(AT_HOOKS, function () { stop = 'vest'; idle = 0; }); }); });
+  }
+  function tapVest() { if (stop !== 'vest' || busy || paused || walkTo != null) return; stop = 'vested'; take(item('vest'), function () { goTo(AT_SHELF, function () { stop = 'muffs'; chooseMuffs(); }); }); }
   function putBack(it) { it.on = 0; worn[it.slot] = 0; dress(); show(it.el, !it.inLocker || lockerOpen); it.px = me.x; it.py = FLOOR - CHh * 0.55; place(it); fly(it, it.x, it.y, 0.5); }
 
   // ---------- small timeline helpers run by the frame loop ----------
@@ -332,7 +353,7 @@
       '<div class="rules">' + T.rules.map(function (r) { return '<div class="rule"><i style="background-image:url(' + r[0] + ')"></i>' + r[1] + '</div>'; }).join('') + '</div>' +
       '<button class="go">' + (replay ? 'Got it' : T.go) + '</button><div class="small">' + T.how + '</div>');
     typing = { lines: [[P.querySelector('h2'), T.call[0].replace('{name}', name)], [P.querySelector('p'), T.call[1]]], li: 0, n: 0, rule: 0, t: 0 };
-    P.querySelector('.go').addEventListener('click', function () { closePanel(); if (!started) { started = true; $('recall').style.display = 'block'; me.hop = 0; } });
+    P.querySelector('.go').addEventListener('click', function () { closePanel(); if (!started) { started = true; $('recall').style.display = 'block'; me.hop = 0; after(0.9, route); } });
   }
   function typeTick(dt) {
     if (!typing) return; var ty = typing;
@@ -354,30 +375,21 @@
     var P = $('panel'), good = ITEMS.filter(function (x) { return x.id === 'muffs'; })[0], bad = ITEMS.filter(function (x) { return x.id === 'muffsBad'; })[0], btn = P.querySelector('[data-id="' + id + '"]');
     if (!btn || btn.classList.contains('out')) return;
     if (id === 'muffsBad') { mistakes++; bad.out = 1; show(bad.el, false); btn.classList.add('out'); P.querySelector('p').textContent = T.muffsNo; P.className = ''; void P.offsetWidth; P.className = 'no'; me.shake = 0.9; }
-    else { btn.classList.add('yes'); P.querySelector('p').textContent = T.muffsYes; busy = true; after(1.3, function () { closePanel(); take(good); }); }
+    else { btn.classList.add('yes'); P.querySelector('p').textContent = T.muffsYes; busy = true; after(1.3, function () { closePanel(); take(good, function () { stop = 'scan'; goTo(AT_SCAN, startScan); }); }); }
   }
   // tips: after a few idle seconds, a bubble points at the next thing to touch
   var tip = add('mid', '', 0, 0); tip.id = 'tip';
   function tipAt(x, y, text) { tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.textContent = text; tip.style.display = 'block'; }
   function tips(dt) {
-    idle += dt; var need = null;
-    if (!started || paused || busy || done || walkTo != null || scan) { tip.style.display = 'none'; if (walkTo != null || busy) idle = 0; return; }
-    if (!lockerOpen && idle > 3.5) return tipAt(218, 300, T.tipLocker);
-    ['boots', 'vest', 'muffs'].forEach(function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (!need && !worn[it.slot]) need = it; });
-    if (need && idle > 7 && lockerOpen) return tipAt(need.x, need.y - need.h / 2 - 16, T.tipTake);
-    if (!need && idle > 2.5) return tipAt(SCX + 235, 150, T.tipScan);
+    idle += dt;
+    if (stop === 'vest' && !paused && !busy && walkTo == null && idle > 1.2) { var v = item('vest'); return tipAt(v.x, v.y - v.h / 2 - 16, T.tipVest); }
     tip.style.display = 'none';
   }
   function nextLine() { if ($('panel').querySelector('.go')) $('panel').querySelector('.go').click(); }
   function openLocker() { if (lockerOpen) return; lockerOpen = true; locker.classList.remove('calling'); show(locker, false); show(lockerOpenArt, true); ITEMS.forEach(function (it) { if (it.inLocker && !it.on) show(it.el, true); }); idle = 0; }
-  locker.addEventListener('pointerdown', function (e) { if (!started || paused || busy || done || lockerOpen) return; idle = 0; e.stopPropagation(); goTo(AT_LOCKER, openLocker); });
+
   function goTo(x, fn) { walkTo = Math.max(120, Math.min(AT_SCAN, x)); arrive = fn || null; }
-  stage.addEventListener('pointerdown', function (e) {
-    if (busy || done || paused || !started || e.target.closest('#result')) return;
-    idle = 0;
-    var sx = (e.clientX - offX) / scale, wx = (sx - (me.x - cam)) / zoom + me.x;
-    if (wx > SCX - 40) goTo(AT_SCAN, startScan); else goTo(wx);
-  });
+  stage.addEventListener('pointerdown', function () { idle = 0; });
   addEventListener('pointermove', function (e) { var sx = (e.clientX - offX) / scale, wx = (sx - (me.x - cam)) / zoom + me.x; me.lookTo = Math.max(-1, Math.min(1, (wx - me.x) / 500)); });
 
   // ---------- the scanner at the ramp door ----------
@@ -439,7 +451,7 @@
     for (i = later.length - 1; i >= 0; i--) { later[i].t -= dt; if (later[i].t <= 0) { var fn = later[i].fn; later.splice(i, 1); fn(); } }
     if (radioT > 0) { radioT -= dt; if (radioT <= 0) $('radio').style.opacity = 0; }
     typeTick(dt); tips(dt);
-    if (started && !done && !paused) { time = Math.max(0, time - dt); if (time <= 0 && !lateSaid) { lateSaid = true; lead(T.late, 4); } }
+    if (started && !done && stop) { time = Math.max(0, time - dt); if (time <= 0 && !lateSaid) { lateSaid = true; lead(T.late, 4); } }
     var s = Math.ceil(time); $('timer').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); $('timer').classList.toggle('late', time <= 10);
   }
   var frozen = qs.has('freeze'), last = performance.now();
@@ -449,11 +461,11 @@
   dress(); hint('');
   if (withFilm) film(who, intro); else intro();
   // jump to a moment: ?x=1500  ?worn=vest,boots,muffs,radio  ?who=eva  ?freeze
-  if (qs.has('skip')) { nextLine(); goTo(AT_LOCKER, openLocker); }
+  if (qs.has('skip')) { started = true; closePanel(); if (!qs.get('x')) route(); }
   if (qs.get('x')) { me.x = +qs.get('x'); cam = Math.max(0, Math.min(WORLD - W, me.x - W * 0.45)); }
   (qs.get('worn') || '').split(',').forEach(function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (it) { it.on = 1; show(it.el, false); worn[it.slot] = it.val || 1; } }); dress();
   step(0.02); requestAnimationFrame(frame);
-  window.__game = { step: step, me: me, items: ITEMS, worn: worn, tap: nextLine, pickMuffs: pickMuffs, panelText: function () { return $('dim').style.display === 'block' ? $('panel').innerText : ''; }, tipText: function () { return tip.style.display === 'block' ? tip.textContent : ''; }, openLocker: function () { goTo(AT_LOCKER, openLocker); }, goTo: function (x) { goTo(x); }, take: function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; goTo(it.at, function () { if (it.slot === 'hear') chooseMuffs(); else take(it); }); }, scan: function () { goTo(AT_SCAN, startScan); }, state: function () { return { x: Math.round(me.x), cam: Math.round(cam), zoom: +zoom.toFixed(2), busy: busy, done: done, time: +time.toFixed(1), tries: tries }; } };
+  window.__game = { step: step, me: me, items: ITEMS, worn: worn, tap: nextLine, pickMuffs: pickMuffs, pickLocker: pickLocker, tapVest: tapVest, stop: function () { return stop; }, panelText: function () { return $('dim').style.display === 'block' ? $('panel').innerText : ''; }, tipText: function () { return tip.style.display === 'block' ? tip.textContent : ''; }, openLocker: function () { goTo(AT_LOCKER, openLocker); }, goTo: function (x) { goTo(x); }, take: function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; goTo(it.at, function () { if (it.slot === 'hear') chooseMuffs(); else take(it); }); }, scan: function () { goTo(AT_SCAN, startScan); }, state: function () { return { x: Math.round(me.x), cam: Math.round(cam), zoom: +zoom.toFixed(2), busy: busy, done: done, time: +time.toFixed(1), tries: tries }; } };
   }
 })();
 </script>
