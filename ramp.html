@@ -243,8 +243,9 @@
 
   function startGame(who, withFilm) {
   // ---------- the player's character ----------
-  var def = Rig.CHARS[who], CHh = 768, leaving = null;
+  var def = Rig.CHARS[who], CHh = 768, leaving = null, side = null;
   var me = Rig.makeChar(def, 660, FLOOR, def.h * 0.5 * (CHh / 1482 / 0.5), $('mid')), root = me.body.parentNode; root.style.zIndex = 5;
+  if (Rig.SIDES[who]) { side = Rig.makeSide(Rig.SIDES[who], 660, FLOOR, me.k, $('mid')); side.root.style.zIndex = 5; new Image().src = Rig.SIDES[who].img; }
   var q = me.q, o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
   function ph(part, cls, box) { var e = document.createElement('div'), p = o(part); e.className = cls; e.style.left = (box[0] - p[0]) * q + 'px'; e.style.top = (box[1] - p[1]) * q + 'px'; e.style.width = box[2] * q + 'px'; e.style.height = box[3] * q + 'px'; me.el[part].appendChild(e); return e; }
   // The same character without vest and boots is a second image with identical framing, so a piece of clothing goes on
@@ -283,7 +284,7 @@
     img('footL', worn.boots ? full : plain); img('footR', worn.boots ? full : plain);
     var pick = worn.cap ? (worn.hear === 'bad' ? 'capbad' : worn.hear ? 'capmuffs' : 'cap') : worn.hear ? 'muffs' : '';
     for (var k in heads) show(heads[k], k === pick);
-    show(badCup, !worn.cap && worn.hear === 'bad'); me.el.head.style.visibility = pick ? 'hidden' : 'visible';
+    show(badCup, !worn.cap && worn.hear === 'bad'); me.el.head.style.visibility = pick ? 'hidden' : '';
     show(wShades, worn.shades); show(hipRadio, true);
   }
 
@@ -417,6 +418,9 @@
     }
     me.walk = (me.walk || 0) + ((moving ? 1 : 0) - (me.walk || 0)) * Math.min(1, dt * 10); if (me.walk < 0.01) me.walk = 0; if (moving) me.walkDir = moving;
     root.style.left = me.x + 'px';
+    // while he walks in plain clothes, the side-view figure takes over and does the walking
+    var useSide = side && moving && !worn.vest && !worn.boots && !worn.cap && !worn.hear && !worn.shades;
+    if (side) { if (useSide) { side.phase += stepLen / side.step * Math.PI; side.dir = moving; side.root.style.left = me.x + 'px'; side.pose(); } side.show(useSide); root.style.visibility = useSide ? 'hidden' : 'visible'; }
     if (leaving) { var lp = Math.max(0, Math.min(1, (me.x - leaving.x0) / (1300 + GAP - leaving.x0))); me.k = leaving.k0 * (1 - 0.24 * lp); root.style.top = (FLOOR - 185 * lp) + 'px'; }
     Rig.tick(me, dt); gear.style.transform = me.el.head.style.transform;
     // camera: follow the character, push in a little when he stands still or is being scanned

@@ -164,5 +164,53 @@
     var s = 1 - up / 220; c.shadow.style.transform = 'scale(' + c.k * s + ')'; c.shadow.style.opacity = 0.55 + 0.45 * s;
   }
 
-  window.Rig = { CHARS: CHARS, makeChar: makeChar, tick: tick, cut: cut };
+  // ---------- side view, for walking ----------
+  // One profile picture caught mid-stride is cut into head, torso, two arms and two legs. The legs swing from the hip like a
+  // pair of compasses, the body rises as each leg passes under it, and the arms swing against the legs. How far the cycle
+  // has turned is driven by how far the character has actually moved, so the feet do not slide on the floor.
+  var SIDES = {
+    bob: {
+      img: 'bob_side.webp', w: 1024, h: 1536, hip: [470, 850], floor: 1438, legRest: [34, -32], armRest: [33.5, -46.5], swing: 19, armSwing: 24, leg: 630, rise: 62,
+      parts: {
+        farArm:  [[[560,470],[640,500],[700,610],[870,690],[925,740],[925,835],[830,835],[770,790],[680,715],[580,640],[560,580]], [575,500]],
+        legA:    [[[378,800],[470,800],[470,932],[455,945],[300,1210],[225,1330],[280,1390],[280,1445],[70,1445],[70,1285],[105,1275],[158,1200],[262,1040],[318,960],[365,880]], [470,850]],
+        legB:    [[[470,800],[565,800],[600,880],[632,940],[690,1040],[765,1200],[815,1295],[950,1295],[950,1445],[725,1445],[725,1380],[640,1230],[575,1105],[498,985],[470,932]], [470,850]],
+        head:    [[[255,55],[640,55],[640,345],[580,400],[455,400],[432,335],[255,335]], [495,375]],
+        torso:   [[[430,348],[575,385],[600,470],[600,560],[580,600],[572,700],[566,805],[376,805],[378,760],[398,690],[402,600],[398,470]], [470,850]],
+        nearArm: [[[325,395],[505,395],[505,585],[400,600],[352,625],[292,705],[238,785],[240,905],[100,915],[100,800],[150,775],[212,695],[258,615],[305,555]], [440,450]]
+      }
+    }
+  };
+  function makeSide(spec, x, y, k, parent) {
+    var q = 0.5, root = document.createElement('div'), body = document.createElement('div'), rig = document.createElement('div'), upper = document.createElement('div'), sh = document.createElement('div'), el = {};
+    root.className = 'char'; root.style.left = x + 'px'; root.style.top = y + 'px'; root.style.display = 'none';
+    sh.className = 'shadow'; body.className = 'body'; rig.className = 'rig'; upper.className = 'rig';
+    rig.style.left = -spec.hip[0] * q + 'px'; rig.style.top = -spec.floor * q + 'px';
+    upper.style.transformOrigin = spec.hip[0] * q + 'px ' + spec.hip[1] * q + 'px';
+    ['farArm', 'legA', 'legB', 'head', 'torso', 'nearArm'].forEach(function (n) {
+      var e = document.createElement('div'), P = spec.parts[n]; e.className = 'part'; e.style.backgroundImage = 'url(' + spec.img + ')';
+      cut(e, P[0], P[1], q, spec.w, spec.h); el[n] = e; (n === 'legA' || n === 'legB' ? rig : upper).appendChild(e);
+    });
+    rig.insertBefore(upper, rig.firstChild); rig.insertBefore(el.farArm, upper); upper.appendChild(el.head); upper.appendChild(el.torso); upper.appendChild(el.nearArm);
+    rig.appendChild(upper);                                  // back to front: far arm, legs, then head, torso and near arm
+    body.appendChild(rig); root.appendChild(sh); root.appendChild(body); parent.appendChild(root);
+    var R = Math.PI / 180, L = spec.leg, half = (spec.legRest[0] - spec.legRest[1]) / 2 * R;
+    var S = { root: root, el: el, k: k, phase: 0, dir: 1, step: 2 * L * Math.sin(spec.swing * R) * q * k,
+      show: function (on) { root.style.display = on ? 'block' : 'none'; },
+      pose: function () {
+        var p = S.phase, c = Math.cos(p), sn = Math.sin(p), a1 = spec.swing * c, a2 = -a1, l1 = Math.max(0, sn), l2 = Math.max(0, -sn);
+        var rise = spec.rise * (Math.cos(a1 * R) - Math.cos(half)) / (1 - Math.cos(half)) * q;   // how far the hips come up as the legs close
+        el.legA.style.transform = 'translateY(' + -rise + 'px) rotate(' + (a1 - spec.legRest[0]) + 'deg) scaleY(' + (1 - 0.09 * l1) + ')';
+        el.legB.style.transform = 'translateY(' + -rise + 'px) rotate(' + (a2 - spec.legRest[1]) + 'deg) scaleY(' + (1 - 0.09 * l2) + ')';
+        upper.style.transform = 'translateY(' + -rise + 'px) rotate(' + (2.5 + 1.2 * Math.sin(2 * p)) + 'deg)';
+        el.farArm.style.transform = 'translateY(' + -rise + 'px) rotate(' + (-spec.armSwing * c - spec.armRest[1]) + 'deg)';
+        el.nearArm.style.transform = 'rotate(' + (spec.armSwing * c - spec.armRest[0]) + 'deg)';
+        el.head.style.transform = 'rotate(' + (-2 - 1.5 * Math.sin(2 * p)) + 'deg)';
+        body.style.transform = 'scale(' + S.k * S.dir + ',' + S.k + ')';
+        sh.style.transform = 'scale(' + S.k * 1.25 + ',' + S.k + ')';
+      } };
+    S.pose(); return S;
+  }
+
+  window.Rig = { CHARS: CHARS, SIDES: SIDES, makeChar: makeChar, makeSide: makeSide, tick: tick, cut: cut };
 })();
