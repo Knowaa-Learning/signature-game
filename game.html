@@ -155,8 +155,8 @@
     var cards = ['bob', 'eva'].map(function (id, i) {
       var d = Rig.CHARS[id], c = Rig.makeChar(d, 500 + i * 536, 900, d.h * 0.5 * (640 / 1482 / 0.5), $('pick'));
       var hit = document.createElement('button'); hit.className = 'pickHit'; hit.style.left = (500 + i * 536 - 200) + 'px'; hit.setAttribute('aria-label', id === 'eva' ? 'Sally' : 'Bob'); $('pick').appendChild(hit);
-      hit.addEventListener('pointerenter', function () { c.lookTo = 0; if (c.hop < 0) c.hop = 0; });
-      hit.addEventListener('click', function () { if (pickLoop === 'done') return; c.hop = 0; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id, true); }); }, 450); });
+      hit.addEventListener('pointerenter', function () { c.lookTo = 0; });
+      hit.addEventListener('click', function () { if (pickLoop === 'done') return; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id, true); }); }, 150); });
       return c;
     });
     cards[0].lookTo = 0.5; cards[1].lookTo = -0.5;
