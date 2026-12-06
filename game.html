@@ -209,12 +209,13 @@
   var fadeEl = $('fade');
   function fadeThrough(fn) { fadeEl.style.pointerEvents = 'auto'; fadeEl.style.opacity = 1; setTimeout(function () { fn(); setTimeout(function () { fadeEl.style.opacity = 0; fadeEl.style.pointerEvents = 'none'; }, 120); }, 520); }
   // the film that opens the scene. It fades in from black and out to black, so it reads as a cut-scene of the game.
-  function film(src, done) {
+  function film(src, done, cut) {      // cut: no fade in, the picture simply cuts to the film once it is playing
     var v = $('filmVideo'), over = false, watch = null;
     if (!src) return done();                                         // no film for this character yet
     function reveal() { clearInterval(watch); $('film').style.display = 'none'; done(); setTimeout(function () { fadeEl.style.transition = ''; fadeEl.style.opacity = 0; fadeEl.style.pointerEvents = 'none'; }, 150); }
     function skip() { if (over) return; over = true; fadeThrough(function () { v.pause(); clearInterval(watch); $('film').style.display = 'none'; done(); }); }
-    $('film').style.display = 'block'; v.src = src; v.onerror = skip; $('filmSkip').onclick = skip;
+    if (v.getAttribute('src') !== src) v.src = src; v.onerror = skip; $('filmSkip').onclick = skip;
+    if (cut) { v.currentTime = 0; v.onplaying = function () { v.onplaying = null; $('film').style.display = 'block'; }; } else $('film').style.display = 'block';
     // the picture fades to black over the film's last second while its sound plays on to the end
     watch = setInterval(function () { if (!over && v.duration && v.duration - v.currentTime <= 1) { over = true; fadeEl.style.transition = 'opacity 1s'; fadeEl.style.pointerEvents = 'auto'; fadeEl.style.opacity = 1; } }, 40);
     v.onended = function () { if (!over) { over = true; fadeEl.style.opacity = 1; } reveal(); };
@@ -367,8 +368,9 @@
       after(1.5, function () { near.className = 'on ask'; nearOn = true; });
     }
     function doneSheet() {
-      var D = T.done, S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_letsgo.webp', D.go), 'clay2 narrow');
-      S.querySelector('.go').addEventListener('click', function () { close(function () { fadeThrough(function () { $('steps').style.display = 'none'; film({ bob: 'outro_bob.mp4' }[who], nextScene); }); }); });
+      var D = T.done, OUT = { bob: 'outro_bob.mp4' }[who]; if (OUT) { $('filmVideo').src = OUT; $('filmVideo').load(); }      // have the film ready, so the cut to it is instant
+      var S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_letsgo.webp', D.go), 'clay2 narrow');
+      S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'none'; film(OUT, nextScene, true); }); });
     }
     function nextScene() {         // PLACEHOLDER: the assignment on the ramp is built from here
       var N = T.next, S = sheet('<h2>' + N.title + '</h2><p>' + N.text + '</p>' + clayGo('b_again.webp', N.go), 'clay2 narrow');
