@@ -11,6 +11,8 @@
   #wrap { position: fixed; inset: 0; overflow: hidden; direction: ltr; touch-action: none; user-select: none; -webkit-user-select: none; }
   #stage { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; overflow: hidden; background: #d9bcab;
     font-family: Inter, "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif; color: #14284b; }
+  /* the camera: the room and the character sit inside it, so it can push in on a part of the scene */
+  #cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; transition: transform 1s cubic-bezier(.45,0,.2,1); }
   #room, #people { position: absolute; left: 0; top: 0; width: 0; height: 0; }
   #room > *, #people > * { position: absolute; }
   #room .pic { left: 0; top: 0; width: 1536px; height: 1024px; background: url(breakroom.webp) center / 100% 100% no-repeat; }
@@ -83,8 +85,10 @@
 </head>
 <body>
 <div id="wrap"><div id="stage">
-  <div id="room"><div class="pic"></div></div>
-  <div id="people"></div>
+  <div id="cam">
+    <div id="room"><div class="pic"></div></div>
+    <div id="people"></div>
+  </div>
   <div id="steps"><b></b><b></b><b></b><span></span></div>
   <div id="veil"><div id="sheet"></div></div>
   <!-- PLACEHOLDER title screen: logo, key image and Start -->
@@ -212,7 +216,7 @@
     var open = false, later = [];
     function after(sec, fn) { later.push({ t: sec, fn: fn }); }
     function sheet(html) { open = true; $('sheet').innerHTML = html; show($('veil'), true); $('sheet').style.animation = 'none'; void $('sheet').offsetWidth; $('sheet').style.animation = ''; return $('sheet'); }
-    function close(fn) { open = false; show($('veil'), false); if (fn) fn(); }
+    function close(fn) { if (!open) return; open = false; show($('veil'), false); if (fn) fn(); }   // a double click must not run the next step twice
     function head(e, cls) { return '<div class="eyebrow ' + (cls || '') + '">' + e + '</div>'; }
     function wear(slot, art) { worn[slot] = 1; if (art) art.classList.add('gone'); dress(); me.hop = 0; after(0.9, next); }
     function optsHtml(list) { return '<div class="opts">' + list.map(function (it) { return '<button class="opt" data-id="' + it.id + '"><i style="background-image:url(' + it.art + ')"></i>' + it.name + '<small></small></button>'; }).join('') + '</div>'; }
@@ -222,7 +226,12 @@
       var S = sheet('<div class="cols"><div class="hero" style="' + bg + '"></div><div class="txt">' + head(L.goodEyebrow, 'good') + '<h2>' + L.goodTitle + '</h2><p>' + L.goodText + '</p><div class="foot"><button class="go">' + L.goodGo + '</button></div></div></div>');
       S.querySelector('.go').addEventListener('click', function () { close(fn); });
     }
-    function lockerSheet() {
+    // Tapping the locker opens it and the camera moves in to a closer frame: the open locker on the left, the character beside it.
+    // What happens inside this frame is being redesigned; the earlier item choice is kept below as lockerChoice().
+    var CLOSE = { x: 0, y: 72, zoom: 1.48 };
+    function frameOn(f) { $('cam').style.transform = f ? 'scale(' + f.zoom + ') translate(' + -f.x + 'px,' + -f.y + 'px)' : ''; }
+    function lockerSheet() { lockerOpen.style.opacity = 1; frameOn(CLOSE); }
+    function lockerChoice() {
       lockerOpen.style.opacity = 1;
       after(0.45, function () {
         var L = T.locker, S = sheet(head(L.eyebrow) + '<h2>' + L.title + '</h2><p>' + L.text + '</p>' + optsHtml(LOCKER) + '<div class="foot"><button class="go" disabled>' + L.go + '</button></div>'), go = S.querySelector('.go');
@@ -234,7 +243,7 @@
             if (sel && !it.need) { bad++; b.classList.remove('sel'); b.classList.add('no'); b.querySelector('small').textContent = T.notNeeded; }
             if (!sel && it.need) missed++; });
           if (bad || missed) { go.disabled = !S.querySelector('.opt.sel'); S.querySelector('.eyebrow').className = 'eyebrow bad'; S.querySelector('.eyebrow').textContent = T.tryAgain; S.querySelector('p').textContent = bad ? L.wrong : L.missing; me.shake = 0.9; return; }
-          good(L, ['g_vest.webp', 's_boots.webp'], function () { lockerOpen.style.opacity = 0; worn.vest = 1; wear('boots'); });
+          good(L, ['g_vest.webp', 's_boots.webp'], function () { lockerOpen.style.opacity = 0; frameOn(null); worn.vest = 1; wear('boots'); });
         });
       });
     }
