@@ -182,9 +182,9 @@
     notNeeded: 'Not needed', damaged: 'Damaged', tryAgain: 'Try again'
   };
   // what can be chosen from the locker. need: 1 = required on the ramp.
-  // r: where the item sits in the locker picture (locker2.webp, 964 x 1632). h: the part of the locker shown empty once it is taken, if larger. art: the item as it looks out of the locker. spot: its own place on the kit board.
-  var LOCKER = [ { id: 'cap', name: 'Cap', art: 'g_cap.webp', spot: [1085, 236, 185, 150], r: [185, 335, 410, 520] }, { id: 'hat', name: 'Hard hat', art: 'g_hat.webp', spot: [1290, 236, 185, 150], r: [475, 315, 730, 495] }, { id: 'glasses', name: 'Safety glasses', art: 'g_glasses.webp', spot: [1172, 392, 216, 112], r: [478, 528, 730, 640] },
-    { id: 'vest', name: 'High-visibility vest', art: 'g_vest.webp', spot: [1080, 504, 200, 240], r: [165, 610, 475, 1105], h: [165, 610, 475, 1200], need: 1 }, { id: 'boots', name: 'Safety boots', art: 'g_boots.webp', spot: [1294, 566, 184, 178], r: [175, 1195, 435, 1435], h: [165, 1185, 475, 1475], need: 1 } ];
+  // r: where the item sits in the locker picture (locker2.webp, 964 x 1632). h: the part of the locker shown empty once it is taken, if larger. art: the item as it looks out of the locker. size: how large it lies on the kit board.
+  var LOCKER = [ { id: 'cap', name: 'Cap', art: 'g_cap.webp', size: [185, 140], r: [185, 335, 410, 520] }, { id: 'hat', name: 'Hard hat', art: 'g_hat.webp', size: [185, 140], r: [475, 315, 730, 495] }, { id: 'glasses', name: 'Safety glasses', art: 'g_glasses.webp', size: [190, 104], r: [478, 528, 730, 640] },
+    { id: 'vest', name: 'High-visibility vest', art: 'g_vest.webp', size: [190, 215], r: [165, 610, 475, 1105], h: [165, 610, 475, 1200], need: 1 }, { id: 'boots', name: 'Safety boots', art: 'g_boots.webp', size: [184, 165], r: [175, 1195, 435, 1435], h: [165, 1185, 475, 1475], need: 1 } ];
   var PAIRS = [ { id: 'bad', name: 'Pair A', art: 's_muffsbad.webp' }, { id: 'good', name: 'Pair B', art: 's_muffs.webp', need: 1 } ];
 
   // ---------- before the game: title, choose your character, a short film ----------
@@ -286,7 +286,11 @@
         function say(bad, text) { kitEye.textContent = bad ? T.tryAgain : L.eyebrow; kitText.className = bad ? 'bad' : ''; kitText.textContent = text || L.text; }
     function place(e, r) { e.style.left = r[0] + 'px'; e.style.top = r[1] + 'px'; e.style.width = r[2] + 'px'; e.style.height = r[3] + 'px'; }
     function onScreen(b) { return [(b[0] - CLOSE.x) * CLOSE.zoom, (b[1] - CLOSE.y) * CLOSE.zoom, b[2] * CLOSE.zoom, b[3] * CLOSE.zoom]; }
-    function layout() { taken.forEach(function (it) { place(it.card, it.spot); it.card.classList.add('in'); }); kitGo.disabled = !taken.length || busy; }
+    function layout() {          // in the order they were picked: the first lands top left, each next one goes under the shorter of the two columns
+      var cols = [234, 234];
+      taken.forEach(function (it) { var c = cols[0] <= cols[1] ? 0 : 1, w = it.size[0], h = it.size[1]; place(it.card, [(c ? 1288 : 1082) + (190 - w) / 2, cols[c], w, h]); cols[c] += h + 8; it.card.classList.add('in'); });
+      kitGo.disabled = !taken.length || busy;
+    }
     LOCKER.forEach(function (it) {
       var r = it.r; it.box = [LX + r[0] * LS, LY + r[1] * LS, (r[2] - r[0]) * LS, (r[3] - r[1]) * LS]; new Image().src = 'i_' + it.id + '.webp'; new Image().src = it.art; var hr = it.h || r;
       it.hole = add('room', 'art hole', LX + hr[0] * LS, LY + hr[1] * LS, (hr[2] - hr[0]) * LS, (hr[3] - hr[1]) * LS, 'e_' + it.id + '.webp'); it.hole.style.opacity = 0;
