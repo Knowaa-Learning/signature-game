@@ -121,11 +121,10 @@
   var T = {
     steps: 'of 3 on',
     brief: { eyebrow: 'Shift lead on the radio', title: '\u201c{name}, the jet is on final. We need you out on the ramp.\u201d', text: 'Pick up the gear you need before you head out to the field. Hurry up, they are waiting for you.', go: 'Gear up' },
-    tapVest: 'Tap the vest', tapLocker: 'Tap your locker', tapMuffs: 'Tap the ear defenders',
-    vest: { eyebrow: 'Correct', title: 'High-visibility vest', text: 'It makes you easy to see for pilots, drivers and the rest of the crew. It goes on every time you step onto the ramp.', go: 'Put it on' },
+    tapLocker: 'Tap your locker', tapMuffs: 'Tap the ear defenders',
     locker: { eyebrow: 'Your locker', title: 'What do you take for the ramp?', text: 'Select only what the job requires, then confirm.', go: 'Confirm',
       wrong: 'Not quite. Take only what the ramp requires.', missing: 'Something you need is still in the locker.',
-      goodEyebrow: 'Good job', goodTitle: 'Safety boots', goodText: 'They protect your feet from impact and give you grip on the ramp. Everything else stays in the locker.', goodGo: 'Put them on' },
+      goodEyebrow: 'Good job', goodTitle: 'Vest and safety boots', goodText: 'The vest makes you easy to see for pilots, drivers and the crew. The boots protect your feet and give you grip. Everything else stays in the locker.', goodGo: 'Put them on' },
     muffs: { eyebrow: 'Hearing protection', title: 'Which pair do you take?', text: 'Two pairs are on the shelf. Look closely before you choose.',
       wrong: 'This pair has a cracked cup and a split cushion, so it cannot seal. It goes out of service. Choose again.',
       goodEyebrow: 'Good job', goodTitle: 'Ear defenders', goodText: 'Always check hearing protection for damage before you wear it. A sound pair protects you around running engines.', goodGo: 'Put them on' },
@@ -133,7 +132,7 @@
     notNeeded: 'Not needed', damaged: 'Damaged', tryAgain: 'Try again'
   };
   // what can be chosen from the locker. need: 1 = required on the ramp.
-  var LOCKER = [ { id: 'cap', name: 'Cap', art: 's_cap.webp' }, { id: 'boots', name: 'Safety boots', art: 's_boots.webp', need: 1 }, { id: 'shades', name: 'Sunglasses', art: 's_shades.webp' } ];
+  var LOCKER = [ { id: 'cap', name: 'Cap', art: 's_cap.webp' }, { id: 'vest', name: 'High-visibility vest', art: 'g_vest.webp', need: 1 }, { id: 'shades', name: 'Sunglasses', art: 's_shades.webp' }, { id: 'boots', name: 'Safety boots', art: 's_boots.webp', need: 1 } ];
   var PAIRS = [ { id: 'bad', name: 'Pair A', art: 's_muffsbad.webp' }, { id: 'good', name: 'Pair B', art: 's_muffs.webp', need: 1 } ];
 
   // ---------- before the game: title, choose your character, a short film ----------
@@ -197,12 +196,11 @@
     }
 
     // what sits in the room, and where to tap
-    var vestArt = add('room', 'thing', 401, 217, 138, 229, 'g_vest.webp');
     var muffArt = { bad: add('room', 'thing', 815, 170, 76, 105, 's_muffsbad.webp'), good: add('room', 'thing', 944, 170, 71, 99, 's_muffs.webp') };
     var lockerOpen = add('room', 'art', 1, 32, 458, 749, 'lockers_open.webp'); lockerOpen.style.opacity = 0;
-    var spots = { vest: add('room', 'spot', 391, 200, 158, 256), locker: add('room', 'spot', 36, 32, 366, 750), muffs: add('room', 'spot', 795, 160, 250, 125) };
+    var spots = { locker: add('room', 'spot', 36, 32, 366, 750), muffs: add('room', 'spot', 795, 160, 250, 125) };
     var beacon = add('room', '', 0, 0); beacon.id = 'beacon'; beacon.innerHTML = '<i></i><span></span>';
-    var STEPS = [ { spot: 'vest', at: [470, 330], label: T.tapVest, open: vestSheet }, { spot: 'locker', at: [218, 420], label: T.tapLocker, open: lockerSheet }, { spot: 'muffs', at: [915, 222], label: T.tapMuffs, open: muffSheet, left: 1 } ], stepNo = -1;
+    var STEPS = [ { spot: 'locker', at: [218, 420], label: T.tapLocker, open: lockerSheet }, { spot: 'muffs', at: [915, 222], label: T.tapMuffs, open: muffSheet, left: 1 } ], stepNo = -1;
     function next() {
       stepNo++; for (var k in spots) spots[k].classList.remove('live');
       if (stepNo >= STEPS.length) { show(beacon, false); return after(1.4, doneSheet); }
@@ -219,12 +217,9 @@
     function wear(slot, art) { worn[slot] = 1; if (art) art.classList.add('gone'); dress(); me.hop = 0; after(0.9, next); }
     function optsHtml(list) { return '<div class="opts">' + list.map(function (it) { return '<button class="opt" data-id="' + it.id + '"><i style="background-image:url(' + it.art + ')"></i>' + it.name + '<small></small></button>'; }).join('') + '</div>'; }
 
-    function vestSheet() {
-      var S = sheet('<div class="cols"><div class="hero" style="background-image:url(g_vest.webp)"></div><div class="txt">' + head(T.vest.eyebrow, 'good') + '<h2>' + T.vest.title + '</h2><p>' + T.vest.text + '</p><div class="foot"><button class="go">' + T.vest.go + '</button></div></div></div>');
-      S.querySelector('.go').addEventListener('click', function () { close(function () { wear('vest', vestArt); }); });
-    }
     function good(L, art, fn) {       // the same closing panel for a correct choice: what it is, why it matters, put it on
-      var S = sheet('<div class="cols"><div class="hero" style="background-image:url(' + art + ')"></div><div class="txt">' + head(L.goodEyebrow, 'good') + '<h2>' + L.goodTitle + '</h2><p>' + L.goodText + '</p><div class="foot"><button class="go">' + L.goodGo + '</button></div></div></div>');
+      var pics = [].concat(art), bg = pics.length > 1 ? 'background:url(' + pics[0] + ') 16% 42% / 44% no-repeat, url(' + pics[1] + ') 88% 70% / 44% no-repeat, #f3f5f8' : 'background-image:url(' + pics[0] + ')';
+      var S = sheet('<div class="cols"><div class="hero" style="' + bg + '"></div><div class="txt">' + head(L.goodEyebrow, 'good') + '<h2>' + L.goodTitle + '</h2><p>' + L.goodText + '</p><div class="foot"><button class="go">' + L.goodGo + '</button></div></div></div>');
       S.querySelector('.go').addEventListener('click', function () { close(fn); });
     }
     function lockerSheet() {
@@ -239,7 +234,7 @@
             if (sel && !it.need) { bad++; b.classList.remove('sel'); b.classList.add('no'); b.querySelector('small').textContent = T.notNeeded; }
             if (!sel && it.need) missed++; });
           if (bad || missed) { go.disabled = !S.querySelector('.opt.sel'); S.querySelector('.eyebrow').className = 'eyebrow bad'; S.querySelector('.eyebrow').textContent = T.tryAgain; S.querySelector('p').textContent = bad ? L.wrong : L.missing; me.shake = 0.9; return; }
-          good(L, 's_boots.webp', function () { lockerOpen.style.opacity = 0; wear('boots'); });
+          good(L, ['g_vest.webp', 's_boots.webp'], function () { lockerOpen.style.opacity = 0; worn.vest = 1; wear('boots'); });
         });
       });
     }
@@ -274,7 +269,7 @@
     }
     dress(); step(0.02); requestAnimationFrame(frame);
     if (withFilm) film(who, begin); else begin();
-    window.__game = { step: step, me: me, worn: worn, tap: function (k) { spots[k].click(); }, click: function (sel) { var e = $('sheet').querySelector(sel); if (e) e.click(); return !!e; },
+    window.__game = { step: step, me: me, worn: worn, tap: function (k) { if (spots[k]) spots[k].click(); }, click: function (sel) { var e = $('sheet').querySelector(sel); if (e) e.click(); return !!e; },
       sheet: function () { return open ? $('sheet').innerText : ''; }, beacon: function () { return beacon.style.display === 'block' ? beacon.querySelector('span').textContent : ''; } };
   }
 })();
