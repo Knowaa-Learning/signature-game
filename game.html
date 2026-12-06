@@ -13,6 +13,7 @@
     font-family: Inter, "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif; color: #14284b; }
   /* the camera: the room and the character sit inside it, so it can push in on a part of the scene */
   .cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; transition: transform 1s cubic-bezier(.45,0,.2,1); }
+  #cam2 { pointer-events: none; }   /* the character layer sits over the room and must let taps through */
   #room, #people { position: absolute; left: 0; top: 0; width: 0; height: 0; }
   #room > *, #people > * { position: absolute; }
   #room .pic { left: 0; top: 0; width: 1536px; height: 1024px; background: url(breakroom.webp) center / 100% 100% no-repeat; }
@@ -34,8 +35,8 @@
   #panel, #kit { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; pointer-events: none; transform: translateX(760px); transition: transform .7s cubic-bezier(.2,.8,.2,1) .2s; }
   #stage.kit #panel, #stage.kit #kit { transform: none; }
   #panel b, #panel i { position: absolute; inset: 0; }
-  #panel b { background: rgba(255,255,255,.4); clip-path: polygon(915px 0, 1536px 0, 1536px 1024px, 815px 1024px); }
-  #panel i { background: rgba(255,255,255,.96); clip-path: polygon(945px 0, 1536px 0, 1536px 1024px, 845px 1024px); }
+  #panel b { background: rgba(255,255,255,.3); clip-path: polygon(915px 0, 1536px 0, 1536px 1024px, 815px 1024px); }
+  #panel i { background: rgba(255,255,255,.85); clip-path: polygon(945px 0, 1536px 0, 1536px 1024px, 845px 1024px); }
   #kit { z-index: 15; }
   #kit .eyebrow { position: absolute; left: 1218px; top: 66px; width: 290px; font-weight: 700; font-size: 14px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: #5b6b86; }
   #kit .eyebrow.bad { color: #d92d20; }
