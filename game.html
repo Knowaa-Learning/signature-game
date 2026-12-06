@@ -267,7 +267,7 @@
 
     // what sits in the room, and where to tap
     var NEAR = { x: 508.5, y: 43, zoom: 2.518 };          // the frame of the close picture of the shelf, measured so its shelf lies exactly on the room's
-    var shelfArt = add('room', 'art hole', NEAR.x + 660 / NEAR.zoom, NEAR.y + 192 / NEAR.zoom, 760 / NEAR.zoom, 666 / NEAR.zoom, 'shelf_near.webp'); shelfArt.style.transition = 'opacity .7s';
+    var shelfArt = add('room', 'art hole', 760, 110, 330, 325, 'shelf_near.webp');   // the room's own shelf painted out, with the shelf of the close picture in its place shelfArt.style.transition = 'opacity .7s';
     var LX = -5, LY = 2, LS = 0.5, lockerOpen = add('room', 'art', LX, LY, 964 * LS, 1632 * LS, 'locker2.webp'); lockerOpen.style.opacity = 0;
     var spots = { locker: add('room', 'spot', 36, 32, 366, 750), muffs: add('room', 'spot', 795, 160, 250, 125) };
     var beacon = add('room', '', 0, 0); beacon.id = 'beacon'; beacon.innerHTML = '<i></i><span></span>';
