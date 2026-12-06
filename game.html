@@ -31,29 +31,31 @@
   #beacon span { position: absolute; left: 30px; top: -21px; padding: 10px 18px; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(16,24,40,.22); font-family: inherit; font-weight: 600; font-size: 20px; line-height: 1.1; white-space: nowrap; }
   #beacon.left span { left: auto; right: 30px; }
 
-  /* the kit: a white area slides in beside the character; what is taken from the locker lands here */
-  #panel, #kit { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; pointer-events: none; transform: translateX(760px); transition: transform .7s cubic-bezier(.2,.8,.2,1) .2s; }
+  /* the kit: a clay board slides in beside the character; what is taken from the locker lands on it, large, each in its own place */
+  #panel, #kit { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; pointer-events: none; transform: translateX(620px); transition: transform .7s cubic-bezier(.2,.8,.2,1) .2s; }
   #stage.kit #panel, #stage.kit #kit { transform: none; }
-  #panel b, #panel i { position: absolute; inset: 0; }
-  #panel b { background: rgba(255,255,255,.3); clip-path: polygon(915px 0, 1536px 0, 1536px 1024px, 815px 1024px); }
-  #panel i { background: rgba(255,255,255,.85); clip-path: polygon(945px 0, 1536px 0, 1536px 1024px, 845px 1024px); }
+  #panel img { position: absolute; left: 1030px; top: 36px; width: 500px; height: 750px; }
   #kit { z-index: 15; }
-  #kit .eyebrow { position: absolute; left: 1218px; top: 66px; width: 290px; font-weight: 700; font-size: 14px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: #5b6b86; }
-  #kit .eyebrow.bad { color: #d92d20; }
-  #kit p { position: absolute; left: 1218px; top: 94px; width: 290px; margin: 0; font-size: 19px; line-height: 1.4; color: #44536e; }
-  #kit .go { position: absolute; left: 1218px; top: 906px; width: 288px; padding: 20px 0; border: 0; border-radius: 14px; background: #14284b; color: #fff; font-family: inherit; font-weight: 700; font-size: 22px; line-height: 1; cursor: pointer; pointer-events: auto; transition: background .15s, opacity .15s; }
-  #kit .go:hover { background: #1d3a6b; } #kit .go[disabled] { opacity: .25; cursor: default; }
+  #kit .eyebrow { display: none; }
+  #kit p { position: absolute; left: 1080px; top: 188px; width: 400px; margin: 0; text-align: center; font-weight: 600; font-size: 18px; line-height: 1.3; color: #5a4a3a; transition: color .2s; }
+  #kit p.bad { color: #c62f23; }
+  #kit .go { position: absolute; left: 1082px; top: 800px; width: 396px; height: 110px; padding: 0; border: 0; background: url(b_letsgo.webp) center / 100% 100% no-repeat; cursor: pointer; pointer-events: auto; transition: transform .15s, opacity .2s, filter .2s; }
+  #kit .go:hover { transform: translateY(-3px) scale(1.03); } #kit .go:active { transform: translateY(2px) scale(.98); }
+  #kit .go[disabled] { opacity: .4; filter: grayscale(.6); cursor: default; transform: none; }
   #fx { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 16; }
-  .card { position: absolute; box-sizing: border-box; padding: 0; border: 2px solid transparent; border-radius: 18px; background: rgba(243,245,248,0); cursor: pointer; font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1.2; color: #14284b;
-    transition: left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1), width .5s cubic-bezier(.3,.7,.2,1), height .5s cubic-bezier(.3,.7,.2,1), background .3s, border-color .2s, opacity .4s; }
+  .card { position: absolute; box-sizing: border-box; padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.15; color: #14284b;
+    transition: left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1), width .5s cubic-bezier(.3,.7,.2,1), height .5s cubic-bezier(.3,.7,.2,1), opacity .4s; }
+  .card.in { transition: left .6s cubic-bezier(.3,1.35,.45,1), top .6s cubic-bezier(.3,1.35,.45,1), width .6s cubic-bezier(.3,1.35,.45,1), height .6s cubic-bezier(.3,1.35,.45,1), opacity .4s; }
   .card i { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: center / contain no-repeat; transition: all .5s cubic-bezier(.3,.7,.2,1); }
-  .card span { position: absolute; left: 6px; right: 6px; bottom: 9px; text-align: center; opacity: 0; transition: opacity .15s; }
-  .card i.b { opacity: 0; } .card.in i.a { opacity: 0; } .card.in i.b { opacity: 1; }   /* on the way to the white area the locker cut-out turns into the clean picture of the item */
-  .card.in { background: #f3f5f8; } .card.in i { left: 16px; right: 16px; top: 12px; bottom: 48px; } .card.in span { opacity: 1; transition-delay: .3s; }
-  .card.in:hover { border-color: #c9d2e0; }
-  .card.no, .card.no:hover { border-color: #f2b8b5; background: #fef3f2; } .card.no span { color: #d92d20; }
-  .card.ok, .card.ok:hover { border-color: #1f9d55; background: #eefaf2; }
-  .card.ok:after { content: "\2713"; position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: #1f9d55; color: #fff; font-weight: 800; font-size: 14px; line-height: 24px; text-align: center; }
+  .card i.b { opacity: 0; filter: drop-shadow(0 7px 5px rgba(90,60,30,.3)); } .card.in i.a { opacity: 0; } .card.in i.b { opacity: 1; }   /* on the way to the board the locker cut-out turns into the clean picture of the item */
+  .card.in i { bottom: 24px; }
+  .card span { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; padding: 3px 9px; border-radius: 10px; text-align: center; opacity: 0; transition: opacity .15s, background .2s, color .2s; }
+  .card.in span { opacity: 1; transition-delay: .3s; }
+  .card.in:hover i.b { transform: translateY(-4px) scale(1.04); }
+  .card.no span { background: #c62f23; color: #fff; } .card.no i.b { animation: nope .5s; }
+  @keyframes nope { 20% { transform: translateX(-7px) rotate(-3deg); } 50% { transform: translateX(7px) rotate(3deg); } 80% { transform: translateX(-4px); } }
+  .card.ok:after { content: "\2713"; position: absolute; right: 6px; top: 0; width: 34px; height: 34px; border-radius: 50%; background: #2e8b3e; box-shadow: 0 3px 0 #1f6a2c; color: #fff; font-weight: 800; font-size: 20px; line-height: 34px; text-align: center; animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { from { transform: scale(0); } }
   .hole { transition: opacity .12s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7px, #000 calc(100% - 7px), transparent), linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 7px, #000 calc(100% - 7px), transparent), linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent); mask-composite: intersect; }
 
   /* progress: three quiet steps */
@@ -87,11 +89,19 @@
   #sheet button.go { padding: 18px 38px; border: 0; border-radius: 14px; background: #14284b; color: #fff; font-family: inherit; font-weight: 700; font-size: 21px; line-height: 1; cursor: pointer; transition: background .15s, opacity .15s; }
   #sheet button.go:hover { background: #1d3a6b; } #sheet button.go[disabled] { opacity: .3; cursor: default; }
 
+  /* clay popups: a cream clay panel, a coloured title tab on its top edge, picture buttons, clay tiles to choose from */
+  #sheet.clay2 { display: flex; flex-direction: column; justify-content: center; width: 1120px; min-height: 637px; padding: 128px 118px 96px; border-radius: 0; background: url(p_panel.webp) center / 100% 100% no-repeat; box-shadow: none; }
+  #sheet.clay2 .tab { position: absolute; left: 84px; top: -12px; height: 112px; clip-path: inset(0 0 7% 0); pointer-events: none; }
+  #sheet.clay2 h2 { margin-top: 0; } #sheet.clay2 p { color: #4d4338; min-height: 0; }
+  #sheet.clay2 .hero { background-color: transparent; background-size: 78%; filter: drop-shadow(0 8px 6px rgba(90,60,30,.28)); }
+  #sheet.clay2 .opt, #sheet.clay2 .opt.no { border: 0; border-radius: 0; padding: 30px 20px 44px; background: url(tile.webp) center / 100% 100% no-repeat; }
+  #sheet.clay2 .opt.no { background-image: url(tile_no.webp); } #sheet.clay2 .opt.no small { color: #c62f23; font-size: 16px; font-weight: 700; } #sheet.clay2 .opt small { margin-top: 4px; }
+  #sheet button.go.clayBtn.flow, #sheet button.go.clayBtn.flow:hover { position: static; width: 340px; height: 94px; }
   /* clay style: the message is a picture, and so is its button */
   #sheet.clay { width: 1180px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   #sheet.clay img { display: block; width: 100%; pointer-events: none; }
   #sheet button.go.clayBtn, #sheet button.go.clayBtn:hover { position: absolute; border: 0; padding: 0; border-radius: 0; background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; cursor: pointer; transition: transform .15s; }
-  .clayBtn:hover { transform: translateY(-3px) scale(1.03); } .clayBtn:active { transform: translateY(2px) scale(.98); }
+  #sheet button.go.clayBtn:hover { transform: translateY(-3px) scale(1.03); } #sheet button.go.clayBtn:active { transform: translateY(2px) scale(.98); }
 
   /* title, character choice, film, and the black fade between them */
   #title, #pick, #film { position: absolute; inset: 0; display: none; z-index: 60; overflow: hidden; }
@@ -118,9 +128,9 @@
 <body>
 <div id="wrap"><div id="stage">
   <div id="cam" class="cam"><div id="room"><div class="pic"></div></div></div>
-  <div id="panel"><b></b><i></i></div>
+  <div id="panel"><img src="p_kit.webp" alt=""></div>
   <div id="cam2" class="cam"><div id="people"></div></div>
-  <div id="kit"><div class="eyebrow"></div><p></p><button class="go" disabled></button></div>
+  <div id="kit"><div class="eyebrow"></div><p></p><button class="go" disabled aria-label="Let's go"></button></div>
   <div id="fx"></div>
   <div id="steps"><b></b><b></b><b></b><span></span></div>
   <div id="veil"><div id="sheet"></div></div>
@@ -159,7 +169,7 @@
     steps: 'of 3 on',
     brief: { alt: 'From your manager: An aircraft is arriving shortly, you are needed at the ramp, gear up and head outside.', eyebrow: 'Shift lead on the radio', title: '\u201c{name}, the jet is on final. We need you out on the ramp.\u201d', text: 'Pick up the gear you need before you head out to the field. Hurry up, they are waiting for you.', go: 'Gear up' },
     tapLocker: 'Tap your locker', tapMuffs: 'Tap the ear defenders',
-    locker: { eyebrow: 'Your locker', text: 'Tap what you need for the ramp. Tap an item here to put it back.', go: 'Let\u2019s go',
+    locker: { eyebrow: 'Your locker', text: 'Tap what you need for the ramp.', go: 'Let\u2019s go',
       wrong: 'Take only what this job needs.', missing: 'Something you need is still in the locker.', notNeeded: 'Not needed for this job',
       goodEyebrow: 'Good job', goodTitle: 'Vest and safety boots', goodText: 'The vest makes you easy to see for pilots, drivers and the crew. The boots protect your feet and give you grip. Everything else stays in the locker.', goodGo: 'Put them on' },
     muffs: { eyebrow: 'Hearing protection', title: 'Which pair do you take?', text: 'Two pairs are on the shelf. Look closely before you choose.',
@@ -169,9 +179,9 @@
     notNeeded: 'Not needed', damaged: 'Damaged', tryAgain: 'Try again'
   };
   // what can be chosen from the locker. need: 1 = required on the ramp.
-  // r: where the item sits in the locker picture (locker2.webp, 964 x 1632). h: the part of the locker shown empty once it is taken, if larger. art: the item as it looks out of the locker.
-  var LOCKER = [ { id: 'cap', name: 'Cap', art: 'g_cap.webp', r: [185, 335, 410, 520] }, { id: 'hat', name: 'Hard hat', art: 'g_hat.webp', r: [475, 315, 730, 495] }, { id: 'glasses', name: 'Safety glasses', art: 'g_glasses.webp', r: [478, 528, 730, 640] },
-    { id: 'vest', name: 'High-visibility vest', art: 'g_vest.webp', r: [165, 610, 475, 1105], h: [165, 610, 475, 1200], need: 1 }, { id: 'boots', name: 'Safety boots', art: 'g_boots.webp', r: [175, 1195, 435, 1435], h: [165, 1185, 475, 1475], need: 1 } ];
+  // r: where the item sits in the locker picture (locker2.webp, 964 x 1632). h: the part of the locker shown empty once it is taken, if larger. art: the item as it looks out of the locker. spot: its own place on the kit board.
+  var LOCKER = [ { id: 'cap', name: 'Cap', art: 'g_cap.webp', spot: [1085, 236, 185, 150], r: [185, 335, 410, 520] }, { id: 'hat', name: 'Hard hat', art: 'g_hat.webp', spot: [1290, 236, 185, 150], r: [475, 315, 730, 495] }, { id: 'glasses', name: 'Safety glasses', art: 'g_glasses.webp', spot: [1172, 392, 216, 112], r: [478, 528, 730, 640] },
+    { id: 'vest', name: 'High-visibility vest', art: 'g_vest.webp', spot: [1080, 504, 200, 240], r: [165, 610, 475, 1105], h: [165, 610, 475, 1200], need: 1 }, { id: 'boots', name: 'Safety boots', art: 'g_boots.webp', spot: [1294, 566, 184, 178], r: [175, 1195, 435, 1435], h: [165, 1185, 475, 1475], need: 1 } ];
   var PAIRS = [ { id: 'bad', name: 'Pair A', art: 's_muffsbad.webp' }, { id: 'good', name: 'Pair B', art: 's_muffs.webp', need: 1 } ];
 
   // ---------- before the game: title, choose your character, a short film ----------
@@ -216,7 +226,7 @@
     var o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
 
     // clothes go on by switching which picture a body part shows; ear defenders swap the whole head
-    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'locker2.webp'].forEach(function (f) { new Image().src = f; });
+    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'locker2.webp', 'p_kit.webp', 'p_panel.webp', 'b_letsgo.webp', 'b_puton.webp', 't_good.webp', 't_try.webp', 't_hearing.webp', 'tile.webp', 'tile_no.webp'].forEach(function (f) { new Image().src = f; });
     var HEAD = { bob: { box: [340, 15, 340, 320], at: [244, 22], poly: [[340,15],[680,15],[680,325],[544,325],[534,310],[514,328],[469,328],[448,310],[440,325],[340,325]] },
                  eva: { box: [320, 15, 380, 325], at: [258, 38], poly: [[320,15],[700,15],[700,335],[548,335],[542,300],[528,318],[508,330],[480,330],[461,318],[448,300],[440,335],[320,335]] } }[who];
     var gear = document.createElement('div'), hs = me.el.head.style; gear.className = 'part';
@@ -256,23 +266,24 @@
     function wear(slot, art) { worn[slot] = 1; if (art) art.classList.add('gone'); dress(); me.hop = 0; after(0.9, next); }
     function optsHtml(list) { return '<div class="opts">' + list.map(function (it) { return '<button class="opt" data-id="' + it.id + '"><i style="background-image:url(' + it.art + ')"></i>' + it.name + '<small></small></button>'; }).join('') + '</div>'; }
 
+    function tab(name) { return '<img class="tab" src="t_' + name + '.webp" alt="">'; }
+    function clayGo(file, label) { return '<div class="foot"><button class="go clayBtn flow" aria-label="' + label + '" style="background-image:url(' + file + ')"></button></div>'; }
     function good(L, art, fn) {       // the same closing panel for a correct choice: what it is, why it matters, put it on
-      var pics = [].concat(art), bg = pics.length > 1 ? 'background:url(' + pics[0] + ') 16% 42% / 44% no-repeat, url(' + pics[1] + ') 88% 70% / 44% no-repeat, #f3f5f8' : 'background-image:url(' + pics[0] + ')';
-      var S = sheet('<div class="cols"><div class="hero" style="' + bg + '"></div><div class="txt">' + head(L.goodEyebrow, 'good') + '<h2>' + L.goodTitle + '</h2><p>' + L.goodText + '</p><div class="foot"><button class="go">' + L.goodGo + '</button></div></div></div>');
+      var pics = [].concat(art), bg = pics.length > 1 ? 'background:url(' + pics[0] + ') 10% 40% / 52% no-repeat, url(' + pics[1] + ') 96% 78% / 46% no-repeat' : 'background-image:url(' + pics[0] + ')';
+      var S = sheet(tab('good') + '<div class="cols"><div class="hero" style="' + bg + '"></div><div class="txt"><h2>' + L.goodTitle + '</h2><p>' + L.goodText + '</p>' + clayGo('b_puton.webp', L.goodGo) + '</div></div>', 'clay2');
       S.querySelector('.go').addEventListener('click', function () { close(fn); });
     }
     // Tapping the locker opens it and the camera moves in to a closer frame: the open locker on the left, the character beside it.
     
-    var CLOSE = { x: 0, y: 72, zoom: 1.48 };
+    var CLOSE = { x: 0, y: 46, zoom: 1.32 };
     function frameOn(f) { var t = f ? 'scale(' + f.zoom + ') translate(' + -f.x + 'px,' + -f.y + 'px)' : ''; $('cam').style.transform = t; $('cam2').style.transform = t; }
     // The kit: every item is painted in the open locker. A tap takes it: it leaves the locker and lands in the white area.
     // A tap there puts it back. "Let's go" checks the choice.
     var L = T.locker, taken = [], kitOn = false, busy = false, kitEye = $('kit').querySelector('.eyebrow'), kitText = $('kit').querySelector('p'), kitGo = $('kit').querySelector('.go');
-    kitGo.textContent = L.go;
-    function say(bad, text) { kitEye.className = 'eyebrow' + (bad ? ' bad' : ''); kitEye.textContent = bad ? T.tryAgain : L.eyebrow; kitText.textContent = text || L.text; }
+        function say(bad, text) { kitEye.textContent = bad ? T.tryAgain : L.eyebrow; kitText.className = bad ? 'bad' : ''; kitText.textContent = text || L.text; }
     function place(e, r) { e.style.left = r[0] + 'px'; e.style.top = r[1] + 'px'; e.style.width = r[2] + 'px'; e.style.height = r[3] + 'px'; }
     function onScreen(b) { return [(b[0] - CLOSE.x) * CLOSE.zoom, (b[1] - CLOSE.y) * CLOSE.zoom, b[2] * CLOSE.zoom, b[3] * CLOSE.zoom]; }
-    function layout() { taken.forEach(function (it, n) { place(it.card, [1218 + (n % 2) * 150, 196 + Math.floor(n / 2) * 204, 138, 192]); it.card.classList.add('in'); }); kitGo.disabled = !taken.length || busy; }
+    function layout() { taken.forEach(function (it) { place(it.card, it.spot); it.card.classList.add('in'); }); kitGo.disabled = !taken.length || busy; }
     LOCKER.forEach(function (it) {
       var r = it.r; it.box = [LX + r[0] * LS, LY + r[1] * LS, (r[2] - r[0]) * LS, (r[3] - r[1]) * LS]; new Image().src = 'i_' + it.id + '.webp'; new Image().src = it.art; var hr = it.h || r;
       it.hole = add('room', 'art hole', LX + hr[0] * LS, LY + hr[1] * LS, (hr[2] - hr[0]) * LS, (hr[3] - hr[1]) * LS, 'e_' + it.id + '.webp'); it.hole.style.opacity = 0;
@@ -302,7 +313,7 @@
     }
     kitGo.addEventListener('click', check);
     function putOn() {              // the right kit goes from the white area onto the character, then the room comes back
-      taken.forEach(function (it) { var c = it.card, y = it.id === 'boots' ? 960 : 560; c.classList.remove('in', 'ok'); place(c, [BX * CLOSE.zoom - 50, y, 100, 100]); c.style.opacity = 0; });
+      taken.forEach(function (it) { var c = it.card, y = it.id === 'boots' ? 960 : 540; c.classList.remove('in', 'ok'); place(c, [BX * CLOSE.zoom - 50, y, 100, 100]); c.style.opacity = 0; });
       after(0.4, function () {
         taken.forEach(function (it) { it.card.remove(); }); kitOn = false; LOCKER.forEach(function (it) { it.hot.classList.remove('live'); });
         stage.classList.remove('kit'); frameOn(null); lockerOpen.style.opacity = 0; LOCKER.forEach(function (it) { it.hole.style.opacity = 0; });
@@ -314,18 +325,18 @@
       after(1.0, function () { kitOn = true; LOCKER.forEach(function (it) { it.hot.classList.add('live'); }); });
     }
     function muffSheet() {
-      var L = T.muffs, list = Math.random() < 0.5 ? PAIRS : [PAIRS[1], PAIRS[0]], S = sheet(head(L.eyebrow) + '<h2>' + L.title + '</h2><p>' + L.text + '</p>' + optsHtml(list.map(function (p, i) { return { id: p.id, name: 'Pair ' + 'AB'[i], art: p.art }; })));
-      S.querySelector('.opts').style.cssText = 'justify-content:center;gap:28px'; [].forEach.call(S.querySelectorAll('.opt'), function (b) {
-        b.style.flex = '0 0 300px'; b.querySelector('i').style.height = '190px';
+      var L = T.muffs, list = Math.random() < 0.5 ? PAIRS : [PAIRS[1], PAIRS[0]], S = sheet(tab('hearing') + '<h2>' + L.title + '</h2><p>' + L.text + '</p>' + optsHtml(list.map(function (p, i) { return { id: p.id, name: 'Pair ' + 'AB'[i], art: p.art }; })), 'clay2');
+      S.querySelector('.opts').style.cssText = 'justify-content:center;gap:36px;margin-top:22px'; [].forEach.call(S.querySelectorAll('.opt'), function (b) {
+        b.style.flex = '0 0 290px'; b.querySelector('i').style.height = '160px';
         b.addEventListener('click', function () {
           if (b.classList.contains('no')) return;
           if (b.getAttribute('data-id') === 'good') return good(L, 's_muffs.webp', function () { muffArt.bad.classList.add('gone'); wear('hear', muffArt.good); });
-          b.classList.add('no'); b.querySelector('small').textContent = T.damaged; S.querySelector('.eyebrow').className = 'eyebrow bad'; S.querySelector('.eyebrow').textContent = T.tryAgain; S.querySelector('p').textContent = L.wrong; me.shake = 0.9;
+          b.classList.add('no'); b.querySelector('small').textContent = T.damaged; S.querySelector('.tab').src = 't_try.webp'; S.querySelector('p').textContent = L.wrong; me.shake = 0.9;
         });
       });
     }
     function doneSheet() {
-      var D = T.done, S = sheet(head(D.eyebrow, 'good') + '<h2>' + D.title + '</h2><p>' + D.text + '</p><div class="foot"><button class="go">' + D.go + '</button></div>');
+      var D = T.done, S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_again.webp', D.go), 'clay2');
       S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; });
     }
 
