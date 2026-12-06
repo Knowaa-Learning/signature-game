@@ -38,6 +38,7 @@
   #sheet { position: absolute; left: 50%; top: 50%; width: 900px; box-sizing: border-box; transform: translate(-50%, -50%); padding: 48px 52px 44px; border-radius: 28px; background: #fff; box-shadow: 0 30px 80px rgba(16,24,40,.38); animation: rise .32s cubic-bezier(.2,.9,.3,1); }
   @keyframes rise { from { transform: translate(-50%, -47%); opacity: 0; } }
   #sheet .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 700 15px/1 inherit; letter-spacing: .14em; text-transform: uppercase; color: #5b6b86; }
+  #sheet .eyebrow.radio:before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #d92d20; animation: live 1.2s ease-in-out infinite; } @keyframes live { 50% { opacity: .25; } }
   #sheet .eyebrow.good { color: #1f9d55; } #sheet .eyebrow.bad { color: #d92d20; }
   #sheet .eyebrow.good:before { content: "✓"; display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #1f9d55; color: #fff; font: 800 16px/26px inherit; text-align: center; letter-spacing: 0; }
   #sheet h2 { margin: 14px 0 12px; font: 800 40px/1.15 inherit; letter-spacing: -.01em; }
@@ -119,6 +120,7 @@
   // ---------- every word the player reads ----------
   var T = {
     steps: 'of 3 on',
+    brief: { eyebrow: 'Shift lead on the radio', title: '\u201c{name}, the jet is on final. We need you out on the ramp.\u201d', text: 'Pick up the gear you need before you head out to the field. Hurry up, they are waiting for you.', go: 'Gear up' },
     tapVest: 'Tap the vest', tapLocker: 'Tap your locker', tapMuffs: 'Tap the ear defenders',
     vest: { eyebrow: 'Correct', title: 'High-visibility vest', text: 'It makes you easy to see for pilots, drivers and the rest of the crew. It goes on every time you step onto the ramp.', go: 'Put it on' },
     locker: { eyebrow: 'Your locker', title: 'What do you take for the ramp?', text: 'Select only what the job requires, then confirm.', go: 'Confirm',
@@ -266,7 +268,10 @@
     var frozen = qs.has('freeze'), last = performance.now();
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
     function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
-    function begin() { $('steps').style.display = 'flex'; after(0.8, next); }
+    function begin() {             // the lead's message and what to do about it, then the room is yours
+      var Bf = T.brief, S = sheet(head(Bf.eyebrow, 'radio') + '<h2>' + Bf.title.replace('{name}', who === 'eva' ? 'Sally' : 'Bob') + '</h2><p>' + Bf.text + '</p><div class="foot"><button class="go">' + Bf.go + '</button></div>');
+      S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'flex'; me.hop = 0; after(0.8, next); }); });
+    }
     dress(); step(0.02); requestAnimationFrame(frame);
     if (withFilm) film(who, begin); else begin();
     window.__game = { step: step, me: me, worn: worn, tap: function (k) { spots[k].click(); }, click: function (sel) { var e = $('sheet').querySelector(sel); if (e) e.click(); return !!e; },
