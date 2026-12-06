@@ -103,7 +103,7 @@
   #sheet button.go.clayBtn.flow, #sheet button.go.clayBtn.flow:hover { position: static; width: 236px; height: 65px; }
   /* the close look at the shelf: the camera pushes in, the question sits on the wall, and the two pairs themselves are the answers */
   #cam2 { transition: transform 1s cubic-bezier(.45,0,.2,1), opacity .4s; }
-  #closeup { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; z-index: 18; opacity: 0; pointer-events: none; transition: opacity .45s; background: url(muffs_close.webp) center / 100% 100% no-repeat; }
+  #closeup { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; z-index: 18; opacity: 0; pointer-events: none; transition: opacity .45s ease-in-out; background: url(muffs_close.webp) center / 100% 100% no-repeat; }
   #closeup.on { opacity: 1; pointer-events: auto; }
   .qbox { position: absolute; left: 76px; top: 600px; width: 548px; box-sizing: border-box; padding: 4px 10px 0; border: 62px solid transparent; border-image: url(p_panel.webp) 104 fill / 62px; border-radius: 60px; background: #f3e2c6; filter: drop-shadow(0 16px 22px rgba(60,35,20,.35)); opacity: 0; transform: translateY(24px); transition: opacity .35s, transform .35s; }
   #closeup.ask .qbox { opacity: 1; transform: none; }
@@ -193,7 +193,8 @@
     muffs: { eyebrow: 'Hearing protection', title: 'Which pair do you take?', text: 'Two pairs hang on the shelf. Look closely, then tap the pair you take.',
       wrong: 'This pair has a cracked cup and a split cushion, so it cannot seal. It goes out of service. Choose again.',
       goodEyebrow: 'Good job', goodTitle: 'Ear defenders', goodText: 'Always check hearing protection for damage before you wear it. A sound pair protects you around running engines.', goodGo: 'Put them on' },
-    done: { eyebrow: 'Ramp ready', title: 'You are geared up', text: 'High-visibility vest, safety boots and hearing protection are on. You are cleared to step out.', go: 'Play again' },
+    done: { eyebrow: 'Ramp ready', title: 'You are geared up', text: 'High-visibility vest, safety boots and hearing protection are on. You are cleared to step out.', go: 'Let\u2019s go' },
+    next: { title: 'Out on the ramp', text: 'The next scene starts here.', go: 'Play again' },
     notNeeded: 'Not needed', damaged: 'Damaged', tryAgain: 'Try again'
   };
   // what can be chosen from the locker. need: 1 = required on the ramp.
@@ -206,8 +207,8 @@
   var fadeEl = $('fade');
   function fadeThrough(fn) { fadeEl.style.pointerEvents = 'auto'; fadeEl.style.opacity = 1; setTimeout(function () { fn(); setTimeout(function () { fadeEl.style.opacity = 0; fadeEl.style.pointerEvents = 'none'; }, 120); }, 520); }
   // the film that opens the scene. It fades in from black and out to black, so it reads as a cut-scene of the game.
-  function film(who, done) {
-    var v = $('filmVideo'), src = { bob: 'intro_bob.mp4' }[who], over = false, watch = null;
+  function film(src, done) {
+    var v = $('filmVideo'), over = false, watch = null;
     if (!src) return done();                                         // no film for this character yet
     function reveal() { clearInterval(watch); $('film').style.display = 'none'; done(); setTimeout(function () { fadeEl.style.transition = ''; fadeEl.style.opacity = 0; fadeEl.style.pointerEvents = 'none'; }, 150); }
     function skip() { if (over) return; over = true; fadeThrough(function () { v.pause(); clearInterval(watch); $('film').style.display = 'none'; done(); }); }
@@ -244,7 +245,7 @@
     var o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
 
     // clothes go on by switching which picture a body part shows; ear defenders swap the whole head
-    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'locker2.webp', 'p_kit.webp', 'p_panel.webp', 'b_letsgo.webp', 'b_puton.webp', 't_good.webp', 't_try.webp', 't_hearing.webp', 'muffs_close.webp'].forEach(function (f) { new Image().src = f; });
+    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'locker2.webp', 'p_kit.webp', 'p_panel.webp', 'b_letsgo.webp', 'b_puton.webp', 't_good.webp', 't_try.webp', 't_hearing.webp', 't_ready.webp', 'b_again.webp', 'muffs_close.webp'].forEach(function (f) { new Image().src = f; });
     var HEAD = { bob: { box: [340, 15, 340, 320], at: [244, 22], poly: [[340,15],[680,15],[680,325],[544,325],[534,310],[514,328],[469,328],[448,310],[440,325],[340,325]] },
                  eva: { box: [320, 15, 380, 325], at: [258, 38], poly: [[320,15],[700,15],[700,335],[548,335],[542,300],[528,318],[508,330],[480,330],[461,318],[448,300],[440,335],[320,335]] } }[who];
     var gear = document.createElement('div'), hs = me.el.head.style; gear.className = 'part';
@@ -263,7 +264,8 @@
     }
 
     // what sits in the room, and where to tap
-    var muffArt = { good: add('room', 'thing', 818, 170, 71, 99, 's_muffs.webp'), bad: add('room', 'thing', 940, 170, 76, 105, 's_muffsbad.webp') };
+    var NEAR = { x: 508.5, y: 43, zoom: 2.518 };          // the frame of the close picture of the shelf, measured so its shelf lies exactly on the room's
+    var shelfArt = add('room', 'art hole', NEAR.x + 660 / NEAR.zoom, NEAR.y + 192 / NEAR.zoom, 760 / NEAR.zoom, 666 / NEAR.zoom, 'shelf_near.webp'); shelfArt.style.transition = 'opacity .7s';
     var LX = -5, LY = 2, LS = 0.5, lockerOpen = add('room', 'art', LX, LY, 964 * LS, 1632 * LS, 'locker2.webp'); lockerOpen.style.opacity = 0;
     var spots = { locker: add('room', 'spot', 36, 32, 366, 750), muffs: add('room', 'spot', 795, 160, 250, 125) };
     var beacon = add('room', '', 0, 0); beacon.id = 'beacon'; beacon.innerHTML = '<i></i><span></span>';
@@ -347,24 +349,28 @@
       after(1.0, function () { kitOn = true; LOCKER.forEach(function (it) { it.hot.classList.add('live'); }); });
     }
     // Ear defenders: the camera pushes in on the shelf until the close picture takes over. The question sits on the wall and the two pairs are the answers.
-    var NEAR = { x: 567, y: 79, zoom: 3 }, near = $('closeup'), nearOn = false;
+    var near = $('closeup'), nearOn = false;
     [].forEach.call(near.querySelectorAll('.pair'), function (b) {
       b.addEventListener('click', function () {
         var L = T.muffs; if (!nearOn || open || b.classList.contains('no')) return;
         if (b.getAttribute('data-id') === 'good') return good(L, 's_muffs.webp', function () {
-          nearOn = false; near.className = ''; frameOn(null); $('cam2').style.opacity = 1; muffArt.bad.classList.add('gone'); wear('hear', muffArt.good);
+          nearOn = false; near.className = ''; $('cam').style.transitionDuration = ''; frameOn(null); $('cam2').style.opacity = 1; shelfArt.style.opacity = 0; wear('hear');
         });
         b.classList.add('no'); b.setAttribute('data-tag', T.damaged); near.querySelector('.tab').src = 't_try.webp'; near.querySelector('p').textContent = L.wrong;
       });
     });
     function muffSheet() {
       var L = T.muffs; near.querySelector('h2').textContent = L.title; near.querySelector('p').textContent = L.text; near.querySelector('.tab').src = 't_hearing.webp';
-      frameOn(NEAR); $('cam2').style.opacity = 0;
-      after(0.7, function () { near.className = 'on'; });
-      after(1.15, function () { near.className = 'on ask'; nearOn = true; });
+      $('cam').style.transitionDuration = '1.3s'; frameOn(NEAR); $('cam2').style.opacity = 0;      // a slower push; the close picture fades in while the camera is still moving
+      after(0.85, function () { near.className = 'on'; });
+      after(1.5, function () { near.className = 'on ask'; nearOn = true; });
     }
     function doneSheet() {
-      var D = T.done, S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_again.webp', D.go), 'clay2 narrow');
+      var D = T.done, S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_letsgo.webp', D.go), 'clay2 narrow');
+      S.querySelector('.go').addEventListener('click', function () { close(function () { fadeThrough(function () { $('steps').style.display = 'none'; film({ bob: 'outro_bob.mp4' }[who], nextScene); }); }); });
+    }
+    function nextScene() {         // PLACEHOLDER: the assignment on the ramp is built from here
+      var N = T.next, S = sheet('<h2>' + N.title + '</h2><p>' + N.text + '</p>' + clayGo('b_again.webp', N.go), 'clay2 narrow');
       S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; });
     }
 
@@ -382,7 +388,7 @@
       S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'flex'; me.hop = 0; after(0.8, next); }); });
     }
     dress(); step(0.02); requestAnimationFrame(frame);
-    if (withFilm) film(who, begin); else begin();
+    if (withFilm) film({ bob: 'intro_bob.mp4' }[who], begin); else begin();
     window.__game = { step: step, me: me, worn: worn, tap: function (k) { if (spots[k]) spots[k].click(); }, click: function (sel) { var e = $('sheet').querySelector(sel); if (e) e.click(); return !!e; },
       sheet: function () { return open ? $('sheet').innerText : ''; }, pair: function (id) { var b = near.querySelector('.pair[data-id=' + id + ']'); if (b) b.click(); }, take: function (id) { LOCKER.forEach(function (it) { if (it.id === id) (it.card || it.hot).click(); }); }, go: function () { kitGo.click(); }, kit: function () { return taken.map(function (it) { return it.id; }).join(',') + ' | ' + kitEye.textContent + ' | ' + kitText.textContent; }, beacon: function () { return beacon.style.display === 'block' ? beacon.querySelector('span').textContent : ''; } };
   }
