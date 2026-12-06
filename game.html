@@ -87,6 +87,12 @@
   #sheet button.go { padding: 18px 38px; border: 0; border-radius: 14px; background: #14284b; color: #fff; font-family: inherit; font-weight: 700; font-size: 21px; line-height: 1; cursor: pointer; transition: background .15s, opacity .15s; }
   #sheet button.go:hover { background: #1d3a6b; } #sheet button.go[disabled] { opacity: .3; cursor: default; }
 
+  /* clay style: the message is a picture, and so is its button */
+  #sheet.clay { width: 1180px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  #sheet.clay img { display: block; width: 100%; pointer-events: none; }
+  #sheet button.go.clayBtn, #sheet button.go.clayBtn:hover { position: absolute; border: 0; padding: 0; border-radius: 0; background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; cursor: pointer; transition: transform .15s; }
+  .clayBtn:hover { transform: translateY(-3px) scale(1.03); } .clayBtn:active { transform: translateY(2px) scale(.98); }
+
   /* title, character choice, film, and the black fade between them */
   #title, #pick, #film { position: absolute; inset: 0; display: none; z-index: 60; overflow: hidden; }
   #title .keyart { position: absolute; inset: 0; background: url(hangar.webp) center / cover no-repeat; }
@@ -151,7 +157,7 @@
   // ---------- every word the player reads ----------
   var T = {
     steps: 'of 3 on',
-    brief: { eyebrow: 'Shift lead on the radio', title: '\u201c{name}, the jet is on final. We need you out on the ramp.\u201d', text: 'Pick up the gear you need before you head out to the field. Hurry up, they are waiting for you.', go: 'Gear up' },
+    brief: { alt: 'From your manager: An aircraft is arriving shortly, you are needed at the ramp, gear up and head outside.', eyebrow: 'Shift lead on the radio', title: '\u201c{name}, the jet is on final. We need you out on the ramp.\u201d', text: 'Pick up the gear you need before you head out to the field. Hurry up, they are waiting for you.', go: 'Gear up' },
     tapLocker: 'Tap your locker', tapMuffs: 'Tap the ear defenders',
     locker: { eyebrow: 'Your locker', text: 'Tap what you need for the ramp. Tap an item here to put it back.', go: 'Let\u2019s go',
       wrong: 'Take only what this job needs.', missing: 'Something you need is still in the locker.', notNeeded: 'Not needed for this job',
@@ -244,7 +250,7 @@
     // ---------- the sheet ----------
     var open = false, later = [];
     function after(sec, fn) { later.push({ t: sec, fn: fn }); }
-    function sheet(html) { open = true; $('sheet').innerHTML = html; show($('veil'), true); $('sheet').style.animation = 'none'; void $('sheet').offsetWidth; $('sheet').style.animation = ''; return $('sheet'); }
+    function sheet(html, cls) { open = true; $('sheet').className = cls || ''; $('sheet').innerHTML = html; show($('veil'), true); $('sheet').style.animation = 'none'; void $('sheet').offsetWidth; $('sheet').style.animation = ''; return $('sheet'); }
     function close(fn) { if (!open) return; open = false; show($('veil'), false); if (fn) fn(); }   // a double click must not run the next step twice
     function head(e, cls) { return '<div class="eyebrow ' + (cls || '') + '">' + e + '</div>'; }
     function wear(slot, art) { worn[slot] = 1; if (art) art.classList.add('gone'); dress(); me.hop = 0; after(0.9, next); }
@@ -333,7 +339,7 @@
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
     function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
     function begin() {             // the lead's message and what to do about it, then the room is yours
-      var Bf = T.brief, S = sheet(head(Bf.eyebrow, 'radio') + '<h2>' + Bf.title.replace('{name}', who === 'eva' ? 'Sally' : 'Bob') + '</h2><p>' + Bf.text + '</p><div class="foot"><button class="go">' + Bf.go + '</button></div>');
+      var Bf = T.brief, S = sheet('<img src="m_brief.webp" alt="' + Bf.alt + '"><button class="go clayBtn" aria-label="' + Bf.go + '" style="right:96px;bottom:96px;width:372px;height:124px;background-image:url(b_gearup.webp)"></button>', 'clay');
       S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'flex'; me.hop = 0; after(0.8, next); }); });
     }
     dress(); step(0.02); requestAnimationFrame(frame);
