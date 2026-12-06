@@ -32,14 +32,15 @@
   #beacon.left span { left: auto; right: 30px; }
 
   /* the kit: a clay board slides in beside the character; what is taken from the locker lands on it, large, each in its own place */
-  #panel, #kit { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; pointer-events: none; transform: translateX(620px); transition: transform .7s cubic-bezier(.2,.8,.2,1) .2s; }
+  #panel, #kit { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; pointer-events: none; transform: translateX(720px); transition: transform .7s cubic-bezier(.2,.8,.2,1) .2s; }
   #stage.kit #panel, #stage.kit #kit { transform: none; }
-  #panel img { position: absolute; left: 1030px; top: 36px; width: 500px; height: 750px; }
+  #panel img { position: absolute; left: 900px; top: 14px; width: 632px; height: 948px; }
+  #panel b { position: absolute; left: 0; top: 0; width: 2300px; height: 1024px; background: linear-gradient(to right, rgba(12,18,32,0) 640px, rgba(12,18,32,.42) 1000px, rgba(12,18,32,.6) 1536px, rgba(12,18,32,.6) 100%); }   /* a soft shade on the right, so the board stands out from the room */
   #kit { z-index: 15; }
   #kit .eyebrow { display: none; }
-  #kit p { position: absolute; left: 1080px; top: 188px; width: 400px; margin: 0; text-align: center; font-weight: 600; font-size: 18px; line-height: 1.3; color: #5a4a3a; transition: color .2s; }
+  #kit p { position: absolute; left: 1030px; top: 200px; width: 440px; margin: 0; text-align: center; font-weight: 600; font-size: 18px; line-height: 1.3; color: #5a4a3a; transition: color .2s; }
   #kit p.bad { color: #c62f23; }
-  #kit .go { position: absolute; left: 1128px; top: 800px; width: 304px; height: 85px; padding: 0; border: 0; background: url(b_letsgo.webp) center / 100% 100% no-repeat; cursor: pointer; pointer-events: auto; transition: transform .15s, opacity .2s, filter .2s; }
+  #kit .go { position: absolute; left: 1094px; top: 858px; width: 312px; height: 87px; padding: 0; border: 0; background: url(b_letsgo.webp) center / 100% 100% no-repeat; cursor: pointer; pointer-events: auto; transition: transform .15s, opacity .2s, filter .2s; }
   #kit .go:hover { transform: translateY(-3px) scale(1.03); } #kit .go:active { transform: translateY(2px) scale(.98); }
   #kit .go[disabled] { opacity: .4; filter: grayscale(.6); cursor: default; transform: none; }
   #fx { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 16; }
@@ -144,7 +145,7 @@
 <body>
 <div id="wrap"><div id="stage">
   <div id="cam" class="cam"><div id="room"><div class="pic"></div></div></div>
-  <div id="panel"><img src="p_kit.webp" alt=""></div>
+  <div id="panel"><b></b><img src="p_kit.webp" alt=""></div>
   <div id="cam2" class="cam"><div id="people"></div></div>
   <div id="kit"><div class="eyebrow"></div><p></p><button class="go" disabled aria-label="Let's go"></button></div>
   <div id="fx"></div>
@@ -197,8 +198,8 @@
   };
   // what can be chosen from the locker. need: 1 = required on the ramp.
   // r: where the item sits in the locker picture (locker2.webp, 964 x 1632). h: the part of the locker shown empty once it is taken, if larger. art: the item as it looks out of the locker. size: how large it lies on the kit board.
-  var LOCKER = [ { id: 'cap', name: 'Cap', art: 'g_cap.webp', size: [185, 140], r: [185, 335, 410, 520] }, { id: 'hat', name: 'Hard hat', art: 'g_hat.webp', size: [185, 140], r: [475, 315, 730, 495] }, { id: 'glasses', name: 'Safety glasses', art: 'g_glasses.webp', size: [190, 104], r: [478, 528, 730, 640] },
-    { id: 'vest', name: 'High-visibility vest', art: 'g_vest.webp', size: [190, 215], r: [165, 610, 475, 1105], h: [165, 610, 475, 1200], need: 1 }, { id: 'boots', name: 'Safety boots', art: 'g_boots.webp', size: [184, 165], r: [175, 1195, 435, 1435], h: [165, 1185, 475, 1475], need: 1 } ];
+  var LOCKER = [ { id: 'cap', name: 'Cap', art: 'g_cap.webp', size: [215, 165], r: [185, 335, 410, 520] }, { id: 'hat', name: 'Hard hat', art: 'g_hat.webp', size: [215, 165], r: [475, 315, 730, 495] }, { id: 'glasses', name: 'Safety glasses', art: 'g_glasses.webp', size: [215, 118], r: [478, 528, 730, 640] },
+    { id: 'vest', name: 'High-visibility vest', art: 'g_vest.webp', size: [215, 255], r: [165, 610, 475, 1105], h: [165, 610, 475, 1200], need: 1 }, { id: 'boots', name: 'Safety boots', art: 'g_boots.webp', size: [210, 195], r: [175, 1195, 435, 1435], h: [165, 1185, 475, 1475], need: 1 } ];
   var PAIRS = [ { id: 'bad', name: 'Pair A', art: 's_muffsbad.webp' }, { id: 'good', name: 'Pair B', art: 's_muffs.webp', need: 1 } ];
 
   // ---------- before the game: title, choose your character, a short film ----------
@@ -292,7 +293,7 @@
     }
     // Tapping the locker opens it and the camera moves in to a closer frame: the open locker on the left, the character beside it.
     
-    var CLOSE = { x: 0, y: 46, zoom: 1.32 };
+    var CLOSE = { x: 40, y: 46, zoom: 1.32 };
     function frameOn(f) { var t = f ? 'scale(' + f.zoom + ') translate(' + -f.x + 'px,' + -f.y + 'px)' : ''; $('cam').style.transform = t; $('cam2').style.transform = t; }
     // The kit: every item is painted in the open locker. A tap takes it: it leaves the locker and lands in the white area.
     // A tap there puts it back. "Let's go" checks the choice.
@@ -301,8 +302,8 @@
     function place(e, r) { e.style.left = r[0] + 'px'; e.style.top = r[1] + 'px'; e.style.width = r[2] + 'px'; e.style.height = r[3] + 'px'; }
     function onScreen(b) { return [(b[0] - CLOSE.x) * CLOSE.zoom, (b[1] - CLOSE.y) * CLOSE.zoom, b[2] * CLOSE.zoom, b[3] * CLOSE.zoom]; }
     function layout() {          // in the order they were picked: the first lands top left, each next one goes under the shorter of the two columns
-      var cols = [234, 234];
-      taken.forEach(function (it) { var c = cols[0] <= cols[1] ? 0 : 1, w = it.size[0], h = it.size[1]; place(it.card, [(c ? 1288 : 1082) + (190 - w) / 2, cols[c], w, h]); cols[c] += h + 8; it.card.classList.add('in'); });
+      var cols = [246, 246];
+      taken.forEach(function (it) { var c = cols[0] <= cols[1] ? 0 : 1, w = it.size[0], h = it.size[1]; place(it.card, [(c ? 1254 : 1030) + (215 - w) / 2, cols[c], w, h]); cols[c] += h + 10; it.card.classList.add('in'); });
       kitGo.disabled = !taken.length || busy;
     }
     LOCKER.forEach(function (it) {
@@ -334,7 +335,7 @@
     }
     kitGo.addEventListener('click', check);
     function putOn() {              // the right kit goes from the white area onto the character, then the room comes back
-      taken.forEach(function (it) { var c = it.card, y = it.id === 'boots' ? 960 : 540; c.classList.remove('in', 'ok'); place(c, [BX * CLOSE.zoom - 50, y, 100, 100]); c.style.opacity = 0; });
+      taken.forEach(function (it) { var c = it.card, y = it.id === 'boots' ? 960 : 540; c.classList.remove('in', 'ok'); place(c, [(BX - CLOSE.x) * CLOSE.zoom - 50, y, 100, 100]); c.style.opacity = 0; });
       after(0.4, function () {
         taken.forEach(function (it) { it.card.remove(); }); kitOn = false; LOCKER.forEach(function (it) { it.hot.classList.remove('live'); });
         stage.classList.remove('kit'); frameOn(null); lockerOpen.style.opacity = 0; LOCKER.forEach(function (it) { it.hole.style.opacity = 0; });
