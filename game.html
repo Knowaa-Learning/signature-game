@@ -48,6 +48,7 @@
     transition: left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1), width .5s cubic-bezier(.3,.7,.2,1), height .5s cubic-bezier(.3,.7,.2,1), background .3s, border-color .2s, opacity .4s; }
   .card i { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: center / contain no-repeat; transition: all .5s cubic-bezier(.3,.7,.2,1); }
   .card span { position: absolute; left: 6px; right: 6px; bottom: 9px; text-align: center; opacity: 0; transition: opacity .15s; }
+  .card i.b { opacity: 0; } .card.in i.a { opacity: 0; } .card.in i.b { opacity: 1; }   /* on the way to the white area the locker cut-out turns into the clean picture of the item */
   .card.in { background: #f3f5f8; } .card.in i { left: 16px; right: 16px; top: 12px; bottom: 48px; } .card.in span { opacity: 1; transition-delay: .3s; }
   .card.in:hover { border-color: #c9d2e0; }
   .card.no, .card.no:hover { border-color: #f2b8b5; background: #fef3f2; } .card.no span { color: #d92d20; }
@@ -162,9 +163,9 @@
     notNeeded: 'Not needed', damaged: 'Damaged', tryAgain: 'Try again'
   };
   // what can be chosen from the locker. need: 1 = required on the ramp.
-  // r: where the item sits in the locker picture (locker2.webp, 964 x 1632)
-  var LOCKER = [ { id: 'cap', name: 'Cap', r: [185, 335, 410, 520] }, { id: 'hat', name: 'Hard hat', r: [475, 315, 730, 495] }, { id: 'glasses', name: 'Safety glasses', r: [478, 528, 730, 640] },
-    { id: 'vest', name: 'High-visibility vest', r: [165, 610, 475, 1105], need: 1 }, { id: 'boots', name: 'Safety boots', r: [175, 1195, 435, 1435], need: 1 } ];
+  // r: where the item sits in the locker picture (locker2.webp, 964 x 1632). h: the part of the locker shown empty once it is taken, if larger. art: the item as it looks out of the locker.
+  var LOCKER = [ { id: 'cap', name: 'Cap', art: 'g_cap.webp', r: [185, 335, 410, 520] }, { id: 'hat', name: 'Hard hat', art: 'g_hat.webp', r: [475, 315, 730, 495] }, { id: 'glasses', name: 'Safety glasses', art: 'g_glasses.webp', r: [478, 528, 730, 640] },
+    { id: 'vest', name: 'High-visibility vest', art: 'g_vest.webp', r: [165, 610, 475, 1105], h: [165, 610, 475, 1200], need: 1 }, { id: 'boots', name: 'Safety boots', art: 'g_boots.webp', r: [175, 1195, 435, 1435], h: [165, 1185, 475, 1475], need: 1 } ];
   var PAIRS = [ { id: 'bad', name: 'Pair A', art: 's_muffsbad.webp' }, { id: 'good', name: 'Pair B', art: 's_muffs.webp', need: 1 } ];
 
   // ---------- before the game: title, choose your character, a short film ----------
@@ -267,14 +268,14 @@
     function onScreen(b) { return [(b[0] - CLOSE.x) * CLOSE.zoom, (b[1] - CLOSE.y) * CLOSE.zoom, b[2] * CLOSE.zoom, b[3] * CLOSE.zoom]; }
     function layout() { taken.forEach(function (it, n) { place(it.card, [1218 + (n % 2) * 150, 196 + Math.floor(n / 2) * 204, 138, 192]); it.card.classList.add('in'); }); kitGo.disabled = !taken.length || busy; }
     LOCKER.forEach(function (it) {
-      var r = it.r; it.box = [LX + r[0] * LS, LY + r[1] * LS, (r[2] - r[0]) * LS, (r[3] - r[1]) * LS]; new Image().src = 'i_' + it.id + '.webp';
-      it.hole = add('room', 'art hole', it.box[0], it.box[1], it.box[2], it.box[3], 'e_' + it.id + '.webp'); it.hole.style.opacity = 0;
+      var r = it.r; it.box = [LX + r[0] * LS, LY + r[1] * LS, (r[2] - r[0]) * LS, (r[3] - r[1]) * LS]; new Image().src = 'i_' + it.id + '.webp'; new Image().src = it.art; var hr = it.h || r;
+      it.hole = add('room', 'art hole', LX + hr[0] * LS, LY + hr[1] * LS, (hr[2] - hr[0]) * LS, (hr[3] - hr[1]) * LS, 'e_' + it.id + '.webp'); it.hole.style.opacity = 0;
       it.hot = add('room', 'spot', it.box[0], it.box[1], it.box[2], it.box[3]); it.hot.setAttribute('aria-label', it.name);
       it.hot.addEventListener('click', function () { take(it); });
     });
     function take(it) {
       if (!kitOn || busy || it.card) return;
-      var c = document.createElement('button'); c.className = 'card'; c.innerHTML = '<i style="background-image:url(i_' + it.id + '.webp)"></i><span>' + it.name + '</span>';
+      var c = document.createElement('button'); c.className = 'card'; c.innerHTML = '<i class="a" style="background-image:url(i_' + it.id + '.webp)"></i><i class="b" style="background-image:url(' + it.art + ')"></i><span>' + it.name + '</span>';
       place(c, onScreen(it.box)); $('fx').appendChild(c); void c.offsetWidth; it.card = c; it.hole.style.opacity = 1;
       c.addEventListener('click', function () { if (!busy) putBack(it); });
       taken.push(it); say(); layout();
@@ -288,7 +289,7 @@
       if (busy || !taken.length) return;
       var extra = taken.filter(function (it) { return !it.need; }), missed = LOCKER.filter(function (it) { return it.need && taken.indexOf(it) < 0; });
       busy = true; kitGo.disabled = true;
-      if (!extra.length && !missed.length) { taken.forEach(function (it) { it.card.classList.add('ok'); }); return after(0.9, function () { good(L, ['i_vest.webp', 'i_boots.webp'], putOn); }); }
+      if (!extra.length && !missed.length) { taken.forEach(function (it) { it.card.classList.add('ok'); }); return after(0.9, function () { good(L, ['g_vest.webp', 'g_boots.webp'], putOn); }); }
       extra.forEach(function (it) { it.card.classList.add('no'); it.card.querySelector('span').textContent = L.notNeeded; });
       say(1, extra.length ? L.wrong : L.missing); me.shake = 0.9;
       after(extra.length ? 1.7 : 0.6, function () { extra.forEach(putBack); busy = false; layout(); });
