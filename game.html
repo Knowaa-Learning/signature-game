@@ -100,6 +100,19 @@
   #sheet.clay2 .opt, #sheet.clay2 .opt.no { border: 0; border-radius: 0; padding: 24px 16px 34px; font-size: 16px; background: url(tile.webp) center / 100% 100% no-repeat; }
   #sheet.clay2 .opt.no { background-image: url(tile_no.webp); } #sheet.clay2 .opt.no small { color: #c62f23; font-size: 14px; font-weight: 700; } #sheet.clay2 .opt small { margin-top: 2px; }
   #sheet button.go.clayBtn.flow, #sheet button.go.clayBtn.flow:hover { position: static; width: 236px; height: 65px; }
+  /* the close look at the shelf: the camera pushes in, the question sits on the wall, and the two pairs themselves are the answers */
+  #cam2 { transition: transform 1s cubic-bezier(.45,0,.2,1), opacity .4s; }
+  #closeup { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; z-index: 18; opacity: 0; pointer-events: none; transition: opacity .45s; background: url(muffs_close.webp) center / 100% 100% no-repeat; }
+  #closeup.on { opacity: 1; pointer-events: auto; }
+  .qbox { position: absolute; left: 76px; top: 600px; width: 548px; box-sizing: border-box; padding: 4px 10px 0; border: 62px solid transparent; border-image: url(p_panel.webp) 104 fill / 62px; border-radius: 60px; background: #f3e2c6; filter: drop-shadow(0 16px 22px rgba(60,35,20,.35)); opacity: 0; transform: translateY(24px); transition: opacity .35s, transform .35s; }
+  #closeup.ask .qbox { opacity: 1; transform: none; }
+  .qbox .tab { position: absolute; left: -26px; top: -98px; height: 72px; clip-path: inset(0 0 7% 0); }
+  .qbox h2 { margin: 6px 0 8px; font-weight: 800; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; } .qbox p { margin: 0; font-size: 18px; line-height: 1.45; color: #4d4338; }
+  .pair { position: absolute; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.4), rgba(255,255,255,0)) center / 0 0 no-repeat; cursor: pointer; transition: background-size .25s; display: none; }
+  #closeup.ask .pair { display: block; } .pair:hover { background-size: 100% 100%; }
+  .pair.no { cursor: default; background-size: 0 0; }
+  .pair.no:after { content: attr(data-tag); position: absolute; left: 50%; bottom: -62px; transform: translateX(-50%); padding: 7px 16px; border-radius: 14px; background: #c62f23; box-shadow: 0 3px 0 #8f1f17; color: #fff; font-weight: 700; font-size: 17px; line-height: 1; white-space: nowrap; animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+
   /* clay style: the message is a picture, and so is its button */
   #sheet.clay { width: 1180px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   #sheet.clay img { display: block; width: 100%; pointer-events: none; }
@@ -135,6 +148,7 @@
   <div id="cam2" class="cam"><div id="people"></div></div>
   <div id="kit"><div class="eyebrow"></div><p></p><button class="go" disabled aria-label="Let's go"></button></div>
   <div id="fx"></div>
+  <div id="closeup"><button class="pair" data-id="good" aria-label="Left pair" style="left:738px;top:258px;width:310px;height:340px"></button><button class="pair" data-id="bad" aria-label="Right pair" style="left:1048px;top:258px;width:310px;height:340px"></button><div class="qbox"><img class="tab" src="t_hearing.webp" alt=""><h2></h2><p></p></div></div>
   <div id="steps"><b></b><b></b><b></b><span></span></div>
   <div id="veil"><div id="sheet"></div></div>
   <!-- PLACEHOLDER title screen: logo, key image and Start -->
@@ -175,7 +189,7 @@
     locker: { eyebrow: 'Your locker', text: 'Tap what you need for the ramp.', go: 'Let\u2019s go',
       wrong: 'Take only what this job needs.', missing: 'Something you need is still in the locker.', notNeeded: 'Not needed for this job',
       goodEyebrow: 'Good job', goodTitle: 'Vest and safety boots', goodText: 'The vest makes you easy to see for pilots, drivers and the crew. The boots protect your feet and give you grip. Everything else stays in the locker.', goodGo: 'Put them on' },
-    muffs: { eyebrow: 'Hearing protection', title: 'Which pair do you take?', text: 'Two pairs are on the shelf. Look closely before you choose.',
+    muffs: { eyebrow: 'Hearing protection', title: 'Which pair do you take?', text: 'Two pairs hang on the shelf. Look closely, then tap the pair you take.',
       wrong: 'This pair has a cracked cup and a split cushion, so it cannot seal. It goes out of service. Choose again.',
       goodEyebrow: 'Good job', goodTitle: 'Ear defenders', goodText: 'Always check hearing protection for damage before you wear it. A sound pair protects you around running engines.', goodGo: 'Put them on' },
     done: { eyebrow: 'Ramp ready', title: 'You are geared up', text: 'High-visibility vest, safety boots and hearing protection are on. You are cleared to step out.', go: 'Play again' },
@@ -229,7 +243,7 @@
     var o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
 
     // clothes go on by switching which picture a body part shows; ear defenders swap the whole head
-    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'locker2.webp', 'p_kit.webp', 'p_panel.webp', 'b_letsgo.webp', 'b_puton.webp', 't_good.webp', 't_try.webp', 't_hearing.webp', 'tile.webp', 'tile_no.webp'].forEach(function (f) { new Image().src = f; });
+    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'locker2.webp', 'p_kit.webp', 'p_panel.webp', 'b_letsgo.webp', 'b_puton.webp', 't_good.webp', 't_try.webp', 't_hearing.webp', 'muffs_close.webp'].forEach(function (f) { new Image().src = f; });
     var HEAD = { bob: { box: [340, 15, 340, 320], at: [244, 22], poly: [[340,15],[680,15],[680,325],[544,325],[534,310],[514,328],[469,328],[448,310],[440,325],[340,325]] },
                  eva: { box: [320, 15, 380, 325], at: [258, 38], poly: [[320,15],[700,15],[700,335],[548,335],[542,300],[528,318],[508,330],[480,330],[461,318],[448,300],[440,335],[320,335]] } }[who];
     var gear = document.createElement('div'), hs = me.el.head.style; gear.className = 'part';
@@ -248,7 +262,7 @@
     }
 
     // what sits in the room, and where to tap
-    var muffArt = { bad: add('room', 'thing', 815, 170, 76, 105, 's_muffsbad.webp'), good: add('room', 'thing', 944, 170, 71, 99, 's_muffs.webp') };
+    var muffArt = { good: add('room', 'thing', 818, 170, 71, 99, 's_muffs.webp'), bad: add('room', 'thing', 940, 170, 76, 105, 's_muffsbad.webp') };
     var LX = -5, LY = 2, LS = 0.5, lockerOpen = add('room', 'art', LX, LY, 964 * LS, 1632 * LS, 'locker2.webp'); lockerOpen.style.opacity = 0;
     var spots = { locker: add('room', 'spot', 36, 32, 366, 750), muffs: add('room', 'spot', 795, 160, 250, 125) };
     var beacon = add('room', '', 0, 0); beacon.id = 'beacon'; beacon.innerHTML = '<i></i><span></span>';
@@ -331,16 +345,22 @@
       lockerOpen.style.opacity = 1; frameOn(CLOSE); say(); stage.classList.add('kit');
       after(1.0, function () { kitOn = true; LOCKER.forEach(function (it) { it.hot.classList.add('live'); }); });
     }
-    function muffSheet() {
-      var L = T.muffs, list = Math.random() < 0.5 ? PAIRS : [PAIRS[1], PAIRS[0]], S = sheet(tab('hearing') + '<h2>' + L.title + '</h2><p>' + L.text + '</p>' + optsHtml(list.map(function (p, i) { return { id: p.id, name: 'Pair ' + 'AB'[i], art: p.art }; })), 'clay2');
-      S.querySelector('.opts').style.cssText = 'justify-content:center;gap:28px;margin:18px 0 0'; [].forEach.call(S.querySelectorAll('.opt'), function (b) {
-        b.style.flex = '0 0 214px'; b.querySelector('i').style.height = '118px';
-        b.addEventListener('click', function () {
-          if (b.classList.contains('no')) return;
-          if (b.getAttribute('data-id') === 'good') return good(L, 's_muffs.webp', function () { muffArt.bad.classList.add('gone'); wear('hear', muffArt.good); });
-          b.classList.add('no'); b.querySelector('small').textContent = T.damaged; S.querySelector('.tab').src = 't_try.webp'; S.querySelector('p').textContent = L.wrong; me.shake = 0.9;
+    // Ear defenders: the camera pushes in on the shelf until the close picture takes over. The question sits on the wall and the two pairs are the answers.
+    var NEAR = { x: 567, y: 79, zoom: 3 }, near = $('closeup'), nearOn = false;
+    [].forEach.call(near.querySelectorAll('.pair'), function (b) {
+      b.addEventListener('click', function () {
+        var L = T.muffs; if (!nearOn || open || b.classList.contains('no')) return;
+        if (b.getAttribute('data-id') === 'good') return good(L, 's_muffs.webp', function () {
+          nearOn = false; near.className = ''; frameOn(null); $('cam2').style.opacity = 1; muffArt.bad.classList.add('gone'); wear('hear', muffArt.good);
         });
+        b.classList.add('no'); b.setAttribute('data-tag', T.damaged); near.querySelector('.tab').src = 't_try.webp'; near.querySelector('p').textContent = L.wrong;
       });
+    });
+    function muffSheet() {
+      var L = T.muffs; near.querySelector('h2').textContent = L.title; near.querySelector('p').textContent = L.text; near.querySelector('.tab').src = 't_hearing.webp';
+      frameOn(NEAR); $('cam2').style.opacity = 0;
+      after(0.7, function () { near.className = 'on'; });
+      after(1.15, function () { near.className = 'on ask'; nearOn = true; });
     }
     function doneSheet() {
       var D = T.done, S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_again.webp', D.go), 'clay2 narrow');
@@ -363,7 +383,7 @@
     dress(); step(0.02); requestAnimationFrame(frame);
     if (withFilm) film(who, begin); else begin();
     window.__game = { step: step, me: me, worn: worn, tap: function (k) { if (spots[k]) spots[k].click(); }, click: function (sel) { var e = $('sheet').querySelector(sel); if (e) e.click(); return !!e; },
-      sheet: function () { return open ? $('sheet').innerText : ''; }, take: function (id) { LOCKER.forEach(function (it) { if (it.id === id) (it.card || it.hot).click(); }); }, go: function () { kitGo.click(); }, kit: function () { return taken.map(function (it) { return it.id; }).join(',') + ' | ' + kitEye.textContent + ' | ' + kitText.textContent; }, beacon: function () { return beacon.style.display === 'block' ? beacon.querySelector('span').textContent : ''; } };
+      sheet: function () { return open ? $('sheet').innerText : ''; }, pair: function (id) { var b = near.querySelector('.pair[data-id=' + id + ']'); if (b) b.click(); }, take: function (id) { LOCKER.forEach(function (it) { if (it.id === id) (it.card || it.hot).click(); }); }, go: function () { kitGo.click(); }, kit: function () { return taken.map(function (it) { return it.id; }).join(',') + ' | ' + kitEye.textContent + ' | ' + kitText.textContent; }, beacon: function () { return beacon.style.display === 'block' ? beacon.querySelector('span').textContent : ''; } };
   }
 })();
 </script>
