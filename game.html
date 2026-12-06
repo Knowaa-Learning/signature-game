@@ -44,18 +44,20 @@
   #kit .go:hover { transform: translateY(-3px) scale(1.03); } #kit .go:active { transform: translateY(2px) scale(.98); }
   #kit .go[disabled] { opacity: .4; filter: grayscale(.6); cursor: default; transform: none; }
   #fx { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 16; }
-  .card { position: absolute; box-sizing: border-box; padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.15; color: #14284b;
-    transition: left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1), width .5s cubic-bezier(.3,.7,.2,1), height .5s cubic-bezier(.3,.7,.2,1), opacity .4s; }
-  .card.in { transition: left .6s cubic-bezier(.3,1.35,.45,1), top .6s cubic-bezier(.3,1.35,.45,1), width .6s cubic-bezier(.3,1.35,.45,1), height .6s cubic-bezier(.3,1.35,.45,1), opacity .4s; }
+  .card { position: absolute; box-sizing: border-box; padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1.15; color: #14284b;
+    transition: left .5s cubic-bezier(.3,.7,.2,1), top .5s cubic-bezier(.3,.7,.2,1), width .5s cubic-bezier(.3,.7,.2,1), height .5s cubic-bezier(.3,.7,.2,1), opacity .4s, transform .15s; }
+  .card.in { transition: left .6s cubic-bezier(.3,1.25,.45,1), top .6s cubic-bezier(.3,1.25,.45,1), width .6s cubic-bezier(.3,1.25,.45,1), height .6s cubic-bezier(.3,1.25,.45,1), opacity .4s, transform .15s; }
+  .card:before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: url(tile.webp) center / 100% 100% no-repeat; opacity: 0; transition: opacity .25s; }
+  .card.in:before { opacity: 1; transition-delay: .2s; }
+  .card.ok:before { right: -2.6%; top: -5.8%; background-image: url(tile_ok.webp); } .card.no:before { background-image: url(tile_no.webp); }
   .card i { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: center / contain no-repeat; transition: all .5s cubic-bezier(.3,.7,.2,1); }
-  .card i.b { opacity: 0; filter: drop-shadow(0 7px 5px rgba(90,60,30,.3)); } .card.in i.a { opacity: 0; } .card.in i.b { opacity: 1; }   /* on the way to the board the locker cut-out turns into the clean picture of the item */
-  .card.in i { bottom: 24px; }
-  .card span { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; padding: 3px 9px; border-radius: 10px; text-align: center; opacity: 0; transition: opacity .15s, background .2s, color .2s; }
+  .card i.b { opacity: 0; filter: drop-shadow(0 5px 4px rgba(90,60,30,.28)); } .card.in i.a { opacity: 0; } .card.in i.b { opacity: 1; }   /* on the way to the board the locker cut-out turns into the clean picture of the item */
+  .card.in i { left: 30px; right: 30px; top: 26px; bottom: 58px; }
+  .card span { position: absolute; left: 14px; right: 14px; bottom: 30px; text-align: center; white-space: nowrap; opacity: 0; transition: opacity .15s, color .2s; }
   .card.in span { opacity: 1; transition-delay: .3s; }
-  .card.in:hover i.b { transform: translateY(-4px) scale(1.04); }
-  .card.no span { background: #c62f23; color: #fff; } .card.no i.b { animation: nope .5s; }
+  .card.in:hover { transform: translateY(-4px); }
+  .card.no span { color: #c62f23; } .card.no i.b { animation: nope .5s; }
   @keyframes nope { 20% { transform: translateX(-7px) rotate(-3deg); } 50% { transform: translateX(7px) rotate(3deg); } 80% { transform: translateX(-4px); } }
-  .card.ok:after { content: "\2713"; position: absolute; right: 6px; top: 0; width: 34px; height: 34px; border-radius: 50%; background: #2e8b3e; box-shadow: 0 3px 0 #1f6a2c; color: #fff; font-weight: 800; font-size: 20px; line-height: 34px; text-align: center; animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
   @keyframes pop { from { transform: scale(0); } }
   .hole { transition: opacity .12s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7px, #000 calc(100% - 7px), transparent), linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 7px, #000 calc(100% - 7px), transparent), linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent); mask-composite: intersect; }
 
@@ -115,7 +117,7 @@
   .pair.no:after { content: attr(data-tag); position: absolute; left: 50%; bottom: -62px; transform: translateX(-50%); padding: 7px 16px; border-radius: 14px; background: #c62f23; box-shadow: 0 3px 0 #8f1f17; color: #fff; font-weight: 700; font-size: 17px; line-height: 1; white-space: nowrap; animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
 
   /* clay style: the message is a picture, and so is its button */
-  #sheet.clay { width: 1180px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  #sheet.clay { width: 1003px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   #sheet.clay img { display: block; width: 100%; pointer-events: none; }
   #sheet button.go.clayBtn, #sheet button.go.clayBtn:hover { position: absolute; border: 0; padding: 0; border-radius: 0; background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; cursor: pointer; transition: transform .15s; }
   #sheet button.go.clayBtn:hover { transform: translateY(-3px) scale(1.03); } #sheet button.go.clayBtn:active { transform: translateY(2px) scale(.98); }
@@ -245,7 +247,7 @@
     var o = function (part) { return [parseFloat(me.el[part].style.left) / q, parseFloat(me.el[part].style.top) / q]; };
 
     // clothes go on by switching which picture a body part shows; ear defenders swap the whole head
-    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'locker2.webp', 'p_kit.webp', 'p_panel.webp', 'b_letsgo.webp', 'b_puton.webp', 't_good.webp', 't_try.webp', 't_hearing.webp', 't_ready.webp', 'b_again.webp', 'muffs_close.webp'].forEach(function (f) { new Image().src = f; });
+    var plain = who + '_plain.webp', full = def.img, headFile = who + '_h_muffs.webp'; [plain, full, headFile, 'locker2.webp', 'p_kit.webp', 'p_panel.webp', 'b_letsgo.webp', 'b_puton.webp', 't_good.webp', 't_try.webp', 't_hearing.webp', 't_ready.webp', 'b_again.webp', 'muffs_close.webp', 'tile.webp', 'tile_ok.webp', 'tile_no.webp'].forEach(function (f) { new Image().src = f; });
     var HEAD = { bob: { box: [340, 15, 340, 320], at: [244, 22], poly: [[340,15],[680,15],[680,325],[544,325],[534,310],[514,328],[469,328],[448,310],[440,325],[340,325]] },
                  eva: { box: [320, 15, 380, 325], at: [258, 38], poly: [[320,15],[700,15],[700,335],[548,335],[542,300],[528,318],[508,330],[480,330],[461,318],[448,300],[440,335],[320,335]] } }[who];
     var gear = document.createElement('div'), hs = me.el.head.style; gear.className = 'part';
@@ -303,9 +305,8 @@
         function say(bad, text) { kitEye.textContent = bad ? T.tryAgain : L.eyebrow; kitText.className = bad ? 'bad' : ''; kitText.textContent = text || L.text; }
     function place(e, r) { e.style.left = r[0] + 'px'; e.style.top = r[1] + 'px'; e.style.width = r[2] + 'px'; e.style.height = r[3] + 'px'; }
     function onScreen(b) { return [(b[0] - CLOSE.x) * CLOSE.zoom, (b[1] - CLOSE.y) * CLOSE.zoom, b[2] * CLOSE.zoom, b[3] * CLOSE.zoom]; }
-    function layout() {          // in the order they were picked: the first lands top left, each next one goes under the shorter of the two columns
-      var cols = [246, 246];
-      taken.forEach(function (it) { var c = cols[0] <= cols[1] ? 0 : 1, w = it.size[0], h = it.size[1]; place(it.card, [(c ? 1254 : 1030) + (215 - w) / 2, cols[c], w, h]); cols[c] += h + 10; it.card.classList.add('in'); });
+    function layout() {          // in the order they were picked, left to right, top to bottom; every item in a tile of the same size
+      taken.forEach(function (it, n) { place(it.card, [n % 2 ? 1254 : 1032, 238 + Math.floor(n / 2) * 208, 212, 202]); it.card.classList.add('in'); });
       kitGo.disabled = !taken.length || busy;
     }
     LOCKER.forEach(function (it) {
@@ -330,8 +331,8 @@
       if (busy || !taken.length) return;
       var extra = taken.filter(function (it) { return !it.need; }), missed = LOCKER.filter(function (it) { return it.need && taken.indexOf(it) < 0; });
       busy = true; kitGo.disabled = true;
-      if (!extra.length && !missed.length) { taken.forEach(function (it) { it.card.classList.add('ok'); }); return after(0.9, function () { good(L, ['g_vest.webp', 'g_boots.webp'], putOn); }); }
-      extra.forEach(function (it) { it.card.classList.add('no'); it.card.querySelector('span').textContent = L.notNeeded; });
+      if (!extra.length && !missed.length) { say(); taken.forEach(function (it) { it.card.classList.add('ok'); }); return after(0.9, function () { good(L, ['g_vest.webp', 'g_boots.webp'], putOn); }); }
+      extra.forEach(function (it) { it.card.classList.add('no'); it.card.querySelector('span').textContent = T.notNeeded; });
       say(1, extra.length ? L.wrong : L.missing); me.shake = 0.9;
       after(extra.length ? 1.7 : 0.6, function () { extra.forEach(putBack); busy = false; layout(); });
     }
@@ -384,7 +385,7 @@
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
     function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
     function begin() {             // the lead's message and what to do about it, then the room is yours
-      var Bf = T.brief, S = sheet('<img src="m_brief.webp" alt="' + Bf.alt + '"><button class="go clayBtn" aria-label="' + Bf.go + '" style="right:96px;bottom:96px;width:372px;height:124px;background-image:url(b_gearup.webp)"></button>', 'clay');
+      var Bf = T.brief, S = sheet('<img src="m_brief.webp" alt="' + Bf.alt + '"><button class="go clayBtn" aria-label="' + Bf.go + '" style="right:82px;bottom:82px;width:316px;height:105px;background-image:url(b_gearup.webp)"></button>', 'clay');
       S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'flex'; me.hop = 0; after(0.8, next); }); });
     }
     dress(); step(0.02); requestAnimationFrame(frame);
