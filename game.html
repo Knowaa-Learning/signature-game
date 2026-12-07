@@ -124,7 +124,7 @@
 
   /* title, character choice, film, and the black fade between them */
   #title, #pick, #film { position: absolute; inset: 0; display: none; z-index: 60; overflow: hidden; }
-  #title .keyart { position: absolute; inset: 0; background: url(hangar.webp) center / cover no-repeat; }
+  #title .keyart { position: absolute; inset: 0; background: url(hangar2.webp) center / cover no-repeat; }
   #title .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,28,54,.92) 0, rgba(15,28,54,.75) 38%, rgba(15,28,54,0) 70%); }
   #title .brand { position: absolute; left: 110px; top: 110px; display: flex; align-items: center; gap: 20px; color: #fff; font: 600 30px/1.1 system-ui, sans-serif; letter-spacing: .14em; }
   #title .brand i { width: 150px; height: 46px; background: url(logo_mark.png) center / contain no-repeat; filter: brightness(0) invert(1); }
@@ -133,7 +133,10 @@
   button.big { position: absolute; left: 110px; top: 620px; padding: 26px 90px; border: 0; border-radius: 60px; background: #ffd21f; box-shadow: 0 8px 0 #d4a900; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; cursor: pointer; }
   button.big:active { transform: translateY(4px); box-shadow: 0 4px 0 #d4a900; }
   #title .ph { position: absolute; left: 112px; bottom: 40px; color: #fff; opacity: .5; font: 600 16px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-  #pick { background: radial-gradient(ellipse at 50% 100%, #e9d3bd 0, #d9bcab 45%, #b99a88 100%); }
+  #pick { background: #aeb3b8; }
+  #pick:before { content: ''; position: absolute; inset: -12px; background: url(hangar2.webp) center / cover no-repeat; filter: blur(3px); }
+  #pick:after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.72) 0, rgba(255,255,255,.3) 22%, rgba(255,255,255,.12) 60%, rgba(255,255,255,.4) 100%); }
+  #pick h2, #pick .names, .pickHit { z-index: 1; }
   #pick h2 { position: absolute; left: 0; right: 0; top: 70px; margin: 0; text-align: center; color: #172b4d; font: 800 64px/1 system-ui, sans-serif; }
   #pick .names { position: absolute; left: 0; right: 0; top: 925px; display: flex; justify-content: center; gap: 0; } #pick .names span { width: 536px; text-align: center; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; }
   .pickHit { position: absolute; top: 190px; width: 400px; height: 800px; border: 0; border-radius: 40px; background: transparent; cursor: pointer; transition: background .15s, box-shadow .15s; }
