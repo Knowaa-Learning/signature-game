@@ -155,8 +155,8 @@
   #ramp .csh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(30,30,52,.2) 0, rgba(30,30,52,.12) 45%, rgba(30,30,52,0) 70%); animation: csh 52s linear infinite; }
   @keyframes csh { from { transform: translateX(1900px); } to { transform: translateX(-1100px); } }
   #ramp .tug { animation: tug 44s linear 3s infinite backwards; } @keyframes tug { from { transform: translateX(1750px); } 62%, to { transform: translateX(-260px); } }
-  #ramp .bird { background: url(k_bird.webp) 0 0 / 336px 126px no-repeat; animation: flap .52s steps(4) infinite, fly 24s linear 2s infinite backwards; }
-  @keyframes flap { to { background-position: -336px 0; } }
+  #ramp .bird { background: url(k_bird.webp) 0 0 / 1104px 126px no-repeat; animation: flap .9s steps(12) infinite, fly 24s linear 2s infinite backwards; }
+  @keyframes flap { to { background-position: -1104px 0; } }
   @keyframes fly { from { transform: translate(1650px, 40px); } 30% { transform: translate(900px, 0); } 62%, to { transform: translate(-200px, 26px); } }
   #ramp .jet { transform-origin: 297px 493px; transform: translate(1500px, -74px) scale(.8); transition: transform 7s cubic-bezier(.15,.6,.25,1); }
   #ramp .jet.in { transform: none; }
@@ -465,11 +465,11 @@
       function ly(name, depth) { var d = el(cam, 'ly'); d.depth = depth; L[name] = d; return d; }
       function put(layer, x, y, w, h, src, cls, tag) { var e = document.createElement(tag || (src ? 'img' : 'div')); if (src && !tag) { e.src = src; e.alt = ''; } else if (src) e.style.backgroundImage = 'url(' + src + ')'; if (cls) e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; e.style.height = h + 'px'; layer.appendChild(e); return e; }
       put(ly('sky', 0.06), -258, H - 460, 1800, 463, 'r2_sky.webp');
-      ly('clouds', 0.14); put(L.clouds, -20, 30, 1598, 187, 'r2_clouds.webp').className = 'drift'; put(L.clouds, 0, 150, 84, 126, null, 'bird');
+      ly('clouds', 0.14); put(L.clouds, -20, 30, 1598, 187, 'r2_clouds.webp').className = 'drift'; put(L.clouds, 0, 140, 92, 126, null, 'bird');
       put(ly('ground', 1), -332, H - 5, 2040, 502, 'r2_apron.webp'); put(L.ground, 0, 640, 900, 260, null, 'csh');
       // the hangar stands on the apron: drawn over it, moving with it, with the shade it casts on the ground in front
       put(L.ground, 30, 572, 1282, 46, null, 'hsh'); put(L.ground, 40, 196, 1262, 392, 'r2_hangar.webp'); put(L.ground, 653, 293, 184, 42, null, 'sign');
-      put(L.ground, 0, 548, 118, 60, 'k_tug.webp', 'tug');                    // a tow tractor crossing far away, in front of the hangar
+      put(L.ground, 0, 518, 176, 89, 'k_tug.webp', 'tug');                    // a tow tractor crossing far away, in front of the hangar
       // loose objects that should not be on a ramp; they lie there from the start and are picked up in the last step
       var fods = [put(L.ground, 1150, 760, 112, 55, 'k_bottle.webp', 'fod', 'button'), put(L.ground, 520, 786, 62, 32, 'k_bolt.webp', 'fod', 'button')];
       // the jet, with its own shadow, taxis in toward the camera and stops with the nose wheel on the mark
