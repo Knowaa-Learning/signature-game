@@ -149,6 +149,12 @@
   #ramp img { display: block; width: 100%; height: 100%; }
   #ramp .sign { background: url(logo_mark.png) center / contain no-repeat; }
   #ramp .gsh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(40,34,40,.34) 0, rgba(40,34,40,.16) 45%, rgba(40,34,40,0) 70%); }
+  #ramp .jet { transform: translateX(1750px); transition: transform 7s cubic-bezier(.15,.6,.25,1); }
+  #ramp .jet.in { transform: none; }
+  #ramp .jet > * { position: absolute; }
+  #ramp .beacon { width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #ff2a1f; box-shadow: 0 0 14px 7px rgba(255,50,30,.75), 0 0 46px 20px rgba(255,50,30,.35); animation: beacon 1s steps(1) infinite; }
+  #ramp .jet.off .beacon { animation: none; opacity: 0; }
+  @keyframes beacon { 0% { opacity: 1; } 22% { opacity: 0; } }
   #ramp .again { right: 36px; top: 30px; width: 200px; height: 58px; z-index: 5; border: 0; padding: 0; cursor: pointer; background: transparent center / contain no-repeat; }
   #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 80; }
 </style>
@@ -392,8 +398,13 @@
       put(ly('sky', 0.08), -75, H - 591, 1685, 843, 'r_sky.webp');
       ly('hangar', 0.3); put(L.hangar, 40, H + 16, 1090, 26, null, 'gsh'); put(L.hangar, 60, H + 28 - 188, 1056, 198, 'r_hangar.webp'); put(L.hangar, 60 + 440, H + 28 - 188 + 54, 176, 22, null, 'sign');
       put(ly('ground', 1), -341, H - 16, 2217, 571, 'r_apron.webp');
-      var k = 0.56, holder = put(ly('me', 1), 0, 0, 0, 0); holder.style.transformOrigin = '0 0'; holder.style.transform = 'translate(' + (560 - BX * k) + 'px,' + (850 - BY * k) + 'px) scale(' + k + ')'; holder.appendChild(me.body.closest('.char'));
-      ly('front', 1.7); put(L.front, -70, 610, 400, 477, 'r_gpu.webp'); put(L.front, 1010, 790, 640, 285, 'r_barrier.webp');
+      // the jet: rolls in from the right with its beacons flashing, stops on the spot, then the beacons go out. PREVIEW of the arrival
+      var JS = 0.62, jet = put(ly('jet', 1), 390, 352, 0, 0, null, 'jet');
+      put(jet, 40, 596 * JS - 22, 1648 * JS - 120, 44, null, 'gsh'); put(jet, 0, 0, 1648 * JS, 596 * JS, 'j_jet.webp');
+      [[1445, 12], [915, 239], [588, 489]].forEach(function (b) { put(jet, b[0] * JS, b[1] * JS, 16, 16, null, 'beacon'); });
+      after(0.6, function () { jet.classList.add('in'); }); after(10.2, function () { jet.classList.add('off'); });
+      var k = 0.56, holder = put(ly('me', 1), 0, 0, 0, 0); holder.style.transformOrigin = '0 0'; holder.style.transform = 'translate(' + (300 - BX * k) + 'px,' + (850 - BY * k) + 'px) scale(' + k + ')'; holder.appendChild(me.body.closest('.char'));
+      ly('front', 1.7); put(L.front, -190, 640, 400, 477, 'r_gpu.webp'); put(L.front, 1010, 790, 640, 285, 'r_barrier.webp');
       var again = document.createElement('button'); again.className = 'again'; again.style.position = 'absolute'; again.style.backgroundImage = 'url(b_again.webp)'; again.setAttribute('aria-label', T.next.go); R.appendChild(again);
       again.addEventListener('click', function () { location.href = location.pathname + '?who=' + who; });
       $('cam').style.display = 'none'; $('cam2').style.display = 'none'; $('steps').style.display = 'none'; R.style.display = 'block'; me.lookTo = 0;
