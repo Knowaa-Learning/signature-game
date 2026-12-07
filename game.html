@@ -142,6 +142,14 @@
   #pick .names span { transition: opacity .25s; } #pick .names span.off { opacity: .4; }
   #film { background: #000; } #film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #filmSkip { position: absolute; right: 40px; bottom: 36px; padding: 14px 28px; border: 0; border-radius: 30px; background: rgba(255,255,255,.22); color: #fff; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
+  /* the ramp: sky, hangar, apron and close pieces as separate layers that slide at different speeds */
+  #ramp { position: absolute; inset: 0; display: none; z-index: 30; overflow: hidden; background: #a9c6ea; }
+  #ramp .ly { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+  #ramp .ly > * { position: absolute; }
+  #ramp img { display: block; width: 100%; height: 100%; }
+  #ramp .sign { background: url(logo_mark.png) center / contain no-repeat; }
+  #ramp .gsh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(40,34,40,.34) 0, rgba(40,34,40,.16) 45%, rgba(40,34,40,0) 70%); }
+  #ramp .again { right: 36px; top: 30px; width: 200px; height: 58px; z-index: 5; border: 0; padding: 0; cursor: pointer; background: transparent center / contain no-repeat; }
   #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 80; }
 </style>
 </head>
@@ -153,6 +161,7 @@
   <div id="kit"><div class="eyebrow"></div><p></p><button class="go" disabled aria-label="Let's go"></button></div>
   <div id="fx"></div>
   <div id="closeup"><button class="pair" data-id="good" aria-label="Left pair" style="left:738px;top:258px;width:310px;height:340px"></button><button class="pair" data-id="bad" aria-label="Right pair" style="left:1048px;top:258px;width:310px;height:340px"></button><div class="qbox"><img class="tab" src="t_hearing.webp" alt=""><h2></h2><p></p></div></div>
+  <div id="ramp"></div>
   <div id="steps"><b></b><b></b><b></b><span></span></div>
   <div id="veil"><div id="sheet"></div></div>
   <!-- PLACEHOLDER title screen: logo, key image and Start -->
@@ -376,9 +385,20 @@
       var S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_letsgo.webp', D.go), 'clay2 narrow');
       S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'none'; film(OUT, nextScene, true); }); });
     }
-    function nextScene() {         // PLACEHOLDER: the assignment on the ramp is built from here
-      var N = T.next, S = sheet('<h2>' + N.title + '</h2><p>' + N.text + '</p>' + clayGo('b_again.webp', N.go), 'clay2 narrow');
-      S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; });
+    function nextScene() {         // the ramp. PLACEHOLDER for the assignment: the place is built, what happens here comes next
+      var R = $('ramp'), H = 490, camX = -90, camTo = 0, L = {};
+      function ly(name, depth) { var d = document.createElement('div'); d.className = 'ly'; d.depth = depth; R.appendChild(d); L[name] = d; return d; }
+      function put(layer, x, y, w, h, src, cls) { var e = document.createElement(src ? 'img' : 'div'); if (src) { e.src = src; e.alt = ''; } if (cls) e.className = cls; e.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; layer.appendChild(e); return e; }
+      put(ly('sky', 0.08), -75, H - 591, 1685, 843, 'r_sky.webp');
+      ly('hangar', 0.3); put(L.hangar, 40, H + 16, 1090, 26, null, 'gsh'); put(L.hangar, 60, H + 28 - 188, 1056, 198, 'r_hangar.webp'); put(L.hangar, 60 + 440, H + 28 - 188 + 54, 176, 22, null, 'sign');
+      put(ly('ground', 1), -341, H - 16, 2217, 571, 'r_apron.webp');
+      var k = 0.56, holder = put(ly('me', 1), 0, 0, 0, 0); holder.style.transformOrigin = '0 0'; holder.style.transform = 'translate(' + (560 - BX * k) + 'px,' + (850 - BY * k) + 'px) scale(' + k + ')'; holder.appendChild(me.body.closest('.char'));
+      ly('front', 1.7); put(L.front, -70, 610, 400, 477, 'r_gpu.webp'); put(L.front, 1010, 790, 640, 285, 'r_barrier.webp');
+      var again = document.createElement('button'); again.className = 'again'; again.style.position = 'absolute'; again.style.backgroundImage = 'url(b_again.webp)'; again.setAttribute('aria-label', T.next.go); R.appendChild(again);
+      again.addEventListener('click', function () { location.href = location.pathname + '?who=' + who; });
+      $('cam').style.display = 'none'; $('cam2').style.display = 'none'; $('steps').style.display = 'none'; R.style.display = 'block'; me.lookTo = 0;
+      addEventListener('pointermove', function (e) { camTo = Math.max(-90, Math.min(90, ((e.clientX - offX) / scale - 768) / 768 * 90)); });
+      (function pan() { camX += (camTo - camX) * 0.045; for (var n in L) L[n].style.transform = 'translateX(' + (-camX * L[n].depth).toFixed(2) + 'px)'; requestAnimationFrame(pan); })();
     }
 
     // ---------- frame loop ----------
@@ -395,7 +415,8 @@
       S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'flex'; me.hop = 0; after(0.8, next); }); });
     }
     dress(); step(0.02); requestAnimationFrame(frame);
-    if (withFilm) film({ bob: 'intro_bob.mp4' }[who], begin); else begin();
+    if (qs.has('ramp')) { worn.vest = worn.boots = worn.hear = 1; dress(); nextScene(); }      // test: straight to the ramp
+    else if (withFilm) film({ bob: 'intro_bob.mp4' }[who], begin); else begin();
     window.__game = { step: step, me: me, worn: worn, tap: function (k) { if (spots[k]) spots[k].click(); }, click: function (sel) { var e = $('sheet').querySelector(sel); if (e) e.click(); return !!e; },
       sheet: function () { return open ? $('sheet').innerText : ''; }, pair: function (id) { var b = near.querySelector('.pair[data-id=' + id + ']'); if (b) b.click(); }, take: function (id) { LOCKER.forEach(function (it) { if (it.id === id) (it.card || it.hot).click(); }); }, go: function () { kitGo.click(); }, kit: function () { return taken.map(function (it) { return it.id; }).join(',') + ' | ' + kitEye.textContent + ' | ' + kitText.textContent; }, beacon: function () { return beacon.style.display === 'block' ? beacon.querySelector('span').textContent : ''; } };
   }
