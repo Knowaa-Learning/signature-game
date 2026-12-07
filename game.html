@@ -149,6 +149,7 @@
   #ramp .ly > * { position: absolute; }
   #ramp img { display: block; width: 100%; height: 100%; }
   #ramp .sign { background: url(logo_mark.png) center / contain no-repeat; }
+  #ramp .hsh { background: linear-gradient(180deg, rgba(38,32,40,.5) 0, rgba(38,32,40,.5) 30%, rgba(38,32,40,.2) 55%, rgba(38,32,40,0) 100%); filter: blur(5px); }
   #ramp .gsh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(40,34,40,.34) 0, rgba(40,34,40,.16) 45%, rgba(40,34,40,0) 70%); }
   #ramp .jet { transform: translateX(1750px); transition: transform 7s cubic-bezier(.15,.6,.25,1); }
   #ramp .jet.in { transform: none; }
@@ -432,8 +433,9 @@
       function put(layer, x, y, w, h, src, cls, tag) { var e = document.createElement(tag || (src ? 'img' : 'div')); if (src && !tag) { e.src = src; e.alt = ''; } else if (src) e.style.backgroundImage = 'url(' + src + ')'; if (cls) e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; e.style.height = h + 'px'; layer.appendChild(e); return e; }
       put(ly('sky', 0.06), -258, H - 460, 1800, 463, 'r2_sky.webp');
       put(ly('clouds', 0.14), -20, 30, 1598, 187, 'r2_clouds.webp').className = 'drift';
-      ly('hangar', 0.5); put(L.hangar, 20, 568, 1300, 30, null, 'gsh'); put(L.hangar, 40, 196, 1262, 392, 'r2_hangar.webp'); put(L.hangar, 653, 293, 184, 42, null, 'sign');
       put(ly('ground', 1), -332, H - 5, 2040, 502, 'r2_apron.webp');
+      // the hangar stands on the apron: drawn over it, moving with it, with the shade it casts on the ground in front
+      put(L.ground, 30, 572, 1282, 46, null, 'hsh'); put(L.ground, 40, 196, 1262, 392, 'r2_hangar.webp'); put(L.ground, 653, 293, 184, 42, null, 'sign');
       // loose objects that should not be on a ramp; they lie there from the start and can be picked up in the last step
       var fods = [put(L.ground, 1236, 742, 118, 45, 'j_bottle.webp', 'fod', 'button'), put(L.ground, 742, 806, 56, 26, 'j_bolt.webp', 'fod', 'button')];
       // the jet rolls in from the right with its beacons flashing and stops with the nose wheel on the mark
