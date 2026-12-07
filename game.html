@@ -302,7 +302,7 @@
     }
     // Tapping the locker opens it and the camera moves in to a closer frame: the open locker on the left, the character beside it.
     
-    var CLOSE = { x: 56, y: 46, zoom: 1.32 };
+    var CLOSE = { x: 0, y: 46, zoom: 1.32 };
     function frameOn(f) { var t = f ? 'scale(' + f.zoom + ') translate(' + -f.x + 'px,' + -f.y + 'px)' : ''; $('cam').style.transform = t; $('cam2').style.transform = t; }
     // The kit: every item is painted in the open locker. A tap takes it: it leaves the locker and lands in the white area.
     // A tap there puts it back. "Let's go" checks the choice.
