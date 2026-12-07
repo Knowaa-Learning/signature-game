@@ -240,6 +240,8 @@
   /* the objective, as a tag with an icon and a few words; chapter 1 shows it top centre, the ramp top left */
   #chip { position: absolute; left: 24px; top: 14px; width: 330px; height: 93px; z-index: 21; opacity: 0; transform: translateY(-18px); transition: opacity .3s, transform .3s; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(16,24,40,.3)); }
   #chip.on { opacity: 1; transform: none; }
+  #ramp .endv { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; object-fit: cover; z-index: 5; opacity: 0; pointer-events: none; transition: opacity .8s; background: #000; }
+  #ramp .endv.on { opacity: 1; transition: none; }
   #ramp .chip { position: absolute; left: 24px; top: 28px; width: 420px; height: 118px; z-index: 6; opacity: 0; transform: translateY(-18px); transition: opacity .3s, transform .3s; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(16,24,40,.3)); }
   #ramp .chip.on { opacity: 1; transform: none; }
   #ramp .gauges { position: absolute; left: 36px; top: 158px; display: flex; gap: 12px; z-index: 6; opacity: 0; transform: translateY(-10px); transition: opacity .3s, transform .3s; pointer-events: none; }
@@ -608,15 +610,20 @@
       // 3. check: pick up what does not belong on the ramp
       var found = 0;
       function count() { cnt.textContent = found + ' / ' + fods.length; cnt.className = 'cnt on'; }
-      function spot() { state = 'spot'; step(2); aim('check'); count(); if (END) { $('filmVideo').src = END; $('filmVideo').load(); } fods.forEach(function (f) { f.classList.add('live'); }); }
+      function spot() { state = 'spot'; step(2); aim('check'); count(); if (END && !endV) { endV = el(R, 'endv', 'video'); endV.muted = true; endV.playsInline = true; endV.setAttribute('playsinline', ''); endV.preload = 'auto'; endV.src = END; endV.load(); } fods.forEach(function (f) { f.classList.add('live'); }); }
       fods.forEach(function (f, n) { f.setAttribute('aria-label', 'Loose object ' + (n + 1)); f.addEventListener('click', function () { if (state !== 'spot' || f.classList.contains('gone')) return; f.classList.add('gone'); found++; count(); if (found === fods.length) { state = 'pause'; after(0.9, function () { praise(X.spotGood, finish); }); } }); });
       var END = { bob: 'end_ramp2.mp4' }[who];        // the closing film of the chapter: he walks up as the door opens. Only Bob has one so far
       function ending() { aim(); var D = X.done, stars = ''; for (var i = 0; i < 3; i++) stars += '<img src="u_star' + (i < lives ? '' : '_off') + '.webp" alt="">';
         var S = sheet(tab('ready') + '<div class="stars">' + stars + '</div><h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b2_again.webp', D.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; }); }
       function doorOpen() { jetOpen.style.opacity = 1; jetShut.style.opacity = 0; }
+      // the closing film plays inside the ramp, under the tag, the step badges and the shields, so it reads as the game carrying on.
+      // It cuts in on the same wide view, and when it ends it melts back into the scene, where the door now stands open.
+      var endV = null;
       function finish() { state = 'done'; step(3); aim('clear');
-        if (END) { shot(0); after(1.3, function () { film(END, function () { after(0.7, ending); }, true); after(0.6, doorOpen); }); }      // the film starts on the same wide view; behind it the door is opened, so the ramp matches when it ends
-        else { shot(1.1); doorOpen(); me.hop = 0; after(2.6, ending); } }
+        if (!END || !endV) { shot(1.1); doorOpen(); me.hop = 0; return after(2.6, ending); }
+        var over = false; function back() { if (over) return; over = true; doorOpen(); endV.classList.remove('on'); after(0.9, ending); }
+        shot(0); endV.onended = back; endV.onerror = back; endV.onplaying = function () { endV.onplaying = null; endV.classList.add('on'); after(0.6, doorOpen); };
+        after(1.3, function () { endV.currentTime = 0; var pl = endV.play(); if (pl && pl.catch) pl.catch(back); }); }
 
       // the opener: what this chapter asks of you, as three cards, then the jet comes in
       var W = X.how, opener = el(R, 'opener'), ban = el(opener, 'ban', 'img'); ban.src = 'o_banner.webp'; ban.alt = 'Chapter 2: The arrival';
