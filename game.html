@@ -151,8 +151,8 @@
   #ramp .ly img { width: 100%; height: 100%; }
   #ramp .drift { animation: drift 46s ease-in-out infinite alternate; } @keyframes drift { to { transform: translateX(-230px); } }
   #ramp .sign { background: url(logo_mark.png) center / contain no-repeat; }
-  #ramp .hsh { background: linear-gradient(180deg, rgba(38,32,40,.5) 0, rgba(38,32,40,.5) 30%, rgba(38,32,40,.2) 55%, rgba(38,32,40,0) 100%); filter: blur(5px); }
-  #ramp .csh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(30,30,52,.2) 0, rgba(30,30,52,.12) 45%, rgba(30,30,52,0) 70%); animation: csh 52s linear infinite; }
+  #ramp .hsh { background: rgba(38,32,40,.42); filter: blur(8px); }
+  #ramp .csh { border-radius: 50%; background: rgba(30,30,52,.2); filter: blur(40px); animation: csh 52s linear infinite; }
   @keyframes csh { from { transform: translateX(1900px); } to { transform: translateX(-1100px); } }
   #ramp .tug { animation: tug 44s linear 3s infinite backwards; } @keyframes tug { from { transform: translateX(1750px); } 62%, to { transform: translateX(-260px); } }
   #ramp .bird { background: url(k_bird2.webp) 0 0 / 1104px 126px no-repeat; animation: flap .9s steps(12) infinite, fly 24s linear 2s infinite backwards; }
@@ -161,9 +161,9 @@
   #ramp .jet { transform-origin: 297px 493px; transform: translate(1500px, -74px) scale(.8); transition: transform 7s cubic-bezier(.15,.6,.25,1); }
   #ramp .jet.in { transform: none; }
   #ramp .jet img { transition: opacity .8s; }
-  #ramp .jsh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(30,26,34,.42) 0, rgba(30,26,34,.26) 40%, rgba(30,26,34,0) 70%); }
+  #ramp .jsh { border-radius: 50%; background: rgba(20,16,24,.55); filter: blur(10px); }
   #ramp .beacon { width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #ff3a2a; box-shadow: 0 0 16px 9px rgba(255,50,30,.8), 0 0 60px 26px rgba(255,50,30,.35); animation: beacon 1s steps(1) infinite; }
-  #ramp .spill { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,40,20,.34) 0, rgba(255,40,20,.14) 45%, rgba(255,40,20,0) 70%); animation: beacon 1s steps(1) infinite; }
+  #ramp .spill { border-radius: 50%; background: rgba(255,40,20,.3); filter: blur(22px); animation: beacon 1s steps(1) infinite; }
   #ramp .jet.off .beacon, #ramp .jet.off .spill { animation: none; opacity: 0; }
   @keyframes beacon { 0% { opacity: 1; } 24% { opacity: 0; } }
   #ramp .fan { border-radius: 50%; background: repeating-conic-gradient(rgba(255,255,255,0) 0 14deg, rgba(255,255,255,.42) 14deg 28deg); animation: spin .16s linear infinite; opacity: 0; transition: opacity 3s; }
@@ -173,6 +173,9 @@
   #ramp .hit { border: 0; padding: 0; background: transparent; cursor: pointer; }
   #ramp .prop { opacity: 0; transform: translateY(-46px) scale(.6); transition: opacity .25s, transform .45s cubic-bezier(.3,1.5,.5,1); pointer-events: none; }
   #ramp .prop.on { opacity: 1; transform: none; }
+  /* what a cone casts on the apron: dark where it touches, fading out to the right, away from the morning sun */
+  #ramp .psh { border-radius: 50%; background: rgba(26,22,30,.5); filter: blur(4px); transform: skewX(-24deg) scale(.4); opacity: 0; transition: opacity .3s .12s, transform .3s .12s; pointer-events: none; }
+  #ramp .psh.on { opacity: 1; transform: skewX(-24deg); }
   #ramp .fod { border: 0; padding: 0; background: center / contain no-repeat; pointer-events: none; transition: opacity .35s, transform .35s; }
   #ramp .fod.live { pointer-events: auto; cursor: pointer; }
   #ramp .fod.gone { opacity: 0; transform: translateY(-50px) scale(1.5); pointer-events: none; }
@@ -468,7 +471,7 @@
       ly('clouds', 0.14); put(L.clouds, -20, 30, 1598, 187, 'r2_clouds.webp').className = 'drift'; put(L.clouds, 0, 140, 92, 126, null, 'bird');
       put(ly('ground', 1), -332, H - 5, 2040, 502, 'r2_apron.webp'); put(L.ground, 0, 640, 900, 260, null, 'csh');
       // the hangar stands on the apron: drawn over it, moving with it, with the shade it casts on the ground in front
-      put(L.ground, 30, 572, 1282, 46, null, 'hsh'); put(L.ground, 40, 196, 1262, 392, 'r2_hangar.webp'); put(L.ground, 653, 293, 184, 42, null, 'sign');
+      put(L.ground, 40, 578, 1262, 26, null, 'hsh'); put(L.ground, 40, 196, 1262, 392, 'r2_hangar.webp'); put(L.ground, 653, 293, 184, 42, null, 'sign');
       put(L.ground, 0, 518, 176, 89, 'k_tug.webp', 'tug');                    // a tow tractor crossing far away, in front of the hangar
       // loose objects that should not be on a ramp; they lie there from the start and are picked up in the last step
       var fods = [put(L.ground, 1150, 760, 112, 55, 'k_bottle.webp', 'fod', 'button'), put(L.ground, 520, 786, 62, 32, 'k_bolt.webp', 'fod', 'button')];
@@ -481,7 +484,7 @@
       // chocks at the nose wheel, cones ahead of the nose and at both wingtips
       ly('props', 1); var chocks = put(L.props, 611 - 56, 711 - 36, 112, 47, 'k_chocks.webp', 'prop');
       // each cone is sized by how far away it stands: the two near the camera are clearly larger than the one at the far wingtip
-      var cones = [[322, 664], [446, 774], [1436, 772]].map(function (c) { var h = 0.49 * (c[1] - H), w = h * 0.92; return put(L.props, c[0] - w / 2, c[1] - h * 0.92, w, h, 'k_cone.webp', 'prop'); });
+      var cones = [[322, 664], [446, 774], [1436, 772]].map(function (c) { var h = 0.49 * (c[1] - H), w = h * 0.92, sh = put(L.props, c[0] - w * 0.4, c[1] - h * 0.21, w * 2.1, h * 0.3, null, 'psh'), cone = put(L.props, c[0] - w / 2, c[1] - h * 0.92, w, h, 'k_cone.webp', 'prop'); cone.sh = sh; return cone; });
       var k = 0.56, holder = put(ly('me', 1), 0, 0, 0, 0); holder.style.transformOrigin = '0 0'; holder.style.transform = 'translate(' + (200 - BX * k) + 'px,' + (858 - BY * k) + 'px) scale(' + k + ')'; holder.appendChild(me.body.closest('.char'));
       // the power unit and the rail stand on the apron close to the camera, cut from the ramp picture with their own shadows
       ly('front', 1); put(L.front, -95, 754, 380, 273, 'r2_gpu.webp'); put(L.front, 1276, 812, 355, 215, 'r2_rail2.webp');
@@ -526,7 +529,7 @@
           after(3.1, function () { chocks.classList.add('on'); closeUp.classList.remove('on', 'thud'); state = 'secure'; tell(X.conesNext); tray.classList.add('on'); });
         }
         else if (id === 'cones') { if (!did.chocks) return wrong('cones', X.conesEarly); did.cones = 1; state = 'pause'; tiles.cones.classList.add('used'); tray.classList.remove('on'); shot(0);
-          cones.forEach(function (c, n) { after(0.9 + n * 0.3, function () { c.classList.add('on'); }); }); after(2.9, function () { praise(X.secureGood, spot); }); }
+          cones.forEach(function (c, n) { after(0.9 + n * 0.3, function () { c.classList.add('on'); c.sh.classList.add('on'); }); }); after(2.9, function () { praise(X.secureGood, spot); }); }
         else wrong('gpu', X.gpuEarly);
       }
       // 3. check: pick up what does not belong on the ramp
