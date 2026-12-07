@@ -40,7 +40,7 @@
   #kit .eyebrow { display: none; }
   #kit p { position: absolute; left: 1002px; top: 232px; width: 416px; margin: 0; text-align: center; font-weight: 600; font-size: 19px; line-height: 1.3; color: #5a4a3a; white-space: nowrap; transition: color .2s; }
   #kit p.bad { color: #c62f23; }
-  #kit .go { position: absolute; left: 1060px; top: 852px; width: 300px; height: 84px; padding: 0; border: 0; background: url(b_letsgo.webp) center / 100% 100% no-repeat; cursor: pointer; pointer-events: auto; transition: transform .15s, opacity .2s, filter .2s; }
+  #kit .go { position: absolute; left: 1078px; top: 846px; width: 264px; height: 94px; padding: 0; border: 0; background: url(b2_letsgo.webp) center / 100% 100% no-repeat; cursor: pointer; pointer-events: auto; transition: transform .15s, opacity .2s, filter .2s; }
   #kit .go:hover { transform: translateY(-3px) scale(1.03); } #kit .go:active { transform: translateY(2px) scale(.98); }
   #kit .go[disabled] { opacity: .4; filter: grayscale(.6); cursor: default; transform: none; }
   #fx { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 16; }
@@ -102,13 +102,13 @@
   #sheet.clay2 .foot { margin-top: 20px; }
   #sheet.clay2 .opt, #sheet.clay2 .opt.no { border: 0; border-radius: 0; padding: 24px 16px 34px; font-size: 16px; background: url(tile.webp) center / 100% 100% no-repeat; }
   #sheet.clay2 .opt.no { background-image: url(tile_no.webp); } #sheet.clay2 .opt.no small { color: #c62f23; font-size: 14px; font-weight: 700; } #sheet.clay2 .opt small { margin-top: 2px; }
-  #sheet button.go.clayBtn.flow, #sheet button.go.clayBtn.flow:hover { position: static; width: 236px; height: 65px; }
+  #sheet button.go.clayBtn.flow, #sheet button.go.clayBtn.flow:hover { position: static; width: 250px; height: 89px; }
   /* the close look at the shelf: the camera pushes in, the question sits on the wall, and the two pairs themselves are the answers */
   #cam2 { transition: transform 1s cubic-bezier(.45,0,.2,1), opacity .4s; }
   #closeup { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; z-index: 18; opacity: 0; pointer-events: none; transition: opacity .45s ease-in-out; background: url(muffs_close.webp) center / 100% 100% no-repeat; }
   #closeup.on { opacity: 1; pointer-events: auto; }
   .qbox { position: absolute; left: 60px; top: 590px; width: 606px; box-sizing: border-box; padding: 4px 10px 0; border: 62px solid transparent; border-image: url(p_panel.webp) 104 fill / 62px; border-radius: 60px; background: #f3e2c6; filter: drop-shadow(0 16px 22px rgba(60,35,20,.35)); opacity: 0; transform: translateY(24px); transition: opacity .35s, transform .35s; }
-  #closeup.ask .qbox { opacity: 1; transform: none; }
+  #closeup.ask.oops .qbox { opacity: 1; transform: none; }      /* the box only appears to explain a wrong pick; the objective tag carries the instruction */
   .qbox .tab { position: absolute; left: -26px; top: -98px; height: 72px; clip-path: inset(0 0 7% 0); }
   .qbox h2 { margin: 6px 0 8px; font-weight: 800; font-size: 34px; line-height: 1.15; letter-spacing: -.01em; } .qbox p { margin: 0; font-size: 22px; line-height: 1.4; color: #4d4338; }
   .pair { position: absolute; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.4), rgba(255,255,255,0)) center / 0 0 no-repeat; cursor: pointer; transition: background-size .25s; display: none; }
@@ -130,8 +130,8 @@
   #title .brand i { width: 150px; height: 46px; background: url(logo_mark.png) center / contain no-repeat; filter: brightness(0) invert(1); }
   #title h1 { position: absolute; left: 106px; top: 330px; margin: 0; color: #fff; font: 800 132px/1 system-ui, sans-serif; letter-spacing: -.02em; }
   #title p { position: absolute; left: 112px; top: 480px; margin: 0; color: #ffd21f; font: 600 36px/1.2 system-ui, sans-serif; }
-  button.big { position: absolute; left: 104px; top: 868px; padding: 24px 84px; border: 0; border-radius: 60px; background: #ffd21f; box-shadow: 0 8px 0 #d4a900; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; cursor: pointer; }
-  button.big:active { transform: translateY(4px); box-shadow: 0 4px 0 #d4a900; }
+  button.big { position: absolute; left: 92px; top: 846px; width: 462px; height: 132px; padding: 0; border: 0; background: url(o_start2.webp) center / 100% 100% no-repeat; color: transparent; font-size: 0; cursor: pointer; filter: drop-shadow(0 12px 14px rgba(0,0,0,.45)); animation: pulse 1.6s ease-in-out infinite; }
+  button.big:hover { animation-play-state: paused; transform: scale(1.05); } button.big:active { transform: scale(.97); }
   #title .ph { position: absolute; left: 112px; bottom: 40px; color: #fff; opacity: .5; font: 600 16px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
   #pick { background: radial-gradient(ellipse at 50% 100%, #e9d3bd 0, #d9bcab 45%, #b99a88 100%); }
   #pick h2 { position: absolute; left: 0; right: 0; top: 70px; margin: 0; text-align: center; color: #172b4d; font: 800 64px/1 system-ui, sans-serif; }
@@ -221,6 +221,24 @@
   #ramp .opener .go:hover { animation-play-state: paused; transform: scale(1.06); }
   @keyframes startIn { from { transform: scale(0); } } @keyframes pulse { 50% { transform: scale(1.05); } }
   #sheet .stars { display: flex; gap: 10px; margin: 0 0 10px; } #sheet .stars img { width: 66px; height: 63px; }
+  /* a result as a picture card: the picture and its title are painted, the one-line reason is live text, the button sits under it */
+  #sheet.cardp { width: 440px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; }
+  #sheet.cardp .qc { position: relative; width: 440px; height: 697px; background: center / 100% 100% no-repeat; filter: drop-shadow(0 18px 22px rgba(8,12,24,.5)); }
+  #sheet.cardp .qc p { position: absolute; left: 9%; right: 9%; top: 71.5%; bottom: 5.5%; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #172b4d; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 19px; line-height: 1.32; }
+  #sheet.cardp .foot { margin-top: 14px; }
+  /* the objective, as a tag with an icon and a few words; chapter 1 shows it top centre, the ramp top left */
+  #chip { position: absolute; left: 24px; top: 14px; width: 420px; height: 118px; z-index: 21; opacity: 0; transform: translateY(-18px); transition: opacity .3s, transform .3s; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(16,24,40,.3)); }
+  #chip.on { opacity: 1; transform: none; }
+  #ramp .chip { position: absolute; left: 24px; top: 28px; width: 420px; height: 118px; z-index: 6; opacity: 0; transform: translateY(-18px); transition: opacity .3s, transform .3s; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(16,24,40,.3)); }
+  #ramp .chip.on { opacity: 1; transform: none; }
+  #ramp .gauges { position: absolute; left: 36px; top: 158px; display: flex; gap: 12px; z-index: 6; opacity: 0; transform: translateY(-10px); transition: opacity .3s, transform .3s; pointer-events: none; }
+  #ramp .gauges.on { opacity: 1; transform: none; }
+  #ramp .gauges img { width: 104px; height: 101px; filter: drop-shadow(0 6px 8px rgba(16,24,40,.3)); } #ramp .gauges img.flip { animation: pop .5s; }
+  #ramp .cnt { position: absolute; left: 456px; top: 58px; padding: 10px 22px; border-radius: 30px; background: #172b4d; box-shadow: 0 0 0 4px #f3e2c6, 0 8px 12px rgba(16,24,40,.3); color: #f6e7c8; font-weight: 800; font-style: italic; font-size: 30px; line-height: 1.1; z-index: 6; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #ramp .cnt.on { opacity: 1; }
+  #ramp .stamp { position: absolute; left: 568px; top: 290px; width: 400px; height: 398px; z-index: 7; opacity: 0; pointer-events: none; filter: drop-shadow(0 14px 18px rgba(0,0,0,.45)); }
+  #ramp .stamp.go { animation: slam 1.7s both; }
+  @keyframes slam { 0% { opacity: 0; transform: scale(2.6) rotate(-16deg); } 12% { opacity: 1; transform: scale(.93) rotate(-7deg); } 20% { transform: scale(1) rotate(-7deg); } 78% { opacity: 1; transform: scale(1) rotate(-7deg); } 100% { opacity: 0; transform: scale(1.05) rotate(-7deg); } }
   #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 80; }
 </style>
 </head>
@@ -232,6 +250,7 @@
   <div id="kit"><div class="eyebrow"></div><p></p><button class="go" disabled aria-label="Let's go"></button></div>
   <div id="fx"></div>
   <div id="closeup"><button class="pair" data-id="good" aria-label="Left pair" style="left:738px;top:258px;width:310px;height:340px"></button><button class="pair" data-id="bad" aria-label="Right pair" style="left:1048px;top:258px;width:310px;height:340px"></button><div class="qbox"><img class="tab" src="t_hearing.webp" alt=""><h2></h2><p></p></div></div>
+  <img id="chip" alt="">
   <div id="ramp"></div>
   <div id="steps"><b></b><b></b><b></b><span></span></div>
   <div id="veil"><div id="sheet"></div></div>
@@ -268,28 +287,28 @@
     tapLocker: 'Tap your locker', tapMuffs: 'Tap the ear defenders',
     locker: { eyebrow: 'Your locker', text: 'Tap what you need for the ramp.', go: 'Let\u2019s go',
       wrong: 'Take only what this job needs.', missing: 'Something you need is still in the locker.', notNeeded: 'Not needed for this job',
-      goodEyebrow: 'Good job', goodTitle: 'Vest and safety boots', goodText: 'The vest makes you easy to see for pilots, drivers and the crew. The boots protect your feet and give you grip. Everything else stays in the locker.', goodGo: 'Put them on' },
+      goodEyebrow: 'Good job', goodTitle: 'Vest and safety boots', goodText: 'The vest makes you easy to see. The boots protect your feet and give you grip. Everything else stays in the locker.', goodGo: 'Put them on' },
     muffs: { eyebrow: 'Hearing protection', title: 'Which pair do you take?', text: 'Two pairs hang on the shelf. Look closely, then tap the pair you take.',
       wrong: 'This pair has a cracked cup and a split cushion, so it cannot seal. It goes out of service. Choose again.',
       goodEyebrow: 'Good job', goodTitle: 'Ear defenders', goodText: 'Always check hearing protection for damage before you wear it. A sound pair protects you around running engines.', goodGo: 'Put them on' },
     done: { eyebrow: 'Ramp ready', title: 'You are geared up', text: 'High-visibility vest, safety boots and hearing protection are on. You are cleared to step out.', go: 'Let\u2019s go' },
     next: { title: 'Out on the ramp', text: 'The next scene starts here.', go: 'Play again' },
     ramp: {      // DRAFT wording, to be checked against Signature's own procedures
-      how: { go: 'Let\u2019s go', start: 'Start',
+      how: { go: 'Continue', start: 'Start',
         cards: ['Stay back until the engines stop and the beacon goes out.', 'Chocks first, then cones. Equipment comes last.', 'Pick up anything that should not be on the ramp.'],
         lives: 'You have three shields. Every unsafe move costs one.' },
       waitHint: 'Jet is taxiing in. Tap the aircraft when it is safe to approach.',
       moving: 'Stay back! The aircraft is still moving.',
       running: 'Not yet! Engines are running and the beacon is flashing.',
-      waitGood: { title: 'Now it is safe', text: 'Engines off and beacon off. Only then do you walk up to an aircraft.' },
+      waitGood: { img: 'q_safe.webp', title: 'Now it is safe', text: 'Engines off and beacon off. Only then do you walk up to an aircraft.' },
       secureHint: 'Secure the aircraft. Tap what goes on first.',
       items: { chocks: 'Wheel chocks', cones: 'Safety cones', gpu: 'Ground power' },
       conesEarly: 'Chocks first! The aircraft must not be able to roll.',
       conesNext: 'Chocks are on. What comes next?',
       gpuEarly: 'Not yet! Secure the aircraft before any equipment comes near it.',
-      secureGood: { title: 'Aircraft secured', text: 'Chocks stop it from rolling. Cones mark the nose and the wingtips so vehicles keep their distance.' },
+      secureGood: { img: 'q_secured.webp', title: 'Aircraft secured', text: 'Chocks stop it from rolling. Cones mark the nose and the wingtips so vehicles keep their distance.' },
       spotHint: 'Check the ramp. Tap anything that should not be there.', found: 'found',
-      spotGood: { title: 'Ramp is clear', text: 'Loose objects can be pulled into an engine or cut a tyre. Pick up whatever you find, every time.' },
+      spotGood: { img: 'q_clear.webp', title: 'Ramp is clear', text: 'Loose objects can be pulled into an engine or cut a tyre. Pick up whatever you find, every time.' },
       fail: { title: 'Out of shields', text: 'On a real ramp there are no second chances. Take this arrival again.', go: 'Try again' },
       done: { title: 'Aircraft received', text: 'You waited for engines and beacon, secured the aircraft and cleared the ramp. The passengers can step out.', go: 'Play again' }
     },
@@ -375,7 +394,7 @@
     function next() {
       stepNo++; for (var k in spots) spots[k].classList.remove('live');
       if (stepNo >= STEPS.length) { show(beacon, false); return after(1.4, doneSheet); }
-      var s = STEPS[stepNo]; spots[s.spot].classList.add('live'); beacon.style.left = s.at[0] + 'px'; beacon.style.top = s.at[1] + 'px'; beacon.className = s.left ? 'left' : ''; beacon.querySelector('span').textContent = s.label; show(beacon, true);
+      var s = STEPS[stepNo]; goal(s.spot === 'locker' ? 'locker' : 'pair'); spots[s.spot].classList.add('live'); beacon.style.left = s.at[0] + 'px'; beacon.style.top = s.at[1] + 'px'; beacon.className = s.left ? 'left' : ''; beacon.querySelector('span').textContent = s.label; show(beacon, true);
     }
     STEPS.forEach(function (s, i) { spots[s.spot].addEventListener('click', function () { if (i === stepNo && !open) { show(beacon, false); s.open(); } }); });
 
@@ -390,11 +409,12 @@
 
     function tab(name) { return '<img class="tab" src="t_' + name + '.webp" alt="">'; }
     function clayGo(file, label) { return '<div class="foot"><button class="go clayBtn flow" aria-label="' + label + '" style="background-image:url(' + file + ')"></button></div>'; }
-    function good(L, art, fn) {       // the same closing panel for a correct choice: what it is, why it matters, put it on
-      var pics = [].concat(art), bg = pics.length > 1 ? 'background:url(' + pics[0] + ') 10% 40% / 52% no-repeat, url(' + pics[1] + ') 96% 78% / 46% no-repeat' : 'background-image:url(' + pics[0] + ')';
-      var S = sheet(tab('good') + '<div class="cols"><div class="hero" style="' + bg + '"></div><div class="txt"><h2>' + L.goodTitle + '</h2><p>' + L.goodText + '</p>' + clayGo('b_puton.webp', L.goodGo) + '</div></div>', 'clay2');
+    function cardPop(img, text, btn, label, fn) {       // a result card: painted picture and title, the reason as text, one button
+      var S = sheet('<div class="qc" style="background-image:url(' + img + ')"><p>' + text + '</p></div>' + clayGo(btn, label), 'cardp');
       S.querySelector('.go').addEventListener('click', function () { close(fn); });
     }
+    function goal(name) { var c = $('chip'); if (!name) { c.className = ''; return; } c.src = 'c_' + name + '.webp'; c.className = 'on'; }      // the objective tag of chapter 1
+    function good(L, art, fn) { goal(); cardPop([].concat(art).length > 1 ? 'q_vest.webp' : 'q_ears.webp', L.goodText, 'b2_puton.webp', L.goodGo, fn); }
     // Tapping the locker opens it and the camera moves in to a closer frame: the open locker on the left, the character beside it.
     
     var CLOSE = { x: 0, y: 46, zoom: 1.32 };
@@ -446,7 +466,7 @@
       });
     }
     function lockerSheet() {
-      lockerOpen.style.opacity = 1; frameOn(CLOSE); say(); stage.classList.add('kit');
+      lockerOpen.style.opacity = 1; frameOn(CLOSE); say(); goal('kit'); stage.classList.add('kit');
       after(1.0, function () { kitOn = true; LOCKER.forEach(function (it) { it.hot.classList.add('live'); }); });
     }
     // Ear defenders: the camera pushes in on the shelf until the close picture takes over. The question sits on the wall and the two pairs are the answers.
@@ -457,7 +477,7 @@
         if (b.getAttribute('data-id') === 'good') return good(L, 's_muffs.webp', function () {
           nearOn = false; near.className = ''; $('cam').style.transitionDuration = ''; frameOn(null); $('cam2').style.opacity = 1; shelfArt.style.opacity = 0; wear('hear');
         });
-        b.classList.add('no'); b.setAttribute('data-tag', T.damaged); near.querySelector('.tab').src = 't_try.webp'; near.querySelector('p').textContent = L.wrong;
+        b.classList.add('no'); b.setAttribute('data-tag', T.damaged); near.querySelector('.tab').src = 't_try.webp'; near.querySelector('p').textContent = L.wrong; near.querySelector('h2').textContent = T.damaged; near.classList.add('oops');
       });
     });
     function muffSheet() {
@@ -468,8 +488,7 @@
     }
     function doneSheet() {
       var D = T.done, OUT = { bob: 'outro_bob.mp4' }[who]; if (OUT) { $('filmVideo').src = OUT; $('filmVideo').load(); }      // have the film ready, so the cut to it is instant
-      var S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_letsgo.webp', D.go), 'clay2 narrow');
-      S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'none'; film(OUT, nextScene, true); }); });
+      goal(); cardPop('q_geared.webp', D.text, 'b2_letsgo.webp', D.go, function () { $('steps').style.display = 'none'; film(OUT, nextScene, true); });
     }
     function nextScene() {         // the ramp: receive the aircraft. Wait until it is safe, secure it, check the ramp
       var R = $('ramp'), H = 530, camX = -90, camTo = 0, L = {}, X = T.ramp;
@@ -499,7 +518,7 @@
       // the power unit and the rail stand on the apron close to the camera, cut from the ramp picture with their own shadows
       ly('front', 1); put(L.front, -95, 754, 380, 273, 'r2_gpu.webp'); put(L.front, 1276, 812, 355, 215, 'r2_rail2.webp');
       var closeUp = el(R, 'close'), wheelA = el(closeUp, '', 'img'), wheelB = el(closeUp, '', 'img'); wheelA.src = 'k_wheel.webp'; wheelB.src = 'k_wheel_chocks.webp'; wheelA.alt = wheelB.alt = ''; wheelB.style.opacity = 0;
-      var hint = el(R, 'hint'), badges = el(R, 'badges'), livesEl = el(R, 'lives'), tray = el(R, 'tray');
+      var chip = el(R, 'chip', 'img'), gauges = el(R, 'gauges'), cnt = el(R, 'cnt'), stamp = el(R, 'stamp', 'img'), gEng = el(gauges, '', 'img'), gBea = el(gauges, '', 'img'), badges = el(R, 'badges'), livesEl = el(R, 'lives'), tray = el(R, 'tray');
       var badge = ['wait', 'secure', 'check'].map(function (n) { var b = el(badges, '', 'img'); b.src = 'u_' + n + '.webp'; b.alt = n; return b; });
       var shield = [0, 1, 2].map(function () { var b = el(livesEl, '', 'img'); b.src = 'u_shield.webp'; b.alt = ''; return b; });
       $('cam').style.display = 'none'; $('cam2').style.display = 'none'; $('steps').style.display = 'none'; R.style.display = 'block'; me.lookTo = 0.4;
@@ -507,49 +526,54 @@
       (function pan() { camX += (camTo - camX) * 0.045; for (var n in L) L[n].style.transform = 'translateX(' + (-camX * L[n].depth).toFixed(2) + 'px)'; requestAnimationFrame(pan); })();
       function shot(z) { cam.style.transform = z ? 'scale(' + z + ')' : ''; }
 
-      var state = 'intro', stopped = false, safe = false, warnT = 0, calm = '', lives = 3, cool = false;
+      chip.alt = stamp.alt = ''; gEng.alt = 'Engine'; gBea.alt = 'Beacon'; gEng.src = 'g_eng_red.webp'; gBea.src = 'g_bea_red.webp'; goal();
+      var state = 'intro', stopped = false, safe = false, lives = 3, cool = false;
       function step(n) { badge.forEach(function (b, i) { b.className = i < n ? 'done' : i === n ? 'now' : ''; }); }
-      function tell(text, warn) { if (!warn) calm = text; hint.textContent = text; hint.className = 'hint on' + (warn ? ' warn' : ''); if (warn) { var id = ++warnT; after(3.4, function () { if (id === warnT && hint.classList.contains('warn')) tell(calm); }); } else warnT++; }
-      function lose(text) {         // an unsafe move: the lead says so on the radio and one shield is gone
-        if (cool) return; cool = true; after(1.3, function () { cool = false; });      // one slip, one shield: a flurry of taps does not empty them
-        tell(text, true); me.shake = 0.9; if (lives < 1) return; lives--; var sh = shield[lives]; sh.src = 'u_shield_off.webp'; sh.classList.remove('pop'); void sh.offsetWidth; sh.classList.add('pop');
-        if (!lives) { state = 'pause'; after(1.1, function () { tray.classList.remove('on'); hint.className = 'hint'; var F = X.fail, S = sheet(tab('try') + '<h2>' + F.title + '</h2><p>' + F.text + '</p>' + clayGo('b_again.webp', F.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who + '&ramp'; }); }); }
+      function aim(name) { if (!name) { chip.className = 'chip'; return; } chip.src = 'c_' + name + '.webp'; chip.className = 'chip on'; }      // the objective tag
+      function light(g, file) { g.src = file; g.classList.remove('flip'); void g.offsetWidth; g.classList.add('flip'); }
+      function lose(kind) {         // an unsafe move: a red stop stamp says why in two words, and one shield is gone
+        if (cool) return; cool = true; after(1.5, function () { cool = false; });      // one slip, one shield: a flurry of taps does not empty them
+        stamp.src = 's_' + kind + '.webp'; stamp.className = 'stamp'; void stamp.offsetWidth; stamp.className = 'stamp go'; me.shake = 0.9;
+        if (lives < 1) return; lives--; var sh = shield[lives]; sh.src = 'u_shield_off.webp'; sh.classList.remove('pop'); void sh.offsetWidth; sh.classList.add('pop');
+        if (!lives) { state = 'pause'; after(1.6, function () { tray.classList.remove('on'); aim(); gauges.classList.remove('on'); var F = X.fail, S = sheet(tab('try') + '<h2>' + F.title + '</h2><p>' + F.text + '</p>' + clayGo('b2_tryagain.webp', F.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who + '&ramp'; }); }); }
       }
-      function praise(G, fn) { hint.className = 'hint'; var S = sheet(tab('good') + '<h2>' + G.title + '</h2><p>' + G.text + '</p>' + clayGo('b_letsgo.webp', X.how.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { close(fn); }); }
+      function praise(G, fn) { aim(); gauges.classList.remove('on'); cnt.className = 'cnt'; cardPop(G.img, G.text, 'b2_continue.webp', X.how.go, fn); }
       // the engines: a soft rush of air that winds down when they are shut off
       var eng = (function () { try { var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0), i; for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         n.buffer = b; n.loop = true; var f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.7; var g = ac.createGain(); g.gain.value = 0; n.connect(f); f.connect(g); g.connect(ac.destination); n.start();
         return { up: function () { ac.resume(); g.gain.linearRampToValueAtTime(0.1, ac.currentTime + 4); }, down: function () { var t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 3); f.frequency.setValueAtTime(1100, t); f.frequency.exponentialRampToValueAtTime(180, t + 3); } }; } catch (e) { return { up: function () {}, down: function () {} }; } })();
 
-      // 1. wait: approaching is only right once the engines have stopped and the beacon is out
-      function arrive() { state = 'wait'; step(0); tell(X.waitHint); jet.classList.add('in', 'hot'); eng.up(); after(7.2, function () { stopped = true; shot(1.1); }); after(9.5, function () { eng.down(); jet.classList.remove('hot'); }); after(12.8, function () { jet.classList.add('off'); safe = true; }); }
-      jetHit.addEventListener('click', function () { if (state !== 'wait' || open) return; if (!safe) return lose(stopped ? X.running : X.moving); state = 'pause'; praise(X.waitGood, secure); });
+      // 1. wait: the two lights tell when it is safe. Approaching is only right once the engine and the beacon are both green
+      function arrive() { state = 'wait'; step(0); aim('wait'); gauges.classList.add('on'); jet.classList.add('in', 'hot'); eng.up();
+        after(7.2, function () { stopped = true; shot(1.1); aim('tap'); }); after(9.5, function () { eng.down(); jet.classList.remove('hot'); });
+        after(12.4, function () { light(gEng, 'g_eng_green.webp'); }); after(13.2, function () { jet.classList.add('off'); light(gBea, 'g_bea_green.webp'); safe = true; }); }
+      jetHit.addEventListener('click', function () { if (state !== 'wait' || open) return; if (!safe) return lose(stopped ? 'running' : 'moving'); state = 'pause'; praise(X.waitGood, secure); });
       // 2. secure: chocks first, then cones; equipment only after that
       var tiles = {}, did = { chocks: 0, cones: 0 };
       [['chocks', 'k_chocks.webp'], ['cones', 'k_cone.webp'], ['gpu', 'r2_gpu.webp']].forEach(function (it) {
         var b = el(tray, 'rt', 'button'); b.innerHTML = '<i style="background-image:url(' + it[1] + ')"></i><span>' + X.items[it[0]] + '</span>'; tiles[it[0]] = b;
         b.addEventListener('click', function () { if (state !== 'secure') return; pick(it[0]); });
       });
-      function wrong(id, text) { var b = tiles[id]; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); after(1.6, function () { b.classList.remove('no'); }); lose(text); }
-      function secure() { state = 'secure'; step(1); tell(X.secureHint); tray.classList.add('on'); }
+      function wrong(id) { var b = tiles[id]; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); after(1.6, function () { b.classList.remove('no'); }); lose('notyet'); }
+      function secure() { state = 'secure'; step(1); aim('secure'); tray.classList.add('on'); }
       function pick(id) {
         if (id === 'chocks') {          // cut to the nose wheel, the chocks go on, cut back
-          did.chocks = 1; state = 'pause'; tiles.chocks.classList.add('used'); tray.classList.remove('on'); hint.className = 'hint'; closeUp.classList.add('on');
+          did.chocks = 1; state = 'pause'; tiles.chocks.classList.add('used'); tray.classList.remove('on'); aim(); closeUp.classList.add('on');
           after(1.0, function () { wheelB.style.opacity = 1; closeUp.classList.add('thud'); });
-          after(3.1, function () { chocks.classList.add('on'); closeUp.classList.remove('on', 'thud'); state = 'secure'; tell(X.conesNext); tray.classList.add('on'); });
+          after(3.1, function () { chocks.classList.add('on'); closeUp.classList.remove('on', 'thud'); state = 'secure'; aim('secure'); tray.classList.add('on'); });
         }
-        else if (id === 'cones') { if (!did.chocks) return wrong('cones', X.conesEarly); did.cones = 1; state = 'pause'; tiles.cones.classList.add('used'); tray.classList.remove('on'); shot(0);
+        else if (id === 'cones') { if (!did.chocks) return wrong('cones'); did.cones = 1; state = 'pause'; tiles.cones.classList.add('used'); tray.classList.remove('on'); shot(0);
           cones.forEach(function (c, n) { after(0.9 + n * 0.3, function () { c.classList.add('on'); c.sh.classList.add('on'); }); }); after(2.9, function () { praise(X.secureGood, spot); }); }
-        else wrong('gpu', X.gpuEarly);
+        else wrong('gpu');
       }
       // 3. check: pick up what does not belong on the ramp
       var found = 0;
-      function count() { tell(X.spotHint + ' ' + found + ' of ' + fods.length + ' ' + X.found + '.'); }
-      function spot() { state = 'spot'; step(2); count(); fods.forEach(function (f) { f.classList.add('live'); }); }
+      function count() { cnt.textContent = found + ' / ' + fods.length; cnt.className = 'cnt on'; }
+      function spot() { state = 'spot'; step(2); aim('check'); count(); fods.forEach(function (f) { f.classList.add('live'); }); }
       fods.forEach(function (f, n) { f.setAttribute('aria-label', 'Loose object ' + (n + 1)); f.addEventListener('click', function () { if (state !== 'spot' || f.classList.contains('gone')) return; f.classList.add('gone'); found++; count(); if (found === fods.length) { state = 'pause'; after(0.9, function () { praise(X.spotGood, finish); }); } }); });
-      function finish() { state = 'done'; step(3); shot(1.1); jetOpen.style.opacity = 1; jetShut.style.opacity = 0; me.hop = 0; after(2.6, function () {
-        var D = X.done, stars = ''; for (var i = 0; i < 3; i++) stars += '<img src="u_star' + (i < lives ? '' : '_off') + '.webp" alt="">';
-        var S = sheet(tab('ready') + '<div class="stars">' + stars + '</div><h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_again.webp', D.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; }); }); }
+      function finish() { state = 'done'; step(3); aim('clear'); shot(1.1); jetOpen.style.opacity = 1; jetShut.style.opacity = 0; me.hop = 0; after(2.6, function () {
+        aim(); var D = X.done, stars = ''; for (var i = 0; i < 3; i++) stars += '<img src="u_star' + (i < lives ? '' : '_off') + '.webp" alt="">';
+        var S = sheet(tab('ready') + '<div class="stars">' + stars + '</div><h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b2_again.webp', D.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; }); }); }
 
       // the opener: what this chapter asks of you, as three cards, then the jet comes in
       var W = X.how, opener = el(R, 'opener'), ban = el(opener, 'ban', 'img'); ban.src = 'o_banner.webp'; ban.alt = 'Chapter 2: The arrival';
@@ -557,7 +581,7 @@
       el(opener, 'rule').innerHTML = '<img src="u_shield.webp" alt=""><img src="u_shield.webp" alt=""><img src="u_shield.webp" alt=""><span>' + W.lives + '</span>';
       var startB = el(opener, 'go', 'button'); startB.setAttribute('aria-label', W.start);
       startB.addEventListener('click', function () { if (state !== 'intro') return; opener.classList.add('out'); arrive(); });
-      window.__ramp = { state: function () { return state + ' safe=' + safe + ' lives=' + lives + ' | ' + hint.textContent; }, start: function () { startB.click(); }, jet: function () { jetHit.click(); }, pick: function (id) { tiles[id].click(); }, fod: function (n) { fods[n].click(); } };
+      window.__ramp = { state: function () { return state + ' safe=' + safe + ' lives=' + lives + ' | ' + (chip.className === 'chip on' ? chip.getAttribute('src') : '-') + ' | ' + (stamp.getAttribute('src') || ''); }, start: function () { startB.click(); }, jet: function () { jetHit.click(); }, pick: function (id) { tiles[id].click(); }, fod: function (n) { fods[n].click(); } };
     }
 
     // ---------- frame loop ----------
@@ -570,8 +594,8 @@
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
     function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
     function begin() {             // the lead's message and what to do about it, then the room is yours
-      var Bf = T.brief, S = sheet('<img src="m_brief.webp" alt="' + Bf.alt + '"><button class="go clayBtn" aria-label="' + Bf.go + '" style="right:82px;bottom:82px;width:316px;height:105px;background-image:url(b_gearup.webp)"></button>', 'clay');
-      S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'flex'; me.hop = 0; after(0.8, next); }); });
+      var Bf = T.brief, S = sheet('<img src="m_brief.webp" alt="' + Bf.alt + '"><button class="go clayBtn" aria-label="' + Bf.go + '" style="right:84px;bottom:78px;width:310px;height:110px;background-image:url(b2_gearup.webp)"></button>', 'clay');
+      S.querySelector('.go').addEventListener('click', function () { close(function () { me.hop = 0; after(0.8, next); }); });
     }
     dress(); step(0.02); requestAnimationFrame(frame);
     if (qs.has('ramp')) { worn.vest = worn.boots = worn.hear = 1; dress(); nextScene(); }      // test: straight to the ramp
