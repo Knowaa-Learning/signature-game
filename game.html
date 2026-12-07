@@ -610,7 +610,7 @@
       function count() { cnt.textContent = found + ' / ' + fods.length; cnt.className = 'cnt on'; }
       function spot() { state = 'spot'; step(2); aim('check'); count(); if (END) { $('filmVideo').src = END; $('filmVideo').load(); } fods.forEach(function (f) { f.classList.add('live'); }); }
       fods.forEach(function (f, n) { f.setAttribute('aria-label', 'Loose object ' + (n + 1)); f.addEventListener('click', function () { if (state !== 'spot' || f.classList.contains('gone')) return; f.classList.add('gone'); found++; count(); if (found === fods.length) { state = 'pause'; after(0.9, function () { praise(X.spotGood, finish); }); } }); });
-      var END = { bob: 'end_ramp.mp4' }[who];        // the closing film of the chapter: he walks up as the door opens. Only Bob has one so far
+      var END = { bob: 'end_ramp2.mp4' }[who];        // the closing film of the chapter: he walks up as the door opens. Only Bob has one so far
       function ending() { aim(); var D = X.done, stars = ''; for (var i = 0; i < 3; i++) stars += '<img src="u_star' + (i < lives ? '' : '_off') + '.webp" alt="">';
         var S = sheet(tab('ready') + '<div class="stars">' + stars + '</div><h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b2_again.webp', D.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; }); }
       function doorOpen() { jetOpen.style.opacity = 1; jetShut.style.opacity = 0; }
