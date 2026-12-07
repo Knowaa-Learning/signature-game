@@ -155,7 +155,7 @@
   #ramp .csh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(30,30,52,.2) 0, rgba(30,30,52,.12) 45%, rgba(30,30,52,0) 70%); animation: csh 52s linear infinite; }
   @keyframes csh { from { transform: translateX(1900px); } to { transform: translateX(-1100px); } }
   #ramp .tug { animation: tug 44s linear 3s infinite backwards; } @keyframes tug { from { transform: translateX(1750px); } 62%, to { transform: translateX(-260px); } }
-  #ramp .bird { background: url(k_bird.webp) 0 0 / 1104px 126px no-repeat; animation: flap .9s steps(12) infinite, fly 24s linear 2s infinite backwards; }
+  #ramp .bird { background: url(k_bird2.webp) 0 0 / 1104px 126px no-repeat; animation: flap .9s steps(12) infinite, fly 24s linear 2s infinite backwards; }
   @keyframes flap { to { background-position: -1104px 0; } }
   @keyframes fly { from { transform: translate(1650px, 40px); } 30% { transform: translate(900px, 0); } 62%, to { transform: translate(-200px, 26px); } }
   #ramp .jet { transform-origin: 297px 493px; transform: translate(1500px, -74px) scale(.8); transition: transform 7s cubic-bezier(.15,.6,.25,1); }
@@ -480,10 +480,11 @@
       var jetHit = put(jet, 110, 150, 900, 290, null, 'hit', 'button'); jetHit.setAttribute('aria-label', 'The aircraft');
       // chocks at the nose wheel, cones ahead of the nose and at both wingtips
       ly('props', 1); var chocks = put(L.props, 611 - 56, 711 - 36, 112, 47, 'k_chocks.webp', 'prop');
-      var cones = [[430, 775], [1400, 775], [310, 668]].map(function (c) { return put(L.props, c[0] - 34, c[1] - 68, 68, 74, 'k_cone.webp', 'prop'); });
+      // each cone is sized by how far away it stands: the two near the camera are clearly larger than the one at the far wingtip
+      var cones = [[322, 664], [446, 774], [1436, 772]].map(function (c) { var h = 0.49 * (c[1] - H), w = h * 0.92; return put(L.props, c[0] - w / 2, c[1] - h * 0.92, w, h, 'k_cone.webp', 'prop'); });
       var k = 0.56, holder = put(ly('me', 1), 0, 0, 0, 0); holder.style.transformOrigin = '0 0'; holder.style.transform = 'translate(' + (200 - BX * k) + 'px,' + (858 - BY * k) + 'px) scale(' + k + ')'; holder.appendChild(me.body.closest('.char'));
       // the power unit and the rail stand on the apron close to the camera, cut from the ramp picture with their own shadows
-      ly('front', 1); put(L.front, -95, 754, 380, 273, 'r2_gpu.webp'); put(L.front, 1276, 812, 355, 215, 'r2_rail.webp');
+      ly('front', 1); put(L.front, -95, 754, 380, 273, 'r2_gpu.webp'); put(L.front, 1276, 812, 355, 215, 'r2_rail2.webp');
       var closeUp = el(R, 'close'), wheelA = el(closeUp, '', 'img'), wheelB = el(closeUp, '', 'img'); wheelA.src = 'k_wheel.webp'; wheelB.src = 'k_wheel_chocks.webp'; wheelA.alt = wheelB.alt = ''; wheelB.style.opacity = 0;
       var hint = el(R, 'hint'), badges = el(R, 'badges'), livesEl = el(R, 'lives'), tray = el(R, 'tray');
       var badge = ['wait', 'secure', 'check'].map(function (n) { var b = el(badges, '', 'img'); b.src = 'u_' + n + '.webp'; b.alt = n; return b; });
