@@ -142,40 +142,70 @@
   #pick .names span { transition: opacity .25s; } #pick .names span.off { opacity: .4; }
   #film { background: #000; } #film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #filmSkip { position: absolute; right: 40px; bottom: 36px; padding: 14px 28px; border: 0; border-radius: 30px; background: rgba(255,255,255,.22); color: #fff; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
-  /* the ramp: sky, hangar, apron and close pieces as separate layers that slide at different speeds */
-  #ramp { position: absolute; inset: 0; display: none; z-index: 30; overflow: hidden; background: rgb(137,192,246); }
-  #ramp .drift { animation: drift 60s ease-in-out infinite alternate; } @keyframes drift { to { transform: translateX(-70px); } }
+  /* the ramp: sky, clouds, apron with the hangar on it, the jet and the close pieces are separate layers; a camera pushes in and cuts to a close-up */
+  #ramp { position: absolute; inset: 0; display: none; z-index: 30; overflow: hidden; background: rgb(137,192,246); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #ramp .rcam { position: absolute; inset: 0; transform-origin: 60% 68%; transition: transform 1.8s cubic-bezier(.35,0,.2,1); }
   #ramp .ly { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
-  #ramp .ly > * { position: absolute; }
-  #ramp img { display: block; width: 100%; height: 100%; }
+  #ramp .ly > *, #ramp .jet > * { position: absolute; }
+  #ramp img { display: block; }
+  #ramp .ly img { width: 100%; height: 100%; }
+  #ramp .drift { animation: drift 46s ease-in-out infinite alternate; } @keyframes drift { to { transform: translateX(-230px); } }
   #ramp .sign { background: url(logo_mark.png) center / contain no-repeat; }
   #ramp .hsh { background: linear-gradient(180deg, rgba(38,32,40,.5) 0, rgba(38,32,40,.5) 30%, rgba(38,32,40,.2) 55%, rgba(38,32,40,0) 100%); filter: blur(5px); }
-  #ramp .gsh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(40,34,40,.34) 0, rgba(40,34,40,.16) 45%, rgba(40,34,40,0) 70%); }
-  #ramp .jet { transform: translateX(1750px); transition: transform 7s cubic-bezier(.15,.6,.25,1); }
+  #ramp .csh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(30,30,52,.2) 0, rgba(30,30,52,.12) 45%, rgba(30,30,52,0) 70%); animation: csh 52s linear infinite; }
+  @keyframes csh { from { transform: translateX(1900px); } to { transform: translateX(-1100px); } }
+  #ramp .tug { animation: tug 44s linear 3s infinite backwards; } @keyframes tug { from { transform: translateX(1750px); } 62%, to { transform: translateX(-260px); } }
+  #ramp .bird { background: url(k_bird.webp) 0 0 / 336px 126px no-repeat; animation: flap .52s steps(4) infinite, fly 24s linear 2s infinite backwards; }
+  @keyframes flap { to { background-position: -336px 0; } }
+  @keyframes fly { from { transform: translate(1650px, 40px); } 30% { transform: translate(900px, 0); } 62%, to { transform: translate(-200px, 26px); } }
+  #ramp .jet { transform-origin: 297px 493px; transform: translate(1500px, -74px) scale(.8); transition: transform 7s cubic-bezier(.15,.6,.25,1); }
   #ramp .jet.in { transform: none; }
-  #ramp .jet > * { position: absolute; }
-  #ramp .beacon { width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #ff2a1f; box-shadow: 0 0 14px 7px rgba(255,50,30,.75), 0 0 46px 20px rgba(255,50,30,.35); animation: beacon 1s steps(1) infinite; }
-  #ramp .jet.off .beacon { animation: none; opacity: 0; }
-  @keyframes beacon { 0% { opacity: 1; } 22% { opacity: 0; } }
-  #ramp .hint { position: absolute; left: 36px; top: 32px; max-width: 900px; padding: 16px 26px; border-radius: 18px; background: rgba(255,255,255,.96); color: #172b4d; font-family: system-ui, sans-serif; font-weight: 700; font-size: 25px; line-height: 1.3; box-shadow: 0 6px 18px rgba(16,24,40,.18); z-index: 6; opacity: 0; transform: translateY(-12px); transition: opacity .3s, transform .3s, background .2s, color .2s; pointer-events: none; }
-  #ramp .hint.on { opacity: 1; transform: none; }
-  #ramp .hint.warn { background: #fdeceb; color: #b3261e; box-shadow: 0 0 0 3px #e2543f inset, 0 6px 18px rgba(16,24,40,.18); }
-  #ramp .hit { border: 0; padding: 0; background: transparent; cursor: pointer; }
   #ramp .jet img { transition: opacity .8s; }
-  #ramp .tray { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 12px; z-index: 6; transform: translateY(240px); transition: transform .45s cubic-bezier(.2,.9,.3,1.15); }
-  #ramp .tray.on { transform: none; }
-  #ramp .rt { position: relative; width: 186px; height: 178px; border: 0; padding: 0; background: url(tile.webp) center / 100% 100% no-repeat; cursor: pointer; transition: transform .15s, opacity .3s; font-family: system-ui, sans-serif; }
-  #ramp .rt:hover { transform: translateY(-6px); }
-  #ramp .rt i { position: absolute; left: 34px; right: 34px; top: 26px; bottom: 58px; background: center / contain no-repeat; }
-  #ramp .rt span { position: absolute; left: 0; right: 0; bottom: 27px; text-align: center; color: #172b4d; font-weight: 700; font-size: 15px; }
-  #ramp .rt.used { background-image: url(tile_ok.webp); pointer-events: none; opacity: .75; }
-  #ramp .rt.no { background-image: url(tile_no.webp); animation: nudge .4s; }
-  @keyframes nudge { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  #ramp .jsh { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(30,26,34,.42) 0, rgba(30,26,34,.26) 40%, rgba(30,26,34,0) 70%); }
+  #ramp .beacon { width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #ff3a2a; box-shadow: 0 0 16px 9px rgba(255,50,30,.8), 0 0 60px 26px rgba(255,50,30,.35); animation: beacon 1s steps(1) infinite; }
+  #ramp .spill { border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,40,20,.34) 0, rgba(255,40,20,.14) 45%, rgba(255,40,20,0) 70%); animation: beacon 1s steps(1) infinite; }
+  #ramp .jet.off .beacon, #ramp .jet.off .spill { animation: none; opacity: 0; }
+  @keyframes beacon { 0% { opacity: 1; } 24% { opacity: 0; } }
+  #ramp .fan { border-radius: 50%; background: repeating-conic-gradient(rgba(255,255,255,0) 0 14deg, rgba(255,255,255,.42) 14deg 28deg); animation: spin .16s linear infinite; opacity: 0; transition: opacity 3s; }
+  #ramp .heat { -webkit-backdrop-filter: blur(1.8px); backdrop-filter: blur(1.8px); -webkit-mask-image: radial-gradient(ellipse at 30% 50%, #000 25%, transparent 70%); mask-image: radial-gradient(ellipse at 30% 50%, #000 25%, transparent 70%); animation: heat .32s ease-in-out infinite alternate; opacity: 0; transition: opacity 3s; }
+  #ramp .jet.hot .fan, #ramp .jet.hot .heat { opacity: 1; }
+  @keyframes spin { to { transform: rotate(360deg); } } @keyframes heat { from { transform: scale(1, 1); } to { transform: scale(1.05, .9) translateY(-4px); } }
+  #ramp .hit { border: 0; padding: 0; background: transparent; cursor: pointer; }
   #ramp .prop { opacity: 0; transform: translateY(-46px) scale(.6); transition: opacity .25s, transform .45s cubic-bezier(.3,1.5,.5,1); pointer-events: none; }
   #ramp .prop.on { opacity: 1; transform: none; }
   #ramp .fod { border: 0; padding: 0; background: center / contain no-repeat; pointer-events: none; transition: opacity .35s, transform .35s; }
   #ramp .fod.live { pointer-events: auto; cursor: pointer; }
   #ramp .fod.gone { opacity: 0; transform: translateY(-50px) scale(1.5); pointer-events: none; }
+  /* the close-up of the nose wheel */
+  #ramp .close { position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .28s; overflow: hidden; background: #000; }
+  #ramp .close.on { opacity: 1; }
+  #ramp .close img { position: absolute; inset: 0; width: 100%; height: 100%; transform: scale(1.07); transition: opacity .3s; }
+  #ramp .close.on img { transform: none; transition: transform 3.2s ease-out, opacity .3s; }
+  #ramp .close.thud { animation: thud .32s; } @keyframes thud { 30% { transform: translateY(7px); } 60% { transform: translateY(-3px); } }
+  /* the interface: the lead on the radio, the three steps, the shields */
+  #ramp .hint { position: absolute; left: 26px; top: 14px; width: 700px; height: 164px; box-sizing: border-box; padding: 46px 34px 10px 122px; display: flex; align-items: center; background: url(u_radio.webp) center / 100% 100% no-repeat; color: #172b4d; font-weight: 700; font-size: 23px; line-height: 1.28; z-index: 6; opacity: 0; transform: translateY(-16px); transition: opacity .3s, transform .3s, color .2s; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(16,24,40,.22)); }
+  #ramp .hint.on { opacity: 1; transform: none; }
+  #ramp .hint.warn { color: #b3261e; animation: nudge .4s; }
+  #ramp .badges { position: absolute; left: 770px; top: 46px; display: flex; gap: 10px; z-index: 6; }
+  #ramp .badges img { width: 92px; height: 93px; filter: grayscale(1) drop-shadow(0 5px 6px rgba(16,24,40,.25)); opacity: .5; transition: opacity .3s, transform .3s, filter .3s; }
+  #ramp .badges img.now { filter: drop-shadow(0 5px 6px rgba(16,24,40,.3)); opacity: 1; transform: scale(1.14); }
+  #ramp .badges img.done { filter: drop-shadow(0 5px 6px rgba(16,24,40,.25)); opacity: .85; }
+  #ramp .lives { position: absolute; right: 32px; top: 54px; display: flex; gap: 8px; z-index: 6; }
+  #ramp .lives img { width: 68px; height: 75px; filter: drop-shadow(0 5px 6px rgba(16,24,40,.25)); }
+  #ramp .lives img.pop { animation: pop .5s; } @keyframes pop { 30% { transform: scale(1.5) rotate(-12deg); } }
+  #ramp .tray { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 12px; z-index: 6; transform: translateY(240px); transition: transform .45s cubic-bezier(.2,.9,.3,1.15); }
+  #ramp .tray.on { transform: none; }
+  #ramp .rt { position: relative; width: 186px; height: 178px; border: 0; padding: 0; background: url(tile.webp) center / 100% 100% no-repeat; cursor: pointer; transition: transform .15s, opacity .3s; font-family: inherit; }
+  #ramp .rt:hover { transform: translateY(-6px); }
+  #ramp .rt i { position: absolute; left: 30px; right: 30px; top: 26px; bottom: 58px; background: center / contain no-repeat; }
+  #ramp .rt span { position: absolute; left: 0; right: 0; bottom: 27px; text-align: center; color: #172b4d; font-weight: 700; font-size: 15px; }
+  #ramp .rt.used { background-image: url(tile_ok.webp); pointer-events: none; opacity: .75; }
+  #ramp .rt.no { background-image: url(tile_no.webp); animation: nudge .4s; }
+  @keyframes nudge { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  #sheet .how { margin: 6px 0 4px; } #sheet .how div { display: flex; align-items: center; gap: 18px; margin: 0 0 10px; }
+  #sheet .how img { width: 70px; height: 70px; flex: none; } #sheet .how img.sh { width: 46px; height: 51px; margin: 0 12px; }
+  #sheet.clay2 .how p { margin: 0; font-size: 21px; line-height: 1.35; }
+  #sheet .stars { display: flex; gap: 10px; margin: 0 0 10px; } #sheet .stars img { width: 66px; height: 63px; }
   #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 80; }
 </style>
 </head>
@@ -230,19 +260,24 @@
     done: { eyebrow: 'Ramp ready', title: 'You are geared up', text: 'High-visibility vest, safety boots and hearing protection are on. You are cleared to step out.', go: 'Let\u2019s go' },
     next: { title: 'Out on the ramp', text: 'The next scene starts here.', go: 'Play again' },
     ramp: {      // DRAFT wording, to be checked against Signature's own procedures
-      intro: { title: 'The jet is taxiing in', text: 'You are receiving this aircraft. First rule on the ramp: stay clear until it is safe to approach.', go: 'Let\u2019s go' },
-      waitHint: 'Tap the aircraft when it is safe to approach.',
-      moving: 'Stay back. The aircraft is still moving.',
-      running: 'Not yet. The engines are running and the beacon is still flashing.',
+      how: { title: 'Receive the aircraft', go: 'Let\u2019s go',
+        wait: '<b>Wait.</b> Stay back until the engines stop and the beacon goes out. Then tap the aircraft.',
+        secure: '<b>Secure.</b> Choose what goes on first, then what comes next.',
+        check: '<b>Check.</b> Tap anything lying on the ramp that should not be there.',
+        lives: 'You have three shields. Every unsafe move costs one.' },
+      waitHint: 'Jet is taxiing in. Tap the aircraft when it is safe to approach.',
+      moving: 'Stay back! The aircraft is still moving.',
+      running: 'Not yet! Engines are running and the beacon is flashing.',
       waitGood: { title: 'Now it is safe', text: 'Engines off and beacon off. Only then do you walk up to an aircraft.' },
       secureHint: 'Secure the aircraft. Tap what goes on first.',
       items: { chocks: 'Wheel chocks', cones: 'Safety cones', gpu: 'Ground power' },
-      conesEarly: 'Chocks first. The aircraft must not be able to roll.',
+      conesEarly: 'Chocks first! The aircraft must not be able to roll.',
       conesNext: 'Chocks are on. What comes next?',
-      gpuEarly: 'Not yet. Secure the aircraft before any equipment comes near it.',
-      secureGood: { title: 'Aircraft secured', text: 'Chocks stop it from rolling. Cones mark the nose, tail and wing so vehicles keep their distance.' },
+      gpuEarly: 'Not yet! Secure the aircraft before any equipment comes near it.',
+      secureGood: { title: 'Aircraft secured', text: 'Chocks stop it from rolling. Cones mark the nose and the wingtips so vehicles keep their distance.' },
       spotHint: 'Check the ramp. Tap anything that should not be there.', found: 'found',
       spotGood: { title: 'Ramp is clear', text: 'Loose objects can be pulled into an engine or cut a tyre. Pick up whatever you find, every time.' },
+      fail: { title: 'Out of shields', text: 'On a real ramp there are no second chances. Take this arrival again.', go: 'Try again' },
       done: { title: 'Aircraft received', text: 'You waited for engines and beacon, secured the aircraft and cleared the ramp. The passengers can step out.', go: 'Play again' }
     },
     notNeeded: 'Not needed', damaged: 'Damaged', tryAgain: 'Try again'
@@ -425,68 +460,87 @@
     }
     function nextScene() {         // the ramp: receive the aircraft. Wait until it is safe, secure it, check the ramp
       var R = $('ramp'), H = 530, camX = -90, camTo = 0, L = {}, X = T.ramp;
-      function ly(name, depth) { var d = document.createElement('div'); d.className = 'ly'; d.depth = depth; R.appendChild(d); L[name] = d; return d; }
+      var cam = document.createElement('div'); cam.className = 'rcam'; R.appendChild(cam);
+      function el(parent, cls, tag) { var e = document.createElement(tag || 'div'); if (cls) e.className = cls; parent.appendChild(e); return e; }
+      function ly(name, depth) { var d = el(cam, 'ly'); d.depth = depth; L[name] = d; return d; }
       function put(layer, x, y, w, h, src, cls, tag) { var e = document.createElement(tag || (src ? 'img' : 'div')); if (src && !tag) { e.src = src; e.alt = ''; } else if (src) e.style.backgroundImage = 'url(' + src + ')'; if (cls) e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; e.style.height = h + 'px'; layer.appendChild(e); return e; }
       put(ly('sky', 0.06), -258, H - 460, 1800, 463, 'r2_sky.webp');
-      put(ly('clouds', 0.14), -20, 30, 1598, 187, 'r2_clouds.webp').className = 'drift';
-      put(ly('ground', 1), -332, H - 5, 2040, 502, 'r2_apron.webp');
+      ly('clouds', 0.14); put(L.clouds, -20, 30, 1598, 187, 'r2_clouds.webp').className = 'drift'; put(L.clouds, 0, 150, 84, 126, null, 'bird');
+      put(ly('ground', 1), -332, H - 5, 2040, 502, 'r2_apron.webp'); put(L.ground, 0, 640, 900, 260, null, 'csh');
       // the hangar stands on the apron: drawn over it, moving with it, with the shade it casts on the ground in front
       put(L.ground, 30, 572, 1282, 46, null, 'hsh'); put(L.ground, 40, 196, 1262, 392, 'r2_hangar.webp'); put(L.ground, 653, 293, 184, 42, null, 'sign');
-      // loose objects that should not be on a ramp; they lie there from the start and can be picked up in the last step
-      var fods = [put(L.ground, 1236, 742, 118, 45, 'j_bottle.webp', 'fod', 'button'), put(L.ground, 742, 806, 56, 26, 'j_bolt.webp', 'fod', 'button')];
-      // the jet rolls in from the right with its beacons flashing and stops with the nose wheel on the mark
-      var JS = 0.62, JX = 493, JY = 346, jet = put(ly('jet', 1), JX, JY, 0, 0, null, 'jet');
-      put(jet, 40, 596 * JS - 22, 1648 * JS - 120, 44, null, 'gsh');
-      var jetOpen = put(jet, 0, 4, 1583 * JS * 1.041, 566 * JS * 1.041, 'j_jet_open.webp'), jetShut = put(jet, 0, 0, 1648 * JS, 596 * JS, 'j_jet.webp'); jetOpen.style.opacity = 0;
-      [[1445, 12], [915, 239], [588, 489]].forEach(function (b) { put(jet, b[0] * JS, b[1] * JS, 16, 16, null, 'beacon'); });
-      var jetHit = put(jet, 0, 120, 1648 * JS, 596 * JS - 120, null, 'hit', 'button'); jetHit.setAttribute('aria-label', 'The aircraft');
-      // chocks at the nose wheel, cones at nose, tail and wing
-      ly('props', 1); var chocks = put(L.props, JX + 190 * JS - 43, JY + 588 * JS - 22, 86, 29, 'j_chocks.webp', 'prop');
-      var cones = [[JX - 78, 664], [JX + 1648 * JS - 6, 664], [JX + 620, 724]].map(function (c) { return put(L.props, c[0], c[1], 50, 75, 'j_cone.webp', 'prop'); });
-      var k = 0.56, holder = put(ly('me', 1), 0, 0, 0, 0); holder.style.transformOrigin = '0 0'; holder.style.transform = 'translate(' + (300 - BX * k) + 'px,' + (850 - BY * k) + 'px) scale(' + k + ')'; holder.appendChild(me.body.closest('.char'));
+      put(L.ground, 0, 548, 118, 60, 'k_tug.webp', 'tug');                    // a tow tractor crossing far away, in front of the hangar
+      // loose objects that should not be on a ramp; they lie there from the start and are picked up in the last step
+      var fods = [put(L.ground, 1150, 760, 112, 55, 'k_bottle.webp', 'fod', 'button'), put(L.ground, 520, 786, 62, 32, 'k_bolt.webp', 'fod', 'button')];
+      // the jet, with its own shadow, taxis in toward the camera and stops with the nose wheel on the mark
+      var JS = 0.7, JX = 611 - 425 * JS, JY = 711 - 705 * JS, jet = put(ly('jet', 1), JX, JY, 0, 0, null, 'jet');
+      put(jet, 170, 452, 820, 84, null, 'jsh'); put(jet, 300, 440, 560, 110, null, 'spill');
+      var jetOpen = put(jet, 0, 0, 1620 * JS, 760 * JS, 'k_jet_open.webp'), jetShut = put(jet, 0, 0, 1620 * JS, 760 * JS, 'k_jet.webp'); jetOpen.style.opacity = 0;
+      put(jet, 912 * JS, 252 * JS, 14, 14, null, 'beacon'); put(jet, 1155 * JS - 31, 370 * JS - 38, 62, 76, null, 'fan'); put(jet, 1190 * JS, 300 * JS, 330, 120, null, 'heat');
+      var jetHit = put(jet, 110, 150, 900, 290, null, 'hit', 'button'); jetHit.setAttribute('aria-label', 'The aircraft');
+      // chocks at the nose wheel, cones ahead of the nose and at both wingtips
+      ly('props', 1); var chocks = put(L.props, 611 - 56, 711 - 36, 112, 47, 'k_chocks.webp', 'prop');
+      var cones = [[430, 775], [1400, 775], [310, 668]].map(function (c) { return put(L.props, c[0] - 34, c[1] - 68, 68, 74, 'k_cone.webp', 'prop'); });
+      var k = 0.56, holder = put(ly('me', 1), 0, 0, 0, 0); holder.style.transformOrigin = '0 0'; holder.style.transform = 'translate(' + (200 - BX * k) + 'px,' + (858 - BY * k) + 'px) scale(' + k + ')'; holder.appendChild(me.body.closest('.char'));
       // the power unit and the rail stand on the apron close to the camera, cut from the ramp picture with their own shadows
       ly('front', 1); put(L.front, -95, 754, 380, 273, 'r2_gpu.webp'); put(L.front, 1276, 812, 355, 215, 'r2_rail.webp');
-      var hint = document.createElement('div'); hint.className = 'hint'; R.appendChild(hint);
-      var tray = document.createElement('div'); tray.className = 'tray'; R.appendChild(tray);
-      $('cam').style.display = 'none'; $('cam2').style.display = 'none'; $('steps').style.display = 'none'; R.style.display = 'block'; me.lookTo = 0;
+      var closeUp = el(R, 'close'), wheelA = el(closeUp, '', 'img'), wheelB = el(closeUp, '', 'img'); wheelA.src = 'k_wheel.webp'; wheelB.src = 'k_wheel_chocks.webp'; wheelA.alt = wheelB.alt = ''; wheelB.style.opacity = 0;
+      var hint = el(R, 'hint'), badges = el(R, 'badges'), livesEl = el(R, 'lives'), tray = el(R, 'tray');
+      var badge = ['wait', 'secure', 'check'].map(function (n) { var b = el(badges, '', 'img'); b.src = 'u_' + n + '.webp'; b.alt = n; return b; });
+      var shield = [0, 1, 2].map(function () { var b = el(livesEl, '', 'img'); b.src = 'u_shield.webp'; b.alt = ''; return b; });
+      $('cam').style.display = 'none'; $('cam2').style.display = 'none'; $('steps').style.display = 'none'; R.style.display = 'block'; me.lookTo = 0.4;
       addEventListener('pointermove', function (e) { camTo = Math.max(-90, Math.min(90, ((e.clientX - offX) / scale - 768) / 768 * 90)); });
       (function pan() { camX += (camTo - camX) * 0.045; for (var n in L) L[n].style.transform = 'translateX(' + (-camX * L[n].depth).toFixed(2) + 'px)'; requestAnimationFrame(pan); })();
+      function shot(z) { cam.style.transform = z ? 'scale(' + z + ')' : ''; }
 
-      var state = 'intro', stopped = false, safe = false, warnT = 0, calm = '';
-      function tell(text, warn) { if (!warn) calm = text; hint.textContent = text; hint.className = 'hint on' + (warn ? ' warn' : ''); if (warn) { var id = ++warnT; me.shake = 0.9; after(3.2, function () { if (id === warnT && hint.classList.contains('warn')) tell(calm); }); } else warnT++; }
-      function praise(G, fn) { hint.className = 'hint'; var S = sheet(tab('good') + '<h2>' + G.title + '</h2><p>' + G.text + '</p>' + clayGo('b_letsgo.webp', X.intro.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { close(fn); }); }
+      var state = 'intro', stopped = false, safe = false, warnT = 0, calm = '', lives = 3, cool = false;
+      function step(n) { badge.forEach(function (b, i) { b.className = i < n ? 'done' : i === n ? 'now' : ''; }); }
+      function tell(text, warn) { if (!warn) calm = text; hint.textContent = text; hint.className = 'hint on' + (warn ? ' warn' : ''); if (warn) { var id = ++warnT; after(3.4, function () { if (id === warnT && hint.classList.contains('warn')) tell(calm); }); } else warnT++; }
+      function lose(text) {         // an unsafe move: the lead says so on the radio and one shield is gone
+        if (cool) return; cool = true; after(1.3, function () { cool = false; });      // one slip, one shield: a flurry of taps does not empty them
+        tell(text, true); me.shake = 0.9; if (lives < 1) return; lives--; var sh = shield[lives]; sh.src = 'u_shield_off.webp'; sh.classList.remove('pop'); void sh.offsetWidth; sh.classList.add('pop');
+        if (!lives) { state = 'pause'; after(1.1, function () { tray.classList.remove('on'); hint.className = 'hint'; var F = X.fail, S = sheet(tab('try') + '<h2>' + F.title + '</h2><p>' + F.text + '</p>' + clayGo('b_again.webp', F.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who + '&ramp'; }); }); }
+      }
+      function praise(G, fn) { hint.className = 'hint'; var S = sheet(tab('good') + '<h2>' + G.title + '</h2><p>' + G.text + '</p>' + clayGo('b_letsgo.webp', X.how.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { close(fn); }); }
       // the engines: a soft rush of air that winds down when they are shut off
       var eng = (function () { try { var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0), i; for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         n.buffer = b; n.loop = true; var f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.7; var g = ac.createGain(); g.gain.value = 0; n.connect(f); f.connect(g); g.connect(ac.destination); n.start();
         return { up: function () { ac.resume(); g.gain.linearRampToValueAtTime(0.1, ac.currentTime + 4); }, down: function () { var t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 3); f.frequency.setValueAtTime(1100, t); f.frequency.exponentialRampToValueAtTime(180, t + 3); } }; } catch (e) { return { up: function () {}, down: function () {} }; } })();
 
-      // 1. wait: approaching is only right once the engines have stopped and the beacons are out
-      function arrive() { state = 'wait'; tell(X.waitHint); jet.classList.add('in'); eng.up(); after(7.2, function () { stopped = true; }); after(9.5, eng.down); after(12.5, function () { jet.classList.add('off'); safe = true; }); }
-      jetHit.addEventListener('click', function () { if (state !== 'wait' || open) return; if (!safe) return tell(stopped ? X.running : X.moving, true); state = 'pause'; praise(X.waitGood, secure); });
+      // 1. wait: approaching is only right once the engines have stopped and the beacon is out
+      function arrive() { state = 'wait'; step(0); tell(X.waitHint); jet.classList.add('in', 'hot'); eng.up(); after(7.2, function () { stopped = true; shot(1.1); }); after(9.5, function () { eng.down(); jet.classList.remove('hot'); }); after(12.8, function () { jet.classList.add('off'); safe = true; }); }
+      jetHit.addEventListener('click', function () { if (state !== 'wait' || open) return; if (!safe) return lose(stopped ? X.running : X.moving); state = 'pause'; praise(X.waitGood, secure); });
       // 2. secure: chocks first, then cones; equipment only after that
       var tiles = {}, did = { chocks: 0, cones: 0 };
-      [['chocks', 'j_chocks.webp'], ['cones', 'j_cone.webp'], ['gpu', 'r2_gpu.webp']].forEach(function (it) {
-        var b = document.createElement('button'); b.className = 'rt'; b.innerHTML = '<i style="background-image:url(' + it[1] + ')"></i><span>' + X.items[it[0]] + '</span>'; tray.appendChild(b); tiles[it[0]] = b;
+      [['chocks', 'k_chocks.webp'], ['cones', 'k_cone.webp'], ['gpu', 'r2_gpu.webp']].forEach(function (it) {
+        var b = el(tray, 'rt', 'button'); b.innerHTML = '<i style="background-image:url(' + it[1] + ')"></i><span>' + X.items[it[0]] + '</span>'; tiles[it[0]] = b;
         b.addEventListener('click', function () { if (state !== 'secure') return; pick(it[0]); });
       });
-      function wrong(id, text) { var b = tiles[id]; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); after(1.6, function () { b.classList.remove('no'); }); tell(text, true); }
-      function secure() { state = 'secure'; tell(X.secureHint); tray.classList.add('on'); }
+      function wrong(id, text) { var b = tiles[id]; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); after(1.6, function () { b.classList.remove('no'); }); lose(text); }
+      function secure() { state = 'secure'; step(1); tell(X.secureHint); tray.classList.add('on'); }
       function pick(id) {
-        if (id === 'chocks') { did.chocks = 1; tiles.chocks.classList.add('used'); chocks.classList.add('on'); tell(X.conesNext); }
-        else if (id === 'cones') { if (!did.chocks) return wrong('cones', X.conesEarly); did.cones = 1; tiles.cones.classList.add('used'); cones.forEach(function (c, n) { after(n * 0.25, function () { c.classList.add('on'); }); });
-          state = 'pause'; after(1.6, function () { tray.classList.remove('on'); praise(X.secureGood, spot); }); }
+        if (id === 'chocks') {          // cut to the nose wheel, the chocks go on, cut back
+          did.chocks = 1; state = 'pause'; tiles.chocks.classList.add('used'); tray.classList.remove('on'); hint.className = 'hint'; closeUp.classList.add('on');
+          after(1.0, function () { wheelB.style.opacity = 1; closeUp.classList.add('thud'); });
+          after(3.1, function () { chocks.classList.add('on'); closeUp.classList.remove('on', 'thud'); state = 'secure'; tell(X.conesNext); tray.classList.add('on'); });
+        }
+        else if (id === 'cones') { if (!did.chocks) return wrong('cones', X.conesEarly); did.cones = 1; state = 'pause'; tiles.cones.classList.add('used'); tray.classList.remove('on'); shot(0);
+          cones.forEach(function (c, n) { after(0.9 + n * 0.3, function () { c.classList.add('on'); }); }); after(2.9, function () { praise(X.secureGood, spot); }); }
         else wrong('gpu', X.gpuEarly);
       }
-      // 3. spot: pick up what does not belong on the ramp
+      // 3. check: pick up what does not belong on the ramp
       var found = 0;
-      function count() { tell(X.spotHint + '  ' + found + ' / ' + fods.length + ' ' + X.found); }
-      function spot() { state = 'spot'; count(); fods.forEach(function (f) { f.classList.add('live'); }); }
+      function count() { tell(X.spotHint + ' ' + found + ' of ' + fods.length + ' ' + X.found + '.'); }
+      function spot() { state = 'spot'; step(2); count(); fods.forEach(function (f) { f.classList.add('live'); }); }
       fods.forEach(function (f, n) { f.setAttribute('aria-label', 'Loose object ' + (n + 1)); f.addEventListener('click', function () { if (state !== 'spot' || f.classList.contains('gone')) return; f.classList.add('gone'); found++; count(); if (found === fods.length) { state = 'pause'; after(0.9, function () { praise(X.spotGood, finish); }); } }); });
-      function finish() { state = 'done'; jetOpen.style.opacity = 1; jetShut.style.opacity = 0; me.hop = 0; after(2.2, function () { var D = X.done, S = sheet(tab('ready') + '<h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_again.webp', D.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; }); }); }
+      function finish() { state = 'done'; step(3); shot(1.1); jetOpen.style.opacity = 1; jetShut.style.opacity = 0; me.hop = 0; after(2.6, function () {
+        var D = X.done, stars = ''; for (var i = 0; i < 3; i++) stars += '<img src="u_star' + (i < lives ? '' : '_off') + '.webp" alt="">';
+        var S = sheet(tab('ready') + '<div class="stars">' + stars + '</div><h2>' + D.title + '</h2><p>' + D.text + '</p>' + clayGo('b_again.webp', D.go), 'clay2 narrow'); S.querySelector('.go').addEventListener('click', function () { location.href = location.pathname + '?who=' + who; }); }); }
 
-      var I = X.intro, S0 = sheet(tab('ready') + '<h2>' + I.title + '</h2><p>' + I.text + '</p>' + clayGo('b_letsgo.webp', I.go), 'clay2 narrow');
+      // how to play, then the jet comes in
+      var W = X.how, S0 = sheet(tab('how') + '<h2>' + W.title + '</h2><div class="how"><div><img src="u_wait.webp" alt=""><p>' + W.wait + '</p></div><div><img src="u_secure.webp" alt=""><p>' + W.secure + '</p></div><div><img src="u_check.webp" alt=""><p>' + W.check + '</p></div><div><img class="sh" src="u_shield.webp" alt=""><p>' + W.lives + '</p></div></div>' + clayGo('b_letsgo.webp', W.go), 'clay2');
       S0.querySelector('.go').addEventListener('click', function () { close(arrive); });
-      window.__ramp = { state: function () { return state + ' safe=' + safe + ' | ' + hint.textContent; }, jet: function () { jetHit.click(); }, pick: function (id) { tiles[id].click(); }, fod: function (n) { fods[n].click(); } };
+      window.__ramp = { state: function () { return state + ' safe=' + safe + ' lives=' + lives + ' | ' + hint.textContent; }, jet: function () { jetHit.click(); }, pick: function (id) { tiles[id].click(); }, fod: function (n) { fods[n].click(); } };
     }
 
     // ---------- frame loop ----------
