@@ -135,13 +135,22 @@
   button.big { position: absolute; left: 92px; top: 846px; width: 462px; height: 132px; padding: 0; border: 0; background: url(o_start2.webp) center / 100% 100% no-repeat; color: transparent; font-size: 0; cursor: pointer; filter: drop-shadow(0 12px 14px rgba(0,0,0,.45)); animation: pulse 1.6s ease-in-out infinite; }
   button.big:hover { animation-play-state: paused; transform: scale(1.05); } button.big:active { transform: scale(.97); }
   #title .ph { position: absolute; left: 112px; bottom: 40px; color: #fff; opacity: .5; font: 600 16px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-  #pick { background: radial-gradient(ellipse at 50% 100%, #e9d3bd 0, #d9bcab 45%, #b99a88 100%); }
-  #pick h2 { position: absolute; left: 0; right: 0; top: 70px; margin: 0; text-align: center; color: #172b4d; font: 800 64px/1 system-ui, sans-serif; }
-  #pick .names { position: absolute; left: 0; right: 0; top: 925px; display: flex; justify-content: center; gap: 0; } #pick .names span { width: 536px; text-align: center; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; }
-  .pickHit { position: absolute; top: 190px; width: 400px; height: 800px; border: 0; background: transparent; cursor: pointer; }
-  #pick .char { z-index: 2; pointer-events: none; transition: filter .25s, opacity .25s; }
-  #pick .char.off { filter: grayscale(1); opacity: .7; }
-  #pick .names span { transition: opacity .25s; } #pick .names span.off { opacity: .4; }
+  /* choose who is on shift: two ID badges hang from the sign in the hangar; the characters breathe inside their badge windows */
+  #pick { background: #9aa0a6 url(a_hangar.webp) center / cover no-repeat; }
+  #pick > *, #pick .bdg > * { position: absolute; }
+  #pick img { display: block; }
+  #pick .bdg { left: 0; top: 0; width: 0; height: 0; transform-origin: 197px -100px; animation: sway 5.5s ease-in-out infinite alternate; cursor: pointer; }
+  #pick .bdg.b2 { animation-duration: 6.4s; animation-delay: -2s; }
+  @keyframes sway { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
+  #pick .win { left: 36px; top: 65px; width: 322px; height: 404px; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, #9bbde0 0, #8aadd0 100%); }
+  #pick .win .char { pointer-events: none; }
+  #pick .hit { left: 0; top: 0; width: 394px; height: 589px; border: 0; padding: 0; border-radius: 40px; background: transparent; cursor: pointer; }
+  #pick .rim, #pick .chk { opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
+  #pick .chk { transform: scale(.3); }
+  #pick .bdg.sel .rim { opacity: 1; } #pick .bdg.sel .chk { opacity: 1; transform: none; }
+  #pick .bdg:not(.sel) .win { filter: saturate(.55) brightness(.94); transition: filter .25s; }
+  #pick .startShift { left: 463px; top: 883px; width: 611px; height: 115px; border: 0; padding: 0; background: url(a_start.webp) center / 100% 100% no-repeat; cursor: pointer; transition: transform .15s; filter: drop-shadow(0 10px 12px rgba(16,24,40,.35)); }
+  #pick .startShift:hover { transform: translateY(-3px) scale(1.03); } #pick .startShift:active { transform: translateY(2px) scale(.98); }
   #film { background: #000; } #film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #filmSkip { position: absolute; right: 40px; bottom: 36px; padding: 14px 28px; border: 0; border-radius: 30px; background: rgba(255,255,255,.22); color: #fff; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
   /* the ramp: sky, clouds, apron with the hangar on it, the jet and the close pieces are separate layers; a camera pushes in and cuts to a close-up */
@@ -263,7 +272,7 @@
     <canvas id="dust" width="1536" height="1024"></canvas>
     <button id="startBtn" class="big">Start</button>
   </div>
-  <div id="pick"><h2>Who's on shift today?</h2><div class="names"><span>Bob</span><span>Sally</span></div></div>
+  <div id="pick"></div>
   <div id="film"><video id="filmVideo" playsinline preload="auto"></video><button id="filmSkip">Skip ▸</button></div>
   <div id="fade"></div>
 </div></div>
@@ -342,18 +351,24 @@
   }
   var pickLoop = null;
   function showPick() {
-    $('pick').style.display = 'block';
-    var cards = ['bob', 'eva'].map(function (id, i) {
-      var d = Rig.CHARS[id], c = Rig.makeChar(d, 500 + i * 536, 900, d.h * 0.5 * (640 / 1482 / 0.5), $('pick'));
-      var hit = document.createElement('button'); hit.className = 'pickHit'; hit.style.left = (500 + i * 536 - 200) + 'px'; hit.setAttribute('aria-label', id === 'eva' ? 'Sally' : 'Bob'); $('pick').appendChild(hit);
-      hit.addEventListener('pointerenter', function () { c.lookTo = 0; choose(i); });
-      hit.addEventListener('click', function () { if (pickLoop === 'done') return; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id, true); }); }, 150); });
-      return c;
+    var P = $('pick'), sel = 0, cards = [], badges = []; P.style.display = 'block';
+    function im(parent, src, x, y, w, h, cls) { var e = document.createElement('img'); e.src = src; e.alt = ''; if (cls) e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; e.style.height = h + 'px'; parent.appendChild(e); return e; }
+    im(P, 'a_lanyard.webp', 480, 157, 93, 117); im(P, 'a_lanyard.webp', 956, 157, 93, 117); im(P, 'a_sign.webp', 313, 26, 910, 139).alt = 'Who’s on shift today?';
+    ['bob', 'eva'].forEach(function (id, i) {
+      var b = document.createElement('div'); b.className = 'bdg' + (i ? ' b2' : ''); b.style.left = (332 + i * 476) + 'px'; b.style.top = '271px'; P.appendChild(b); badges.push(b);
+      var win = document.createElement('div'); win.className = 'win'; b.appendChild(win);
+      var d = Rig.CHARS[id], c = Rig.makeChar(d, 161, 872, d.h * 0.5 * (880 / 1482 / 0.5), win); c.lookTo = i ? -0.35 : 0.35; cards.push(c);
+      im(b, 'a_frame.webp', 0, 0, 394, 589); im(b, i ? 'a_sallyname.webp' : 'a_bobname.webp', i ? 116 : 134, 484, i ? 162 : 126, i ? 64 : 51).alt = i ? 'Sally' : 'Bob';
+      im(b, 'a_rim.webp', -4, -2, 403, 591, 'rim'); im(b, 'a_check.webp', 294, 18, 92, 92, 'chk');
+      var hit = document.createElement('button'); hit.className = 'hit'; hit.setAttribute('aria-label', i ? 'Sally' : 'Bob'); b.appendChild(hit);
+      hit.addEventListener('click', function () { choose(i); c.hop = 0; });
     });
-    var names = $('pick').querySelectorAll('.names span');
-    function choose(n) { if (pickLoop === 'done') return; cards.forEach(function (c, k) { c.body.closest('.char').classList.toggle('off', k !== n); names[k].classList.toggle('off', k !== n); }); }
-    cards[0].lookTo = 0.5; cards[1].lookTo = -0.5;
-    var last = performance.now(); (function loop(now) { var dt = Math.min(0.05, ((now || last) - last) / 1000); last = now || last; cards.forEach(function (c) { Rig.tick(c, dt); }); if (pickLoop !== 'done') pickLoop = requestAnimationFrame(loop); else requestAnimationFrame(function again(n) { var d2 = Math.min(0.05, (n - last) / 1000); last = n; cards.forEach(function (c) { Rig.tick(c, d2); }); if ($('pick').style.display !== 'none') requestAnimationFrame(again); }); })();
+    function choose(n) { sel = n; badges.forEach(function (b, k) { b.classList.toggle('sel', k === n); }); }
+    choose(0);
+    var go = document.createElement('button'); go.className = 'startShift'; go.setAttribute('aria-label', 'Start shift'); P.appendChild(go);
+    go.addEventListener('click', function () { if (pickLoop === 'done') return; pickLoop = 'done'; fadeThrough(function () { P.style.display = 'none'; startGame(sel ? 'eva' : 'bob', true); }); });
+    var last = performance.now(); (function loop(now) { var dt = Math.min(0.05, ((now || last) - last) / 1000); last = now || last; cards.forEach(function (c) { Rig.tick(c, dt); }); if (P.style.display !== 'none') requestAnimationFrame(loop); })();
+    window.__pick = { choose: choose, go: function () { go.click(); }, cards: cards };
   }
   $('startBtn').addEventListener('click', function () { fadeThrough(function () { $('title').style.display = 'none'; showPick(); }); });
   if (qs.get('who')) startGame(qs.get('who') === 'eva' ? 'eva' : 'bob', qs.has('film'));
