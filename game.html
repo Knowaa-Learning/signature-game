@@ -133,15 +133,13 @@
   button.big { position: absolute; left: 110px; top: 620px; padding: 26px 90px; border: 0; border-radius: 60px; background: #ffd21f; box-shadow: 0 8px 0 #d4a900; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; cursor: pointer; }
   button.big:active { transform: translateY(4px); box-shadow: 0 4px 0 #d4a900; }
   #title .ph { position: absolute; left: 112px; bottom: 40px; color: #fff; opacity: .5; font: 600 16px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-  #pick { background: #aeb3b8; }
-  #pick:before { content: ''; position: absolute; inset: -12px; background: url(hangar2.webp) center / cover no-repeat; filter: blur(3px); }
-  #pick:after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.72) 0, rgba(255,255,255,.3) 22%, rgba(255,255,255,.12) 60%, rgba(255,255,255,.4) 100%); }
-  #pick h2, #pick .names, .pickHit { z-index: 1; }
+  #pick { background: radial-gradient(ellipse at 50% 100%, #e9d3bd 0, #d9bcab 45%, #b99a88 100%); }
   #pick h2 { position: absolute; left: 0; right: 0; top: 70px; margin: 0; text-align: center; color: #172b4d; font: 800 64px/1 system-ui, sans-serif; }
   #pick .names { position: absolute; left: 0; right: 0; top: 925px; display: flex; justify-content: center; gap: 0; } #pick .names span { width: 536px; text-align: center; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; }
-  .pickHit { position: absolute; top: 190px; width: 400px; height: 800px; border: 0; border-radius: 40px; background: transparent; cursor: pointer; transition: background .15s, box-shadow .15s; }
-  .pickHit:hover { background: rgba(255,255,255,.28); box-shadow: 0 0 0 6px #ffd21f inset; }
-  #pick .char { z-index: 2; pointer-events: none; }
+  .pickHit { position: absolute; top: 190px; width: 400px; height: 800px; border: 0; background: transparent; cursor: pointer; }
+  #pick .char { z-index: 2; pointer-events: none; transition: filter .25s, opacity .25s; }
+  #pick .char.off { filter: grayscale(1); opacity: .7; }
+  #pick .names span { transition: opacity .25s; } #pick .names span.off { opacity: .4; }
   #film { background: #000; } #film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #filmSkip { position: absolute; right: 40px; bottom: 36px; padding: 14px 28px; border: 0; border-radius: 30px; background: rgba(255,255,255,.22); color: #fff; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
   #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 80; }
@@ -231,10 +229,12 @@
     var cards = ['bob', 'eva'].map(function (id, i) {
       var d = Rig.CHARS[id], c = Rig.makeChar(d, 500 + i * 536, 900, d.h * 0.5 * (640 / 1482 / 0.5), $('pick'));
       var hit = document.createElement('button'); hit.className = 'pickHit'; hit.style.left = (500 + i * 536 - 200) + 'px'; hit.setAttribute('aria-label', id === 'eva' ? 'Sally' : 'Bob'); $('pick').appendChild(hit);
-      hit.addEventListener('pointerenter', function () { c.lookTo = 0; });
+      hit.addEventListener('pointerenter', function () { c.lookTo = 0; choose(i); });
       hit.addEventListener('click', function () { if (pickLoop === 'done') return; var was = pickLoop; pickLoop = 'done'; setTimeout(function () { fadeThrough(function () { cancelAnimationFrame(was); $('pick').style.display = 'none'; startGame(id, true); }); }, 150); });
       return c;
     });
+    var names = $('pick').querySelectorAll('.names span');
+    function choose(n) { if (pickLoop === 'done') return; cards.forEach(function (c, k) { c.body.closest('.char').classList.toggle('off', k !== n); names[k].classList.toggle('off', k !== n); }); }
     cards[0].lookTo = 0.5; cards[1].lookTo = -0.5;
     var last = performance.now(); (function loop(now) { var dt = Math.min(0.05, ((now || last) - last) / 1000); last = now || last; cards.forEach(function (c) { Rig.tick(c, dt); }); if (pickLoop !== 'done') pickLoop = requestAnimationFrame(loop); else requestAnimationFrame(function again(n) { var d2 = Math.min(0.05, (n - last) / 1000); last = n; cards.forEach(function (c) { Rig.tick(c, d2); }); if ($('pick').style.display !== 'none') requestAnimationFrame(again); }); })();
   }
