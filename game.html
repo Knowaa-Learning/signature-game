@@ -124,13 +124,13 @@
 
   /* title, character choice, film, and the black fade between them */
   #title, #pick, #film { position: absolute; inset: 0; display: none; z-index: 60; overflow: hidden; }
-  #title .keyart { position: absolute; inset: 0; background: url(hangar2.webp) center / cover no-repeat; }
+  #title .keyart { position: absolute; inset: 0; background: url(cover.webp) center / cover no-repeat; }
   #title .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,28,54,.92) 0, rgba(15,28,54,.75) 38%, rgba(15,28,54,0) 70%); }
   #title .brand { position: absolute; left: 110px; top: 110px; display: flex; align-items: center; gap: 20px; color: #fff; font: 600 30px/1.1 system-ui, sans-serif; letter-spacing: .14em; }
   #title .brand i { width: 150px; height: 46px; background: url(logo_mark.png) center / contain no-repeat; filter: brightness(0) invert(1); }
   #title h1 { position: absolute; left: 106px; top: 330px; margin: 0; color: #fff; font: 800 132px/1 system-ui, sans-serif; letter-spacing: -.02em; }
   #title p { position: absolute; left: 112px; top: 480px; margin: 0; color: #ffd21f; font: 600 36px/1.2 system-ui, sans-serif; }
-  button.big { position: absolute; left: 110px; top: 620px; padding: 26px 90px; border: 0; border-radius: 60px; background: #ffd21f; box-shadow: 0 8px 0 #d4a900; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; cursor: pointer; }
+  button.big { position: absolute; left: 104px; top: 868px; padding: 24px 84px; border: 0; border-radius: 60px; background: #ffd21f; box-shadow: 0 8px 0 #d4a900; color: #172b4d; font: 800 44px/1 system-ui, sans-serif; cursor: pointer; }
   button.big:active { transform: translateY(4px); box-shadow: 0 4px 0 #d4a900; }
   #title .ph { position: absolute; left: 112px; bottom: 40px; color: #fff; opacity: .5; font: 600 16px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
   #pick { background: radial-gradient(ellipse at 50% 100%, #e9d3bd 0, #d9bcab 45%, #b99a88 100%); }
@@ -191,14 +191,10 @@
   <div id="steps"><b></b><b></b><b></b><span></span></div>
   <div id="veil"><div id="sheet"></div></div>
   <!-- PLACEHOLDER title screen: logo, key image and Start -->
+  <!-- title screen: the cover picture carries the logo and the name; only Start is added -->
   <div id="title">
     <div class="keyart"></div>
-    <div class="shade"></div>
-    <div class="brand"><i></i><span>SIGNATURE<br>AVIATION</span></div>
-    <h1>Ramp Ready</h1>
-    <p>A two-minute safety game</p>
     <button id="startBtn" class="big">Start</button>
-    <div class="ph">Placeholder title screen · logo, image and name to come</div>
   </div>
   <div id="pick"><h2>Who's on shift today?</h2><div class="names"><span>Bob</span><span>Sally</span></div></div>
   <div id="film"><video id="filmVideo" playsinline preload="auto"></video><button id="filmSkip">Skip ▸</button></div>
@@ -448,7 +444,8 @@
       ly('props', 1); var chocks = put(L.props, JX + 190 * JS - 43, JY + 588 * JS - 22, 86, 29, 'j_chocks.webp', 'prop');
       var cones = [[JX - 78, 664], [JX + 1648 * JS - 6, 664], [JX + 620, 724]].map(function (c) { return put(L.props, c[0], c[1], 50, 75, 'j_cone.webp', 'prop'); });
       var k = 0.56, holder = put(ly('me', 1), 0, 0, 0, 0); holder.style.transformOrigin = '0 0'; holder.style.transform = 'translate(' + (300 - BX * k) + 'px,' + (850 - BY * k) + 'px) scale(' + k + ')'; holder.appendChild(me.body.closest('.char'));
-      ly('front', 1.7); put(L.front, -190, 640, 400, 477, 'r_gpu.webp'); put(L.front, 1090, 800, 640, 285, 'r_barrier.webp');
+      // the power unit and the rail stand on the apron close to the camera, cut from the ramp picture with their own shadows
+      ly('front', 1); put(L.front, -95, 754, 380, 273, 'r2_gpu.webp'); put(L.front, 1276, 812, 355, 215, 'r2_rail.webp');
       var hint = document.createElement('div'); hint.className = 'hint'; R.appendChild(hint);
       var tray = document.createElement('div'); tray.className = 'tray'; R.appendChild(tray);
       $('cam').style.display = 'none'; $('cam2').style.display = 'none'; $('steps').style.display = 'none'; R.style.display = 'block'; me.lookTo = 0;
@@ -468,7 +465,7 @@
       jetHit.addEventListener('click', function () { if (state !== 'wait' || open) return; if (!safe) return tell(stopped ? X.running : X.moving, true); state = 'pause'; praise(X.waitGood, secure); });
       // 2. secure: chocks first, then cones; equipment only after that
       var tiles = {}, did = { chocks: 0, cones: 0 };
-      [['chocks', 'j_chocks.webp'], ['cones', 'j_cone.webp'], ['gpu', 'r_gpu.webp']].forEach(function (it) {
+      [['chocks', 'j_chocks.webp'], ['cones', 'j_cone.webp'], ['gpu', 'r2_gpu.webp']].forEach(function (it) {
         var b = document.createElement('button'); b.className = 'rt'; b.innerHTML = '<i style="background-image:url(' + it[1] + ')"></i><span>' + X.items[it[0]] + '</span>'; tray.appendChild(b); tiles[it[0]] = b;
         b.addEventListener('click', function () { if (state !== 'secure') return; pick(it[0]); });
       });
