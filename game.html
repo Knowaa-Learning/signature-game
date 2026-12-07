@@ -143,7 +143,8 @@
   #film { background: #000; } #film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #filmSkip { position: absolute; right: 40px; bottom: 36px; padding: 14px 28px; border: 0; border-radius: 30px; background: rgba(255,255,255,.22); color: #fff; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
   /* the ramp: sky, hangar, apron and close pieces as separate layers that slide at different speeds */
-  #ramp { position: absolute; inset: 0; display: none; z-index: 30; overflow: hidden; background: #a9c6ea; }
+  #ramp { position: absolute; inset: 0; display: none; z-index: 30; overflow: hidden; background: rgb(137,192,246); }
+  #ramp .drift { animation: drift 60s ease-in-out infinite alternate; } @keyframes drift { to { transform: translateX(-70px); } }
   #ramp .ly { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
   #ramp .ly > * { position: absolute; }
   #ramp img { display: block; width: 100%; height: 100%; }
@@ -392,14 +393,15 @@
       S.querySelector('.go').addEventListener('click', function () { close(function () { $('steps').style.display = 'none'; film(OUT, nextScene, true); }); });
     }
     function nextScene() {         // the ramp. PLACEHOLDER for the assignment: the place is built, what happens here comes next
-      var R = $('ramp'), H = 490, camX = -90, camTo = 0, L = {};
+      var R = $('ramp'), H = 530, camX = -90, camTo = 0, L = {};
       function ly(name, depth) { var d = document.createElement('div'); d.className = 'ly'; d.depth = depth; R.appendChild(d); L[name] = d; return d; }
       function put(layer, x, y, w, h, src, cls) { var e = document.createElement(src ? 'img' : 'div'); if (src) { e.src = src; e.alt = ''; } if (cls) e.className = cls; e.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; layer.appendChild(e); return e; }
-      put(ly('sky', 0.08), -75, H - 591, 1685, 843, 'r_sky.webp');
-      ly('hangar', 0.3); put(L.hangar, 40, H + 16, 1090, 26, null, 'gsh'); put(L.hangar, 60, H + 28 - 188, 1056, 198, 'r_hangar.webp'); put(L.hangar, 60 + 440, H + 28 - 188 + 54, 176, 22, null, 'sign');
-      put(ly('ground', 1), -341, H - 16, 2217, 571, 'r_apron.webp');
+      put(ly('sky', 0.06), -258, H - 460, 1800, 463, 'r2_sky.webp');
+      put(ly('clouds', 0.14), -20, 30, 1598, 187, 'r2_clouds.webp').className = 'drift';
+      ly('hangar', 0.5); put(L.hangar, 20, 568, 1300, 30, null, 'gsh'); put(L.hangar, 40, 196, 1262, 392, 'r2_hangar.webp'); put(L.hangar, 653, 293, 184, 42, null, 'sign');
+      put(ly('ground', 1), -332, H - 5, 2040, 502, 'r2_apron.webp');
       // the jet: rolls in from the right with its beacons flashing, stops on the spot, then the beacons go out. PREVIEW of the arrival
-      var JS = 0.62, jet = put(ly('jet', 1), 390, 352, 0, 0, null, 'jet');
+      var JS = 0.62, jet = put(ly('jet', 1), 493, 346, 0, 0, null, 'jet');
       put(jet, 40, 596 * JS - 22, 1648 * JS - 120, 44, null, 'gsh'); put(jet, 0, 0, 1648 * JS, 596 * JS, 'j_jet.webp');
       [[1445, 12], [915, 239], [588, 489]].forEach(function (b) { put(jet, b[0] * JS, b[1] * JS, 16, 16, null, 'beacon'); });
       after(0.6, function () { jet.classList.add('in'); }); after(10.2, function () { jet.classList.add('off'); });
