@@ -13,7 +13,7 @@
     font-family: Inter, "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif; color: #14284b; }
   /* the camera: the room and the character sit inside it, so it can push in on a part of the scene */
   .cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; transition: transform 1s cubic-bezier(.45,0,.2,1); }
-  #cam2 { pointer-events: none; }   /* the character layer sits over the room and must let taps through */
+  #cam2 { pointer-events: none; z-index: 17; }   /* the character layer sits over the room and must let taps through */
   #room, #people { position: absolute; left: 0; top: 0; width: 0; height: 0; }
   #room > *, #people > * { position: absolute; }
   #room .pic { left: 0; top: 0; width: 1536px; height: 1024px; background: url(breakroom.webp) center / 100% 100% no-repeat; }
@@ -30,6 +30,7 @@
   @keyframes ping { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
   #beacon span { position: absolute; left: 30px; top: -21px; padding: 10px 18px; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(16,24,40,.22); font-family: inherit; font-weight: 600; font-size: 20px; line-height: 1.1; white-space: nowrap; }
   #beacon.left span { left: auto; right: 30px; }
+  #beacon span { display: none; }      /* the objective tag stands beside the marker in its place */
 
   /* the kit: a clay board slides in beside the character; what is taken from the locker lands on it, large, each in its own place */
   #panel, #kit { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; pointer-events: none; transform: translateX(720px); transition: transform .7s cubic-bezier(.2,.8,.2,1) .2s; }
@@ -40,7 +41,7 @@
   #kit .eyebrow { display: none; }
   #kit p { position: absolute; left: 1002px; top: 232px; width: 416px; margin: 0; text-align: center; font-weight: 600; font-size: 19px; line-height: 1.3; color: #5a4a3a; white-space: nowrap; transition: color .2s; }
   #kit p.bad { color: #c62f23; }
-  #kit .go { position: absolute; left: 1078px; top: 846px; width: 264px; height: 94px; padding: 0; border: 0; background: url(b2_letsgo.webp) center / 100% 100% no-repeat; cursor: pointer; pointer-events: auto; transition: transform .15s, opacity .2s, filter .2s; }
+  #kit .go { position: absolute; left: 1096px; top: 800px; width: 228px; height: 81px; padding: 0; border: 0; background: url(b2_letsgo.webp) center / 100% 100% no-repeat; cursor: pointer; pointer-events: auto; transition: transform .15s, opacity .2s, filter .2s; }
   #kit .go:hover { transform: translateY(-3px) scale(1.03); } #kit .go:active { transform: translateY(2px) scale(.98); }
   #kit .go[disabled] { opacity: .4; filter: grayscale(.6); cursor: default; transform: none; }
   #fx { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 16; }
@@ -124,6 +125,7 @@
 
   /* title, character choice, film, and the black fade between them */
   #title, #pick, #film { position: absolute; inset: 0; display: none; z-index: 60; overflow: hidden; }
+  #dust { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; pointer-events: none; }
   #title .keyart { position: absolute; inset: 0; background: url(cover.webp) center / cover no-repeat; }
   #title .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,28,54,.92) 0, rgba(15,28,54,.75) 38%, rgba(15,28,54,0) 70%); }
   #title .brand { position: absolute; left: 110px; top: 110px; display: flex; align-items: center; gap: 20px; color: #fff; font: 600 30px/1.1 system-ui, sans-serif; letter-spacing: .14em; }
@@ -227,7 +229,7 @@
   #sheet.cardp .qc p { position: absolute; left: 9%; right: 9%; top: 71.5%; bottom: 5.5%; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #172b4d; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 19px; line-height: 1.32; }
   #sheet.cardp .foot { margin-top: 14px; }
   /* the objective, as a tag with an icon and a few words; chapter 1 shows it top centre, the ramp top left */
-  #chip { position: absolute; left: 24px; top: 14px; width: 420px; height: 118px; z-index: 21; opacity: 0; transform: translateY(-18px); transition: opacity .3s, transform .3s; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(16,24,40,.3)); }
+  #chip { position: absolute; left: 24px; top: 14px; width: 330px; height: 93px; z-index: 21; opacity: 0; transform: translateY(-18px); transition: opacity .3s, transform .3s; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(16,24,40,.3)); }
   #chip.on { opacity: 1; transform: none; }
   #ramp .chip { position: absolute; left: 24px; top: 28px; width: 420px; height: 118px; z-index: 6; opacity: 0; transform: translateY(-18px); transition: opacity .3s, transform .3s; pointer-events: none; filter: drop-shadow(0 8px 10px rgba(16,24,40,.3)); }
   #ramp .chip.on { opacity: 1; transform: none; }
@@ -258,6 +260,7 @@
   <!-- title screen: the cover picture carries the logo and the name; only Start is added -->
   <div id="title">
     <div class="keyart"></div>
+    <canvas id="dust" width="1536" height="1024"></canvas>
     <button id="startBtn" class="big">Start</button>
   </div>
   <div id="pick"><h2>Who's on shift today?</h2><div class="names"><span>Bob</span><span>Sally</span></div></div>
@@ -355,7 +358,27 @@
   $('startBtn').addEventListener('click', function () { fadeThrough(function () { $('title').style.display = 'none'; showPick(); }); });
   if (qs.get('who')) startGame(qs.get('who') === 'eva' ? 'eva' : 'bob', qs.has('film'));
   else if (qs.has('pick')) showPick();
-  else $('title').style.display = 'block';
+  else { $('title').style.display = 'block'; dust(); }
+  // the cover breathes: motes of dust drift up through two soft shafts of light, small and sharp far away, large and faint close to the lens
+  function dust() {
+    var g = $('dust').getContext('2d'), P = [], i, last = performance.now();
+    function mk(first) { var z = Math.random(); return { x: Math.random() * 1536, y: first ? Math.random() * 1024 : 1040, r: 1.2 + z * z * 10, vx: (5 + z * 16) * (Math.random() < 0.5 ? 1 : 0.5), vy: -(3 + z * 11), ph: Math.random() * 6.28, a: 0.8 - z * 0.52 }; }
+    for (i = 0; i < 75; i++) P.push(mk(true));
+    (function loop(now) {
+      if ($('title').style.display === 'none') return;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now; g.clearRect(0, 0, 1536, 1024); g.globalCompositeOperation = 'lighter';
+      [[1150, 320, -0.4, 0.11], [800, 230, -0.34, 0.07]].forEach(function (b, n) {
+        var a = b[3] * (0.72 + 0.28 * Math.sin(now / 2300 + n * 2)), gr = g.createLinearGradient(0, 0, 0, 920); gr.addColorStop(0, 'rgba(255,244,214,' + a + ')'); gr.addColorStop(1, 'rgba(255,244,214,0)');
+        g.fillStyle = gr; g.beginPath(); g.moveTo(b[0], 0); g.lineTo(b[0] + b[1], 0); g.lineTo(b[0] + b[1] + 920 * b[2] + 130, 920); g.lineTo(b[0] + 920 * b[2] - 130, 920); g.closePath(); g.fill();
+      });
+      P.forEach(function (p, k) {
+        p.x += (p.vx + Math.sin(now / 1700 + p.ph) * 6) * dt; p.y += (p.vy + Math.cos(now / 2100 + p.ph) * 5) * dt; if (p.y < -20 || p.x > 1560) { p = P[k] = mk(false); }
+        var a = p.a * (0.6 + 0.4 * Math.sin(now / 900 + p.ph * 3)), gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); gr.addColorStop(0, 'rgba(255,246,222,' + a + ')'); gr.addColorStop(1, 'rgba(255,246,222,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.3); g.fill();
+      });
+      requestAnimationFrame(loop);
+    })(last);
+  }
 
   // ---------- the scene: the room and the chosen character, and nothing else yet ----------
   // The flow (story, instructions, choices) is being designed step by step and gets added here.
@@ -394,7 +417,7 @@
     function next() {
       stepNo++; for (var k in spots) spots[k].classList.remove('live');
       if (stepNo >= STEPS.length) { show(beacon, false); return after(1.4, doneSheet); }
-      var s = STEPS[stepNo]; goal(s.spot === 'locker' ? 'locker' : 'pair'); spots[s.spot].classList.add('live'); beacon.style.left = s.at[0] + 'px'; beacon.style.top = s.at[1] + 'px'; beacon.className = s.left ? 'left' : ''; beacon.querySelector('span').textContent = s.label; show(beacon, true);
+      var s = STEPS[stepNo]; goal(s.spot === 'locker' ? 'locker' : 'pair', s.left ? s.at[0] - 30 - 330 : s.at[0] + 30, s.at[1] - 47); spots[s.spot].classList.add('live'); beacon.style.left = s.at[0] + 'px'; beacon.style.top = s.at[1] + 'px'; beacon.className = s.left ? 'left' : ''; beacon.querySelector('span').textContent = s.label; show(beacon, true);
     }
     STEPS.forEach(function (s, i) { spots[s.spot].addEventListener('click', function () { if (i === stepNo && !open) { show(beacon, false); s.open(); } }); });
 
@@ -413,7 +436,7 @@
       var S = sheet('<div class="qc" style="background-image:url(' + img + ')"><p>' + text + '</p></div>' + clayGo(btn, label), 'cardp');
       S.querySelector('.go').addEventListener('click', function () { close(fn); });
     }
-    function goal(name) { var c = $('chip'); if (!name) { c.className = ''; return; } c.src = 'c_' + name + '.webp'; c.className = 'on'; }      // the objective tag of chapter 1
+    function goal(name, x, y) { var c = $('chip'); if (!name) { c.className = ''; return; } c.src = 'c_' + name + '.webp'; c.style.left = x + 'px'; c.style.top = y + 'px'; c.className = 'on'; }      // the objective tag of chapter 1
     function good(L, art, fn) { goal(); cardPop([].concat(art).length > 1 ? 'q_vest.webp' : 'q_ears.webp', L.goodText, 'b2_puton.webp', L.goodGo, fn); }
     // Tapping the locker opens it and the camera moves in to a closer frame: the open locker on the left, the character beside it.
     
@@ -426,7 +449,7 @@
     function place(e, r) { e.style.left = r[0] + 'px'; e.style.top = r[1] + 'px'; e.style.width = r[2] + 'px'; e.style.height = r[3] + 'px'; }
     function onScreen(b) { return [(b[0] - CLOSE.x) * CLOSE.zoom, (b[1] - CLOSE.y) * CLOSE.zoom, b[2] * CLOSE.zoom, b[3] * CLOSE.zoom]; }
     function layout() {          // in the order they were picked, left to right, top to bottom; every item in a tile of the same size
-      taken.forEach(function (it, n) { place(it.card, [n % 2 ? 1216 : 1008, 266 + Math.floor(n / 2) * 194, 196, 187]); it.card.classList.add('in'); });
+      taken.forEach(function (it, n) { place(it.card, [n % 2 ? 1222 : 1018, 262 + Math.floor(n / 2) * 178, 180, 172]); it.card.classList.add('in'); });
       kitGo.disabled = !taken.length || busy;
     }
     LOCKER.forEach(function (it) {
@@ -466,7 +489,7 @@
       });
     }
     function lockerSheet() {
-      lockerOpen.style.opacity = 1; frameOn(CLOSE); say(); goal('kit'); stage.classList.add('kit');
+      lockerOpen.style.opacity = 1; frameOn(CLOSE); say(); goal(); stage.classList.add('kit');
       after(1.0, function () { kitOn = true; LOCKER.forEach(function (it) { it.hot.classList.add('live'); }); });
     }
     // Ear defenders: the camera pushes in on the shelf until the close picture takes over. The question sits on the wall and the two pairs are the answers.
@@ -482,6 +505,7 @@
     });
     function muffSheet() {
       var L = T.muffs; near.querySelector('h2').textContent = L.title; near.querySelector('p').textContent = L.text; near.querySelector('.tab').src = 't_hearing.webp';
+      goal(); after(1.5, function () { goal('pair', 876, 150); });      // the tag leaves with the room view and returns above the two pairs
       $('cam').style.transitionDuration = '1.3s'; frameOn(NEAR); $('cam2').style.opacity = 0;      // a slower push; the close picture fades in while the camera is still moving
       after(0.85, function () { near.className = 'on'; });
       after(1.5, function () { near.className = 'on ask'; nearOn = true; });
@@ -594,7 +618,7 @@
     function step(sec) { var n = Math.ceil(sec / 0.02); for (var i = 0; i < n; i++) update(sec / n); }
     function frame(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; if (!frozen) update(dt); requestAnimationFrame(frame); }
     function begin() {             // the lead's message and what to do about it, then the room is yours
-      var Bf = T.brief, S = sheet('<img src="m_brief.webp" alt="' + Bf.alt + '"><button class="go clayBtn" aria-label="' + Bf.go + '" style="right:84px;bottom:78px;width:310px;height:110px;background-image:url(b2_gearup.webp)"></button>', 'clay');
+      var Bf = T.brief, S = sheet('<img src="m_brief.webp" alt="' + Bf.alt + '"><button class="go clayBtn" aria-label="' + Bf.go + '" style="right:98px;bottom:88px;width:256px;height:91px;background-image:url(b2_gearup.webp)"></button>', 'clay');
       S.querySelector('.go').addEventListener('click', function () { close(function () { me.hop = 0; after(0.8, next); }); });
     }
     dress(); step(0.02); requestAnimationFrame(frame);
